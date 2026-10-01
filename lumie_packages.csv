@@ -1,0 +1,158 @@
+﻿pkg_id,cat,name,price,components,channel,othp,note,source,apply
+LUM-001,Titanium,Titanium Rejuvenate mode Face,3990,NPLHRJ000201001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-002,Titanium,Titanium Rejuvenate mode Body 1 area,3500,NPLHRJ000202001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-003,Titanium,Titanium Brightening mode Face,2990,NPLHRJ000301001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-004,Titanium,Titanium Brightening mode Body 1 area,2500,NPLHRJ000302001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-005,Titanium,Titanium Lifting mode Face,9900,NPLHST000201001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-006,Titanium,Titanium Lifting mode Body 1 area,9500,NPLHST000202001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Titanium,Y
+LUM-007,Potenza,Potenza หน้าและคอ 1 ครั้ง,14000,NPLHRJ000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Potenza,Y
+LUM-008,Potenza,แพ็กเกจ Potenza ทั่วหน้า + White Complex 3 cc,19999,NPLHRJ000101001*1 | NPLHIJ001101001*3,clinic,10,"ไฟล์ใช้ Potenza 3,000 (แคตตาล็อก 2,600)",Lumie Service Package 10 Jun P_L3.xlsx › XS S M L (AL65),Y
+LUM-009,Potenza,Touch up Potenza + White Complex 3 cc,10000,NPLHRJ000101001*1 | NPLHIJ001101001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS S M L (AP65),Y
+LUM-010,Ulthera Prime,Ulthera Prime 100 Lines (MOU Price),13000,NPLHST000101001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-011,Ulthera Prime,Ulthera Prime 300 Lines,29900,NPLHST000101001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-012,Ulthera Prime,Ulthera Prime 600 Lines,55000,NPLHST000101001*600,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-013,Ulthera Prime,Ulthera Prime 800 Lines,72000,NPLHST000101001*800,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-014,Ulthera Prime,Ulthera Prime Up line 1 Line (ซื้อเกิน 600 lines),90,NPLHST000101001*1,clinic,10,ราคาต่อ line เพิ่ม,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-015,Ulthera Prime,Ulthera Prime 100 Lines + แถม MPT 100 Shots,13000,NPLHST000101001*100 | NPLHST000301001*0+100,clinic,10,MPT แถม,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-016,Ulthera Prime,Ulthera Prime 100 Lines + แถม Volnewmer 100 Shots,13000,NPLHST000101001*100 | NPLHST000401001*0+100,clinic,10,Volnewmer แถม,Lumie Service Package 10 Jun P_L3.xlsx › Ulthera Prime,Y
+LUM-017,MPT,Ultraformer MPT 4D Lift 100 Shots,4990,NPLHST000301001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-018,MPT,Ultraformer MPT 4D Lift 300 Shots,13900,NPLHST000301001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-019,MPT,Ultraformer MPT 4D Lift 500 Shots,19900,NPLHST000301001*500,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-020,MPT,Ultraformer MPT 4D Lift 800 Shots,29900,NPLHST000301001*800,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-021,MPT,Ultraformer MPT 4D Lift 1200 Shots,39900,NPLHST000301001*1200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-022,MPT,Ultraformer MPT 100 + แถม Volnewmer 100 Shots,8990,NPLHST000301001*100 | NPLHST000401001*0+100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › MPT,Y
+LUM-023,Volnewmer,Volnewmer 100 Shots,4990,NPLHST000401001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Volnewmer,Y
+LUM-024,Volnewmer,Volnewmer 300 Shots,13900,NPLHST000401001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Volnewmer,Y
+LUM-025,Volnewmer,Volnewmer 500 Shots,19900,NPLHST000401001*500,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Volnewmer,Y
+LUM-026,Volnewmer,Volnewmer 800 Shots,29900,NPLHST000401001*800,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Volnewmer,Y
+LUM-027,Volnewmer,Volnewmer 1200 Shots,39900,NPLHST000401001*1200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Volnewmer,Y
+LUM-028,Filler,Yvoire Filler 1 cc (MOU Price),6900,NPLHIJ000101001*1,clinic,10,Yvoire ทุกรุ่นราคาเท่ากัน — ใช้รหัส Volume Plus,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-029,Filler,Yvoire Filler 1 cc (Promotion),5900,NPLHIJ000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-030,Filler,Yvoire Filler 3 cc,16500,NPLHIJ000101001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-031,Filler,Yvoire Filler 5 cc,25900,NPLHIJ000101001*5,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-032,Filler,Juvederm Volift 1 cc,12900,NPLHIJ000104001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-033,Filler,Juvederm Voluma 1 cc,14900,NPLHIJ000107001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-034,Filler,Juvederm Skinvive 1 cc,7900,NPLHIJ000105001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-035,Filler,Juvederm Ultra Plus 1 cc,7900,NPLHIJ000106001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Filler,Y
+LUM-036,Botox,Botox Nabota 100 Units 1 ขวด,8900,NPLHIJ000201001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Botox,Y
+LUM-037,Botox,Botox Allergan 50 Units 1 ขวด,8900,NPLHIJ000202001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Botox,Y
+LUM-038,Botox,Botox Allergan 100 Units 1 ขวด,17500,NPLHIJ000202002*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Botox,Y
+LUM-039,Botox,Botox Hutox 50 Units,3500,NPLHIJ000203001*50,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Botox,Y
+LUM-040,Botox,Botox Hutox 100 Units,5999,NPLHIJ000203001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Botox,Y
+LUM-041,Sculptra,Sculptra 1 ขวด,25000,NPLHIJ000301001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Sculptra,Y
+LUM-042,Sculptra,(โปรลับ) Sculptra 1 ขวด,19000,NPLHIJ000301001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Sculptra,Y
+LUM-043,Sculptra,(โปรลับ) Sculptra 2 ขวด,35900,NPLHIJ000301001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Sculptra,Y
+LUM-044,Sculptra,(โปรลับ) Sculptra 4 ขวด,70000,NPLHIJ000301001*4,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Sculptra,Y
+LUM-045,Radiesse,RADIESSE Plus 1 Dose (MOU Price),29000,NPLHIJ000401001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-046,Radiesse,(โปรลับ) RADIESSE Plus 1 Dose,25000,NPLHIJ000401001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-047,Radiesse,(โปรลับ) RADIESSE Plus 2 Dose,48900,NPLHIJ000401001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-048,Radiesse,(โปรลับ) RADIESSE Plus 4 Dose,90000,NPLHIJ000401001*4,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-049,Radiesse,Radiesse 2 หลอด + แถม MPT 400 Shots,55000,NPLHIJ000401001*2 | NPLHST000301001*0+400,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-050,Radiesse,Radiesse 2 หลอด + แถม Volnewmer 400 Shots,55000,NPLHIJ000401001*2 | NPLHST000401001*0+400,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › RADIESSE,Y
+LUM-051,HArmonyCa,HArmonyCa 1 Dose,19900,NPLHIJ000501001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › HArmonyCa,Y
+LUM-052,HArmonyCa,HArmonyCa 2 Dose,38000,NPLHIJ000501001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › HArmonyCa,Y
+LUM-053,HArmonyCa,HArmonyCa 4 Dose,75900,NPLHIJ000501001*4,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › HArmonyCa,Y
+LUM-054,HArmonyCa,HArmonyCa 2 หลอด + แถม MPT 400 Shots,55000,NPLHIJ000501001*2 | NPLHST000301001*0+400,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › HArmonyCa,Y
+LUM-055,HArmonyCa,HArmonyCa 2 หลอด + แถม Volnewmer 400 Shots,55000,NPLHIJ000501001*2 | NPLHST000401001*0+400,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › HArmonyCa,Y
+LUM-056,Profhilo,PROFHILO 1 กล่อง,25000,NPLHIJ000601001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PROPHILO,Y
+LUM-057,Profhilo,(โปรลับ) PROFHILO 1 กล่อง,19000,NPLHIJ000601001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PROPHILO,Y
+LUM-058,Profhilo,(โปรลับ) PROFHILO 2 กล่อง,35900,NPLHIJ000601001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PROPHILO,Y
+LUM-059,Profhilo,(โปรลับ) PROFHILO 4 กล่อง,70000,NPLHIJ000601001*4,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PROPHILO,Y
+LUM-060,Profhilo,PROFHILO 2 boxes + แถม MPT 4D Lift 400 Shots,45000,NPLHIJ000601001*2 | NPLHST000301001*0+400,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PROPHILO,Y
+LUM-061,Rejuran,Rejuran Classic (กล่องดำ) 1 Syringe (2 cc),9900,NPLHIJ000701001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-062,Rejuran,Rejuran Classic (กล่องดำ) 2 Syringes,19500,NPLHIJ000701001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-063,Rejuran,Rejuran Classic (กล่องดำ) 4 Syringes,36900,NPLHIJ000701001*4,clinic,10,"Master เขียน 75,900 แต่ P&L ใช้ 36,900 — ใช้ P&L",Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-064,Rejuran,Rejuran HB Plus (กล่องแดง) 1 Syringe (1 cc),9900,NPLHIJ000702001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-065,Rejuran,Rejuran HB Plus (กล่องแดง) 2 Syringes,19500,NPLHIJ000702001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-066,Rejuran,Rejuran HB Plus (กล่องแดง) 4 Syringes,35900,NPLHIJ000702001*4,clinic,10,"Master เขียน 75,900 แต่ P&L ใช้ 35,900",Lumie Service Package 10 Jun P_L3.xlsx › Rejunran,Y
+LUM-067,PN,PN Integration 1 Syringe (2 cc),7900,NPLHIJ000801002*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PN,Y
+LUM-068,PN,PN Integration 2 Syringes (4 cc),14900,NPLHIJ000801002*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PN,Y
+LUM-069,PN,PN Integration 4 Syringes (8 cc),28900,NPLHIJ000801002*4,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › PN,Y
+LUM-070,Meso,Skin Glow (Fusion Glow) 1 cc,1500,LUM-FUSION-GLOW*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Meso,Y
+LUM-071,Meso,Skin Glow (Fusion Glow) 1 Dose,1600,LUM-FUSION-GLOW*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Meso,Y
+LUM-072,Meso,Skin Glow (Fusion Glow) เหมา 5 cc,5999,LUM-FUSION-GLOW*5,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › Meso,Y
+LUM-073,GLP-1,Mounjaro 2.5 mg 1 pen,15900,LUM-MJ-PEN-2.5*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-074,GLP-1,Mounjaro 5 mg 1 pen,17500,LUM-MJ-PEN-5*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-075,GLP-1,Mounjaro 7.5 mg 1 pen,21500,LUM-MJ-PEN-7.5*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-076,GLP-1,Mounjaro 10 mg 1 pen,25900,LUM-MJ-PEN-10*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-077,GLP-1,Mounjaro 2.5 mg 3 pens (Program),63000,LUM-MJ-PEN-2.5*3,clinic,10,ไฟล์ Lumie ไม่คิด DF/Others ในบล็อก 3 pens — ที่นี่คิดตามปกติ,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-078,GLP-1,Mounjaro 5 mg 3 pens (Program),75000,LUM-MJ-PEN-5*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-079,GLP-1,Mounjaro 7.5 mg 3 pens (Program),87000,LUM-MJ-PEN-7.5*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-080,GLP-1,Mounjaro 10 mg 3 pens (Program),99000,LUM-MJ-PEN-10*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-081,GLP-1,Mounjaro 2.5 mg 1 shot,4900,LUM-MJ-SHOT-2.5*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-082,GLP-1,Wegovy 0.25 mg 1 shot,790,LUM-WG-SHOT-0.25*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-083,GLP-1,Wegovy 1 mg 1 shot,632,LUM-WG-SHOT-1*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-084,GLP-1,Wegovy 1 mg 1 pen (+inbody/dexa scan),12640,LUM-WG-PEN-1*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-085,GLP-1,Wegovy 2.4 mg 1 pen (+inbody/dexa scan),35900,LUM-WG-PEN-2.4*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-086,GLP-1,Wegovy 2.4 mg 1 shot,790,LUM-WG-SHOT-2.4*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › GLP-1,Y
+LUM-087,8.8 Campaign,Lumie White 5 cc (Normal Price),3500,NPLHIJ001101001*5,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-088,8.8 Campaign,Lumie Glow 3 cc (Normal Price),4900,NPLHIJ001001001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-089,8.8 Campaign,8.8 Lumie White 15 cc,9888,NPLHIJ001101001*15,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-090,8.8 Campaign,8.8 Lumie Glow 9 cc,9888,NPLHIJ001001001*9,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-091,8.8 Campaign,8.8 Center Lift — MPT 4D Lift 300 Shots,9888,NPLHST000301001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-092,8.8 Campaign,8.8 Idol Lift — MPT 400 Shots + Hutox 50 Units,14888,NPLHST000301001*400 | NPLHIJ000203001*50,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-093,8.8 Campaign,8.8 Star Lift — Volnewmer 400 Shots + Hutox 50 Units,14888,NPLHST000401001*400 | NPLHIJ000203001*50,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-094,8.8 Campaign,8.8 Queen Lift — Titanium All mode + MPT 200 Shots,14888,NPLHCB000101001*1 | NPLHST000301001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-095,8.8 Campaign,8.8 Legend Lift — Titanium All mode + Volnewmer 200 Shots,14888,NPLHCB000101001*1 | NPLHST000401001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-096,8.8 Campaign,8.8 Unnie Eyes — PN 1 Syringe + Therafill 0.5 cc,14888,NPLHIJ000801002*1 | LUM-THERAFILL*0.5,clinic,10,"ไฟล์ใช้ PN 3,942/syringe (แคตตาล็อก 1,971)",Lumie Service Package 10 Jun P_L3.xlsx › 8.8,Y
+LUM-097,Grand Opening XS,Quick Blink (Push injection),999,NPLHIJ001301001*1,clinic,10,nurse ฿150 ตามไฟล์ (แคตตาล็อก IV ใช้ 200),Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-098,Grand Opening XS,IV : Detox Blink,1999,NPLHWN000201001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-099,Grand Opening XS,IV : Immune Booster,1999,NPLHWN000401001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-100,Grand Opening XS,IV : Superbright,2999,NPLHWN000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-101,Grand Opening XS,IV : Brain Booster,2999,NPLHWN000301001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-102,Grand Opening XS,Hutox 50 Units + V-Fat 1 dose,3999,NPLHIJ000203001*50 | NPLHIJ000901001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-103,Grand Opening XS,Lumie Glow 3 cc,3999,NPLHIJ001001001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-104,Grand Opening XS,Lumie Fat Burn (IV),3999,LUM-IV-FATBURN*1,clinic,10,"ไฟล์มีอีก 2 ราคา 5,999",Lumie Service Package 10 Jun P_L3.xlsx › XS,Y
+LUM-105,Grand Opening S,Botox Hutox 100 Units,5999,NPLHIJ000203001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-106,Grand Opening S,Yvoire Filler 1 cc,5999,NPLHIJ000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-107,Grand Opening S,PN Integration 1 Syringe (2 cc),5999,NPLHIJ000801002*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-108,Grand Opening S,V-Fat 1 ขวด,5999,NPLHIJ000901001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-109,Grand Opening S,I-Fat (Aqualyx) 1 vial,5999,LUM-AQUALYX*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-110,Grand Opening S,Ultraformer MPT 4D Lift 150 Shots,5999,NPLHST000301001*150,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-111,Grand Opening S,Volnewmer 150 Shots,5999,NPLHST000401001*150,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-112,Grand Opening S,Set ผิว Skin Glow — Glow Code 3 cc + White Complex 3 cc,5999,NPLHIJ001001001*3 | NPLHIJ001101001*3,clinic,10,"P&L ในไฟล์คิด Glow 0 cc ราคา 4,900 — ใช้ตามชื่อแพ็กเกจ",Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-113,Grand Opening S,Pepper Glow — Fusion Glow 1 Dose,5999,LUM-FUSION-GLOW*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-114,Grand Opening S,Skin Bright (Bubble Shot) + Celline HA,5999,NPLHIJ001201001*1,clinic,10,ไฟล์ไม่มีต้นทุน — ใช้ Reju Shot + ทิป,Lumie Service Package 10 Jun P_L3.xlsx › S,Y
+LUM-115,Grand Opening M,Combo หน้าเรียว Size M — Hutox 50 + Filler 1 cc + V-Fat 1,9999,NPLHIJ000203001*50 | NPLHIJ000101001*1 | NPLHIJ000901001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-116,Grand Opening M,Combo หน้าใส Skin Wow — Hutox 50 + Glow Code 3 cc + PN 1 cc,9999,NPLHIJ000203001*50 | NPLHIJ001001001*3 | NPLHIJ000801001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-117,Grand Opening M,Ultraformer MPT 4D Lift 300 Shots,9999,NPLHST000301001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-118,Grand Opening M,Volnewmer 300 Shots,9999,NPLHST000401001*300,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-119,Grand Opening M,Titanium Lift All mode + Mask,9999,NPLHCB000101001*1 | NPLHTM000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-120,Grand Opening M,Ulthera Prime 100 Lines,9999,NPLHST000101001*100,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M,Y
+LUM-121,Grand Opening M,Idol Eyes — PN 1 Syringe + Lumie Glow 3 cc,9999,NPLHIJ000801002*1 | NPLHIJ001001001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › M (AH28),Y
+LUM-122,Grand Opening L,MPT 4D Lift 400 Shots + Hutox 50 Units,14999,NPLHST000301001*400 | NPLHIJ000203001*50,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-123,Grand Opening L,Volnewmer 400 Shots + Hutox 50 Units,14999,NPLHST000401001*400 | NPLHIJ000203001*50,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-124,Grand Opening L,Ulthera Prime 100 Lines + MPT 4D Lift 200 Shots,14999,NPLHST000101001*100 | NPLHST000301001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-125,Grand Opening L,Ulthera Prime 100 Lines + Volnewmer 200 Shots,14999,NPLHST000101001*100 | NPLHST000401001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-126,Grand Opening L,Titanium Lift All mode + MPT 4D Lift 200 Shots,14999,NPLHCB000101001*1 | NPLHST000301001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-127,Grand Opening L,Titanium Lift All mode + Volnewmer 200 Shots,14999,NPLHCB000101001*1 | NPLHST000401001*200,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-128,Grand Opening L,Combo หน้าเรียว Size L — Hutox 50 + Filler 2 cc,14999,NPLHIJ000203001*50 | NPLHIJ000101001*2,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-129,Grand Opening L,Combo หน้าเรียว Size L — Hutox 100 + Filler 1 cc,14999,NPLHIJ000203001*100 | NPLHIJ000101001*1,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-130,Grand Opening L,Combo หน้าใส Skin Velvet — Potenza + White Complex 3 cc,14999,NPLHRJ000101001*1 | NPLHIJ001101001*3,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-131,Grand Opening L,Combo หน้าใส Skin Devy — Hutox 50 + PN 2 cc + Glow Code 3 cc,14999,NPLHIJ000203001*50 | NPLHIJ000801002*1 | NPLHIJ001001001*3,clinic,10,PN 2 cc = 1 syringe,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-132,Grand Opening L,MPT 4D Lift 300 Shots + Volnewmer 200 Shots,14999,NPLHST000301001*300 | NPLHST000401001*200,clinic,10,แพ็กด่วน,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-133,Grand Opening L,MPT 4D Lift 250 Shots + Volnewmer 250 Shots,14999,NPLHST000301001*250 | NPLHST000401001*250,clinic,10,,Lumie Service Package 10 Jun P_L3.xlsx › L,Y
+LUM-134,TikTok,[TikTok] คูปอง V-Fat ฿9 (ครึ่งขวด),9,NPLHIJ000901001*0.5,tiktok,5,"""ยุบด่วน ขายล่อลูกค้า"" — 57 ออเดอร์","Tiktok Lumie 2.xlsx › 1, TikTok",Y
+LUM-135,TikTok,[TikTok] Ultraformer MPT 150 Shots + Hutox 10 Units,3599,NPLHST000301001*150 | NPLHIJ000203001*10,tiktok,5,"ไฟล์เรียก ""Ulthera Prime"" แต่คิดต้นทุน MPT 4/shot — ถือเป็น MPT · 76 ออเดอร์",Tiktok Lumie 2.xlsx › 2,Y
+LUM-136,TikTok,[TikTok] Wegovy 1 shot ฿790,790,LUM-WG-SHOT-0.25*1,tiktok,5,"ชีต 3 (""ดินสอดิ…"") ราคา 790 = Wegovy 1 shot ในชีต TikTok · 5 ออเดอร์ — เช็กชื่อจริง","Tiktok Lumie 2.xlsx › 3, TikTok (W81)",Y
+LUM-137,TikTok,[TikTok] Unnie Eyes — Glow Code 0.5 cc + Therafill 0.25 cc,14999,NPLHIJ001001001*0.5 | LUM-THERAFILL*0.25,tiktok,5,"14 ออเดอร์ · ชีต TikTok มี ""ปรับสูตร"" ราคา 7,499",Tiktok Lumie 2.xlsx › 4,Y
+LUM-138,TikTok,[TikTok] Unnie Eyes S ปรับสูตร,7499,NPLHIJ001001001*0.5 | LUM-THERAFILL*0.25,tiktok,5,,Tiktok Lumie 2.xlsx › TikTok (K32),Y
+LUM-139,TikTok,[TikTok] Botox Hutox 10 Units,999,NPLHIJ000203001*10,tiktok,5,47 ออเดอร์,Tiktok Lumie 2.xlsx › 5,Y
+LUM-140,TikTok,[TikTok] Ultraformer MPT 150 Shots,2999,NPLHST000301001*150,tiktok,5,"95 ออเดอร์ · Fee Matrix เขียน 100 shots, ชีต 6/TikTok เขียน 150","Tiktok Lumie 2.xlsx › 6, TikTok",Y
+LUM-141,TikTok,[TikTok] Filler Yvoire 1 cc,5999,NPLHIJ000101001*1,tiktok,5,5 ออเดอร์,Tiktok Lumie 2.xlsx › 7,Y
+LUM-142,TikTok,[TikTok] Lumie Glow 1.5 cc,2999,NPLHIJ001001001*1.5,tiktok,5,1 ออเดอร์,Tiktok Lumie 2.xlsx › 8,Y
+LUM-143,TikTok,"[TikTok] Lumie Glow 1.5 cc ฿1,999",1999,NPLHIJ001001001*1.5,tiktok,5,,Tiktok Lumie 2.xlsx › TikTok (A18),Y
+LUM-144,TikTok,"[TikTok] Lumie White 2.5 cc ฿1,999",1999,NPLHIJ001101001*2.5,tiktok,5,,Tiktok Lumie 2.xlsx › TikTok (E18),Y
+LUM-145,TikTok,[TikTok] คุ้มไม่เลือกหน้า ฿99 (Yvoire 1 cc),99,NPLHIJ000101001*1,tiktok,5,1 ออเดอร์ — ขาดทุนแน่นอน,Tiktok Lumie 2.xlsx › 9,Y
+LUM-146,TikTok,[TikTok] M-Young (Emyoung) 1 piece,1999,LUM-EMYOUNG*1,tiktok,5,Therapist TF ฿200,Tiktok Lumie 2.xlsx › M-Young,Y
+LUM-147,TikTok,[TikTok] Lumie Push Blink,999,NPLHIJ001301001*1,tiktok,5,"= Quick Blink · ไฟล์ inventory 46, nurse 150",Tiktok Lumie 2.xlsx › Lumie Push Blink,Y
+LUM-148,TikTok,[TikTok] Mounjaro 2.5 mg 1 shot,1999,LUM-MJ-SHOT-2.5*1,tiktok,5,,Tiktok Lumie 2.xlsx › Mounjaro 1 Shot,Y
+LUM-149,TikTok,[TikTok] Wegovy 1 mg 1 shot ฿632 (ไม่ได้ขอ),632,LUM-WG-SHOT-1*1,tiktok,10,Others 10% ตามไฟล์,Tiktok Lumie 2.xlsx › TikTok (O81),Y
+LUM-150,TikTok,[TikTok] Wegovy 1 shot + V-Fat 2 ขวด,3000,LUM-WG-SHOT-0.25*1 | NPLHIJ000901001*2,tiktok,10,ไฟล์ไม่คิดค่า TikTok ในบล็อกนี้,Tiktok Lumie 2.xlsx › TikTok (AA81),Y
+LUM-151,TikTok,"[TikTok] Volnewmer 100 Shots ฿3,999",3999,NPLHST000401001*100,tiktok,10,Others 10% ตามไฟล์,Tiktok Lumie 2.xlsx › Volnewmer,Y
+LUM-152,TikTok,"[TikTok] Volnewmer 100 Shots ฿4,999",4999,NPLHST000401001*100,tiktok,10,,Tiktok Lumie 2.xlsx › Volnewmer (A24),Y
+LUM-153,TikTok,[TikTok] Volnewmer 300 Shots,13900,NPLHST000401001*300,tiktok,10,,Tiktok Lumie 2.xlsx › Volnewmer,Y
+LUM-154,TikTok,[TikTok] Volnewmer 400 Shots,9999,NPLHST000401001*400,tiktok,10,,Tiktok Lumie 2.xlsx › Volnewmer,Y
+LUM-155,TikTok,"[TikTok] Volnewmer ""ขายดี"" ฿3,790",3790,NPLHST000401001*100,tiktok,10,ชีต TikTok AB99 — สมมติ 100 shots,Tiktok Lumie 2.xlsx › TikTok (AB99),Y
+LUM-156,TikTok,[TikTok] SO5 แพ็คเล็ก — Volnewmer 100 Shots,1990,NPLHST000401001*100,tiktok,5,,Tiktok Lumie 2.xlsx › SO5,Y
+LUM-157,TikTok,[TikTok] MPT 400 Shots + Hutox 50 Units,14999,NPLHST000301001*400 | NPLHIJ000203001*50,tiktok,5,ชีต TikTok K16 (เรียก Ulthera Prime 400),Tiktok Lumie 2.xlsx › TikTok (K16),Y

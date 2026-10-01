@@ -1,0 +1,190 @@
+﻿machine,revenue,source,scope,confidence,verified,df_pct,df_flat,df_range,others_pct,tf,nurse,commission,pt,agency,ดูแล,rev_share,df_net
+(ไม่มี BOM),1196497857,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Ulthera Prime,285334887,Q2:Ulthera,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Filler,156746206,Q2:Filler,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Botox,114986849,Q2:Botox,sheet,single,N,12.0,,12-12,10.0,,,,,0.0,0.0,,N
+Ulthera,112243907,Q2:Ulthera,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Pico Plus Laser,98713000,Q2:Pico,entity,single,N,15.0,0.0,15-15,10.0,,,,,,,,N
+Hair Removal,91925999,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+PEOFHILO,88141124,Q2:Profhilo,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Thermage,76673313,Q2:Thermage,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+MPT 4D Lift,68537153,Q2:Mpt,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Hair Formula Shot™,68085011,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Oligio,55815056,Q2:Oligio,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Therafill,47671361,default,default,none,N,12.0,,,10.0,,,,,,,,N
+HArmonyCa,40572526,Q2:HAmonyCA,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Sculptra®,39446200,Q2:Sculptra,entity,range,N,12.0,,12-13,10.0,,,,,,,,N
+Longevity IV-Therapy,39271962,Q2:S'Rene Longivity,sheet,range,N,5.0,0.0,5-10,10.0,,50.0,,50.0,,,1300.0,N
+Volnewmer®(Monopolar RF),38429620,Q2:Volne,entity,range,N,12.0,,12-15,10.0,,,,,,,,N
+SylfirmX,35313502,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Baby Skin Booster,33284727,Q2:Baby,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Pora Cool Skin,23909793,Q2:Pora,entity,none,N,,0.0,,10.0,,,,,,,,N
+Coolsculpting ELITE,21635734,Q2:CS Elite,entity,none,N,,,,10.0,200.0,,,,,,,N
+Venus,21510242,Q2:Venus,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+RADIESSE®,20340647,Q2:Radiesse,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Co2,17041186,Q2:CO2,entity,single,N,20.0,,20-20,10.0,30.0,,,,,,,N
+Morpheus 8,15568859,Q2:Morp,entity,single,N,15.0,,15-15,10.0,,,,,,,,N
+Baby Skin Booster™,14379102,Q2:Baby,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Snow White  Premium,13546464,Q2:Snowwhite,sheet,single,N,15.0,,15-15,10.0,,,,,,,,N
+EMFACE,11853498,Q2:Emface,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Botox Dysport ,11547880,Q2:Dysport,entity,range,N,12.0,,12-17,10.0,,,,,,,,N
+White Shot,11535494,Q2:whiteshot,sheet,range,N,20.0,,15-20,10.0,,,,,,,,N
+Basic TX,11510704,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Acne Control,11282039,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Glow Code,11028031,Q2:Glow-code,entity,range,N,15.0,,15-20,10.0,,,,,,,,N
+Meso Nano,9263036,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Snow White  Gold,8318317,Q2:Snowwhite,sheet,single,N,15.0,,15-15,10.0,,,,,,,,N
+EndoliftX,8246769,Q2:Endolift,entity,single,N,30.0,,30-30,10.0,,,,,,,,N
+Acne Clear Treatment,8090600,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Rejuran,7959839,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Snow White,7185301,Q2:Snowwhite,sheet,single,N,15.0,,15-15,10.0,,,,,,,,N
+Viveve,7109984,Q2:Viveve,sheet,none,N,,,,10.0,,,,,,,,N
+Collaju,5844798,Q2:Collaju,entity,single,N,15.0,,15-15,10.0,,,,,,,,N
+Hair LED,5750324,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Xerf,5505753,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Juvelook,5087536,Q2:Juvelook,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Juvgen,4839193,Q2:Juvgen,entity,single,N,15.0,,15-15,10.0,,,,,,,,Y
+Snow White  Max,4084226,Q2:Snowwhite,sheet,single,N,15.0,,15-15,10.0,,,,,,,,N
+DNA Shot,3458955,default,default,none,N,12.0,,,10.0,,,,,,,,N
+PN Dewy ,3445222,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Ultracol®,3406817,Q2:Ultracol,sheet,single,N,10.0,,10-10,10.0,,,,,,,,N
+Ellanse,3286584,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Botox Hutox,3281406,Q2:Hutox,entity,range,N,15.0,,12-15,10.0,,,,,,,,N
+Fraxel Skin,3032284,default,default,none,N,12.0,,,10.0,,,,,,,,N
+V-FAT,2760032,Q2:V-Fat,sheet,range,N,8.0,,8-30,10.0,,,,,,,,N
+EndoliftX ,2485331,Q2:Endolift,entity,single,N,30.0,,30-30,10.0,,,,,,,,N
+Deusaderm,2371863,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Thermage ,2105433,Q2:Thermage,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+V-Fat,2055404,Q2:V-Fat,sheet,range,N,8.0,,8-30,10.0,,,,,,,,N
+Rejuvanation TX Laser,1807815,default,default,none,N,12.0,,,10.0,,,,,,,,N
+LW - Hyperbaric Oxygen,1787403,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Hair Booster,1761868,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Pora Cool Hair,1743415,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Aqua Deep,1709759,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Hair Stem Cell,1653500,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Definisse Filler,1598600,Q2:Filler,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Thermiva,1573871,Q2:Thermiva,sheet,single,N,16.0,,16-16,10.0,,,,,,,,N
+Keloid,1393466,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Miradry,1292850,default,default,none,N,12.0,,,10.0,,,,,,,,N
+ST - EndoliftX®,1272270,Q2:Endolift,entity,single,N,30.0,,30-30,10.0,,,,,,,,N
+Golden Treatment,1248922,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Buffet treatment,1205433,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Tesla Former,1179451,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Diode Laser,1172226,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Snow White ,1088752,Q2:Snowwhite,sheet,single,N,15.0,,15-15,10.0,,,,,,,,N
+J.A.,1012865,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cell Booster,947000,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Rejuvanation Treatment,897430,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+SLC Peptide&HYA Serum,769429,default,default,none,N,12.0,,,10.0,,,,,,,,N
+IPL,749665,default,default,none,N,12.0,,,10.0,,,,,,,,N
+RF,732577,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Super Bright,718015,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cell Booster ,654353,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Fraxel Hair,621329,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Super Lifting,593288,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cool Sculpting,590423,Q2:CS Elite,entity,none,N,,,,10.0,200.0,,,,,,,N
+TruSculpt iD,531600,default,default,none,N,12.0,,,10.0,,,,,,,,N
+C-Glow,512569,default,default,none,N,12.0,,,10.0,,,,,,,,N
+E Matrix,468089,default,default,none,N,12.0,,,10.0,,,,,,,,N
+IJ - Filler ,411254,Q2:Filler,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+Deep Cleansing,408153,default,default,none,N,12.0,,,10.0,,,,,,,,N
+LED Treatment,402982,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Subcision,369885,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Micro Dermabrasion,368018,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Bright Skin,283017,default,default,none,N,12.0,,,10.0,,,,,,,,N
+NAD+,268640,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Mask Collagen,259113,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Ozone สิวเสี้ยน,253498,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Dual Bright,234475,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Active B3,221680,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Mega Detox,217133,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Pure BIM Hydrating Gel Mask,212031,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Line Lift,193898,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Tesla 4D,190235,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Vela III,180300,default,default,none,N,12.0,,,10.0,,,,,,,,N
+YAG Laser,170320,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Dermamag,162392,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Juvederm Volux,144000,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Reju Shot ,115572,default,default,none,N,12.0,,,10.0,,,,,,,,N
+White Laser,114717,default,default,none,N,12.0,,,10.0,,,,,,,,N
+LED,100092,Q2:LED,entity,none,N,,0.0,,10.0,,,,,,,,N
+Acne Laser,89450,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Glow Code ,89202,Q2:Glow-code,entity,range,N,15.0,,15-20,10.0,,,,,,,,N
+RJ - LED Treatment,88479,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+M-Lift,75510,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Moisture Mask,74560,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Premium Vitamin Course,70333,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Acne Clear Light,68560,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Shinning Skin,65497,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cool Tech,56456,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Aqualy ,53833,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Detox Blink,51300,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Aqua Facial ,48842,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Dewy Look ,47920,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Golden Spoon,42487,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cristal Pro,41569,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Nat-C,36612,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Immune Vitamin,29500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Cell Booster IV,27778,default,default,none,N,12.0,,,10.0,,,,,,,,N
+BR - RF,25754,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Mask,25505,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Fat Burn,24700,default,default,none,N,12.0,,,10.0,,,,,,,,N
+IJ - Keloid,22500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+BR - Venus Legacy,15624,Q2:Venus,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Glow Skin ,14950,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Jalor,14900,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Soft Laser,13967,default,default,none,N,12.0,,,10.0,,,,,,,,N
+AHA,12308,default,default,none,N,12.0,,,10.0,,,,,,,,N
+IJ - Filler,12000,Q2:Filler,entity,single,N,12.0,,12-12,10.0,,,,,,,,N
+White Magic Program,10100,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Needle RF,6500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+IJ - Keloid ,5500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Premium IV Booster,3900,default,default,none,N,12.0,,,10.0,,,,,,,,N
+DermaV,2917,default,default,none,N,12.0,,,10.0,,,,,,,,N
+TM - Golden Treatment,2800,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Other,2500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+RJ - DermaV,500,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Gluta,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Banking Cryocell,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Baby Skin Booster ,0,Q2:Baby,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Basic Laser,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+15 Minutes Ballon™,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Fat,0,Q2:V-Fat,sheet,range,N,8.0,,8-30,10.0,,,,,,,,N
+Duo Hair Formula,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Cool Laser,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Aqua Pure,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Growth Factor,0,Q2:Fresh Growth Factor,sheet,none,N,,,,10.0,,,,,,,,N
+Laser Hair Growth,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Laser Lift,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Plasma Peel,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+PRP Skin,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+PRP Hair Therapy,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Needle Ionto Hair,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Needle Ionto Skin,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Linear Z,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Miracle Age Lock,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+NK Cell,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Hydra Facial Treatment,0,Q2:Treatment,sheet,range,N,15.0,0.0,15-20,10.0,40.0,,10.0,,,,,N
+Hair Vitamin,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Hifu,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Hormone Balance,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+LED Hair,0,Q2:Hair,entity,single,N,10.0,,10-10,10.0,,,,,,,,N
+Lafullen,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Quick Bright,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+SUN MAX,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Super Body Firm,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Sofwave,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+RJ - Pico Plus Laser,0,Q2:Pico,entity,single,N,15.0,0.0,15-15,10.0,,,,,,,,N
+Ultracol,0,Q2:Ultracol,sheet,single,N,10.0,,10-10,10.0,,,,,,,,N
+Thread Lifting,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Therma FLX,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Ultra Lift,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+TruSculpt ID,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Ultrashape,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Vitamin C,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+V-Shape,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Yellow Peel,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+Yvoire Classic ,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+ฝังเข็ม,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+ยาฉีดผม Thainocort,0,default,default,none,N,12.0,,,10.0,,,,,,,,N
+วิตามินผิวหน้า SRS,0,default,default,none,N,12.0,,,10.0,,,,,,,,N

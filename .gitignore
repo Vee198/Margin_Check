@@ -1,0 +1,7 @@
+# SLC Margin Studio — owner 2026-10-01: ignore nothing except text data dumps
+__pycache__/
+.wrangler/
+profile/
+~$*
+data/**/*.txt
+data/**/*.csv

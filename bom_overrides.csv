@@ -1,0 +1,86 @@
+﻿service_id,service_name,material_code,material_name,qty,mode,apply,note,source,added_at
+NIJ011701,Botox Hutox 1 unit,FM1-80-T02015-04,Dressing Set Sterile,0.0146,fix,N,ตัวอย่างรูปแบบ — qty = ต่อ 1 หน่วยขาย (จาก JO บริการเดียว: 1 ชุด/JO ÷ 68 ยูนิต/JO) ตั้ง apply=Y เพื่อใช้,example,2026-09-04
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,"สูตรจาก JO 2026 ของบริการนี้เอง 8 ใบ / 11 จุด (JOHP026060639,070650,070110,040071,070791,070146 + SOS010102: 020071,010083) — ใบเหล่านี้มีแต่ชุดผ่าตัดเล็ก ไม่ปนศัลยกรรมใหญ่ · qty = Σเบิก ÷ 11 จุด · รวม ≈ ฿1,240/จุด (JO จริงเฉลี่ย ฿1,409/จุด รวมของเฉพาะเคส)",JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101002,(MP) ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,สูตรเดียวกับ SOS0101002 (รหัสเก่า 2025 — JO 2026 ของรหัสนี้ 2 ใบเบิกชุดเดียวกัน),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010102,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,สูตรเดียวกับ SOS0101002 (รหัสเก่า ไม่มี JO 2026 — ใช้ชุดผ่าตัดไฝเดียวกัน),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010111,ผ่าตัดไฝ 1 จุด (ปกติ),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,"ใช้สูตร ""ปกติ"" ไปก่อน — JO 2026 ของ ""ใหญ่"" มีใบเดียวและปนศัลยกรรมอื่น (JOHP026070474 ฿11,760) ยืนยันกับ OR ว่าไฝใหญ่ใช้ไหม/เข็มมากกว่านี้ไหม",JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS0101003,(MP) ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,"ใช้สูตร ""ปกติ"" ไปก่อน (รหัสเก่า) — ยืนยันกับ OR",JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SOS010103,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-M19004-04,Straight Micro-Needle Electrode (Model: E1651),0.636,fix,Y,"ใช้สูตร ""ปกติ"" ไปก่อน (รหัสเก่า) — ยืนยันกับ OR",JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-C24001-04,Disposable Sterile Electrosurgical Pencil (Model: CP1001),0.636,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02051-04,PROLENE Suture 6/0 (8706H),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02090-04,Suture 5-0 45 cm reverse cutting (E02090),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02027-04,ETHILON Suture 7/0 (W1696G),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02025-04,ETHILON Suture 6/0 (697G),0.364,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02024-04,ETHILON Suture 5/0 (698H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM2-79-E02009-04,VICRYL Suture 4/0 (VCP426H),0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-S18002-03,Amoxicillin/Clavulanic 875/125 mg (Pack of 4),1.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02023-04,Surgical Gown (Thaigauze) XL,0.273,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FM1-79-T02028-04,Surgical Gown 2XL,0.182,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-M21001-02,Reparil-Dragees 20 mg (Pack of 10),0.455,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-41-P03002-00,Terramycin EO 3.5 g,0.727,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24
+SU013010112,ผ่าตัดไฝ 1 จุด (ใหญ่),FGP-01-T01001-02,Tylenol Paracetamol 500 mg (Pack of 10),0.909,fix,Y,ชุดผ่าตัดไฝ (ดูแถวแรกของบริการนี้),JO_Inventory 2026 (mole-surgery JOs),2026-09-24

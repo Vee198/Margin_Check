@@ -1,0 +1,9 @@
+﻿service_id,service_name,pick,df_pct,df_flat,note
+NIJ080101,Hair Formula Shot™ 1 CC,other,10,,Revones ตั้ง DF SKIN ฿10 (หน่วยน่าจะผิด) — เจ้าของกำหนด DF 10% (Other) 2026-09-21
+NIJ080105,Hair Formula Shot™ 15 CC,other,10,,Revones ตั้ง DF SKIN ฿10 (หน่วยน่าจะผิด) — เจ้าของกำหนด DF 10% (Other) 2026-09-21
+NIJ080107,Hair Formula Shot™ 30 CC,other,10,,Revones ตั้ง DF SKIN ฿10 (หน่วยน่าจะผิด) — เจ้าของกำหนด DF 10% (Other) 2026-09-21
+NS013030301,Hair Formula Shot™ 1 CC,other,10,,Revones ตั้ง DF SKIN ฿10 (หน่วยน่าจะผิด) — เจ้าของกำหนด DF 10% (Other) 2026-09-21
+NS013030304,Hair Formula Shot™ 10 CC,other,10,,Revones ตั้ง DF SKIN ฿10 (หน่วยน่าจะผิด) — เจ้าของกำหนด DF 10% (Other) 2026-09-21
+SU002040102,ตัดหนังหน้าท้อง Extended,rev,,,"Revones มีทั้ง DF 30% และ ฿50,000 — เจ้าของเลือก 30% (เลือก Both = 30% + ฿50,000 ได้ในแอป) 2026-09-21"
+OPF0308001,ค่าความเสี่ยงแพทย์,max,,,Revones 20/30% — ใช้สูงสุด 30% (worst case) เปลี่ยนได้ 2026-09-21
+SU005010202,ศัลยกรรมตัดหนังใต้คาง,max,,,Revones 15/30% — ใช้สูงสุด 30% (worst case) เปลี่ยนได้ 2026-09-21

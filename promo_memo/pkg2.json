@@ -1,0 +1,1568 @@
+[
+{
+"page": 1,
+"sect": "SLC",
+"no": 1,
+"code": "PKHQ025030002464",
+"name": "โปรลับ Sculptra® 4 ขวด",
+"price": 70000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 2,
+"code": "PKHQ025030002463",
+"name": "โปรลับ Sculptra® 1 ขวด",
+"price": 19900.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 3,
+"code": "PKHQ024120001708",
+"name": "โปร Botox Dysport 300 Units",
+"price": 19900.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 4,
+"code": "PKHQ025020002369",
+"name": "Volnewmer®(Monopolar RF) (Facial) ตัง้ แต ่1,000 Shot ขนึ้ ไป Shot ละ",
+"price": 45.0,
+"wrapped": true
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 5,
+"code": "PKHQ025020002368",
+"name": "Volnewmer®(Monopolar RF) (Facial) 3,000 shots",
+"price": 125000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 6,
+"code": "PKHQ025020002367",
+"name": "Volnewmer®(Monopolar RF) (Facial) 1,200 shots",
+"price": 51600.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 7,
+"code": "PKHQ025020002370",
+"name": "Volnewmer®(Monopolar RF) (Body) 3,000 shots",
+"price": 220000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 8,
+"code": "PKHQ025030002467",
+"name": "Volnewmer Face 900 shots",
+"price": 40500.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 9,
+"code": "PKHQ025030002466",
+"name": "Volnewmer Face 600 shots",
+"price": 27000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 10,
+"code": "PKHQ025030002465",
+"name": "Volnewmer Face 300 shots",
+"price": 15000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 11,
+"code": "PKHQ025060002941",
+"name": "Volnewmer Body 500 shots",
+"price": 38000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 12,
+"code": "PKHQ025060002942",
+"name": "Volnewmer Body 1,000 shots",
+"price": 75000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 13,
+"code": "PKHQ025020002389",
+"name": "Viveve 1 time",
+"price": 79000.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 14,
+"code": "PKHQ025090003692",
+"name": "Ultracol®200 Facial 1 ขวด (Promotion Price)",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 1,
+"sect": "SLC",
+"no": 15,
+"code": "PKHQ025030002421",
+"name": "Ultra V Filler (Medium) 1 cc (Promotion)",
+"price": 5900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 16,
+"code": "PKHQ025030002422",
+"name": "Ultra V Filler (Hard) 1 cc (Promotion)",
+"price": 5900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 17,
+"code": "PKHQ025030002420",
+"name": "Ultra V Filler (Fine) 1 cc (Promotion)",
+"price": 5900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 18,
+"code": "PKHQ025050002743",
+"name": "Ulthera SPT 600 Shots (Promotion)",
+"price": 55000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 19,
+"code": "PKHQ025090003713",
+"name": "Ulthera Prime 800 shots รับฟร ีMPT 4D Lift (Facial) 450 shots",
+"price": 85000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 20,
+"code": "PKHQ025080003254",
+"name": "Ulthera Prime 500 shots ฟร ีGlow Code 1 Dose",
+"price": 65000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 21,
+"code": "PKHQ025020002128",
+"name": "Ulthera Prime 300 Shots ฟร ีPico Plus Laser ทั่วหนา้ 1 ครงั้",
+"price": 39000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 22,
+"code": "PKHQ025020002390",
+"name": "Thermiva 4 times free 1 time (Promotion)",
+"price": 100000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 23,
+"code": "PKHQ025060002943",
+"name": "Thermage FLX Facial 900 Shots 3 หัว",
+"price": 155000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 24,
+"code": "PKHQ025020002372",
+"name": "Thermage FLX Facial 900 Shots 2 หัว",
+"price": 110000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 25,
+"code": "PKHQ025020002371",
+"name": "Thermage FLX Facial 450 Shots (หัวตา) 1 หัว",
+"price": 29000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 26,
+"code": "PKHQ025020002377",
+"name": "Thermage FLX Body 4 หัว (Promotion)",
+"price": 320000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 27,
+"code": "PKHQ025020002380",
+"name": "Thermage FLX Body 2 หัว ฟร ีVenus 5 Blocks (Promotion)",
+"price": 160000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 28,
+"code": "PKHQ025020002375",
+"name": "Thermage FLX Body 2 หัว (Promotion)",
+"price": 160000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 29,
+"code": "PKHQ025020002376",
+"name": "Thermage FLX Body 2 หัว",
+"price": 180000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 30,
+"code": "PKHQ025020002373",
+"name": "Thermage FLX Body 1 หัว (Promotion)",
+"price": 89000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 31,
+"code": "PKHQ025020002374",
+"name": "Thermage FLX Body 1 หัว",
+"price": 95000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 32,
+"code": "PKCN026060300050",
+"name": "SLC x Allergan : HArmonyCa 2 Doses + skinvive 1 cc",
+"price": 49000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 33,
+"code": "PKHQ025030002439",
+"name": "Sculptra® 2 bottle Free Baby Skin Booster 1 Dose",
+"price": 50000.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 34,
+"code": "PKHQ024120001684",
+"name": "Program Ulthera SPT : Ulthera SPT 300 shots แถม Pico Plus Laser ทั่วหนา้ 1 ครัง้",
+"price": 29900.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 35,
+"code": "PKHQ024120001685",
+"name": "Program Ulthera SPT : Ulthera SPT 280 shots + Dysport 100 units",
+"price": 29900.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 36,
+"code": "PKHQ024120001689",
+"name": "Program Ulthera SPT : SPT 550 shots รับฟร ีPico Plus Toning ทั่วหนา้ 1 ครงั้",
+"price": 50000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 37,
+"code": "PKCN026020300003",
+"name": "Pro: Set ผวิ ซปุ ตาร ์(20 สทิ ธ)ิ์",
+"price": 35900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 38,
+"code": "PKHQ025090003690",
+"name": "Pro: Botox Allergan 50 units 1 ขวด",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 39,
+"code": "PKHQ025090003687",
+"name": "Pro: Botox Allergan 100 units 1 ขวด",
+"price": 17900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 40,
+"code": "PKHQ025090003629",
+"name": "Pro Ulthera SPT UP Prime: Ulthera Prime (Facial) 300 Shots",
+"price": 34900.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 41,
+"code": "PKHQ025080003409",
+"name": "Pro Ulthera SPT UP Prime : Up shot Ulthera Prime 1 shot (เมอื่ ซอื้ 550 shots ขนึ้ ไป)",
+"price": 89.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 42,
+"code": "PKHQ025090003632",
+"name": "Pro Ulthera SPT UP Prime : Ulthera Prime (Facial) 600 Shots",
+"price": 60000.0,
+"wrapped": true
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 43,
+"code": "PKCN026060300045",
+"name": "Pro content : Wink Plus Armpit 1 times",
+"price": 1900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 44,
+"code": "PKWN026060100002",
+"name": "Pro content : Quick Blink (Push Injection) 1 time",
+"price": 699.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 45,
+"code": "PKCN026060100044",
+"name": "Pro content : Pora Cool ทวั่ หนา้ 1 ครงั้",
+"price": 1900.0,
+"wrapped": false
+},
+{
+"page": 2,
+"sect": "SLC",
+"no": 46,
+"code": "PKCN026060100046",
+"name": "Pro content : Hair removal รักแร ้1 ครัง้",
+"price": 399.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 47,
+"code": "PKCN026060300047",
+"name": "Pro content : Acne Plus 1 time",
+"price": 1499.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 48,
+"code": "PKHQ024100001301",
+"name": "Pro Botox: Xeomin 100 Units 1 ขวด",
+"price": 19900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 49,
+"code": "PKHQ025020002219",
+"name": "Pro Botox: Allergan 100 Units 1 ขวด",
+"price": 21900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 50,
+"code": "PKHQ025090003705",
+"name": "Pro : โปรแกรม Venus SLC™ ทดลองท า 1 ครงั้",
+"price": 1900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 51,
+"code": "PKHQ025090003707",
+"name": "Pro : โปรแกรม Venus SLC™ Buy 20 times Free 10 times",
+"price": 38000.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 52,
+"code": "PKHQ025090003706",
+"name": "Pro : โปรแกรม Venus SLC™ Buy 10 times Free 4 times",
+"price": 19000.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 53,
+"code": "PKCN026040100053",
+"name": "Pro : Volnewmer®(Monopolar RF) (Facial) 200 shots",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 54,
+"code": "PKCN026060100063",
+"name": "Pro : Volnewmer®(Monopolar RF) (Facial) 100 shot",
+"price": 4990.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 55,
+"code": "PKHQ025060002951",
+"name": "Pro : Volnewmer (Facial) 200 shots",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 56,
+"code": "PKCN026040100044",
+"name": "Pro : Venus 15 นาท ี6 Blocks",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 57,
+"code": "PKCN026040100050",
+"name": "Pro : Ultracol®100 Facial 1 ขวด",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 58,
+"code": "PKCN026020300004",
+"name": "Pro : Ulthera Prime 300 Lines + MPT 4D Lift (Facial) 300 shots",
+"price": 39000.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 59,
+"code": "PKCN026020300005",
+"name": "Pro : Ulthera Prime 100 Lines + MPT 4D Lift (Facial) 200 shots",
+"price": 16900.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 60,
+"code": "PKHQ025090003685",
+"name": "Pro : Thermage FLX Facial 900 shots 1 คอรส์",
+"price": 52900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 61,
+"code": "PKHQ025090003682",
+"name": "Pro : Thermage FLX Facial 600 shots 1 คอรส์",
+"price": 49000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 62,
+"code": "PKHQ025090003683",
+"name": "Pro : Thermage FLX Facial 300 shots 1 คอรส์",
+"price": 39000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 63,
+"code": "PKCN026050100001",
+"name": "Pro : SylfirmX เฉพาะจดุ 1 area (หัวเล็ก)",
+"price": 6500.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 64,
+"code": "PKCN026030300065",
+"name": "Pro : Sylfirm Needle Pro SLC™ หนา้ และคอ 3 ครงั้ Free Meso Nano ทั่วหนา้ 1 ตัวยา 3 ครงั้",
+"price": 32500.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 65,
+"code": "PKCN026030300064",
+"name": "Pro : Sylfirm Needle Pro SLC™ หนา้ และคอ 1 ครงั้ Free White Mask Collagen 1 ครงั้",
+"price": 10900.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 66,
+"code": "PKCN026050100002",
+"name": "Pro : Sylfirm Needle Pro SLC™ หนา้ และคอ 1 ครงั้ (หัว ใหญ)่",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 67,
+"code": "PKCN026050100003",
+"name": "Pro : SLC White Complex Serum 10 cc Free 3 cc",
+"price": 20000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 68,
+"code": "PKCN026050300006",
+"name": "Pro : Set ผวิ นางเอก",
+"price": 59900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 69,
+"code": "PKCN026010300019",
+"name": "Pro : Set ผวิ ดารา Package S",
+"price": 29900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 70,
+"code": "PKCN026050300007",
+"name": "Pro : Set ผวิ ดารา Package M",
+"price": 49900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 71,
+"code": "PKCN026050300008",
+"name": "Pro : Set ผวิ ดารา Package L",
+"price": 99900.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 72,
+"code": "PKHQ025080003320",
+"name": "Pro : Set Angel Perfect Skin 1 time (Placenta IM)",
+"price": 490000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 73,
+"code": "PKHQ025080003319",
+"name": "Pro : Set Angel Perfect Skin 1 time (Placenta ID)",
+"price": 490000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 74,
+"code": "PKHQ025090003688",
+"name": "Pro : Sculptra® 1 ขวด แถม Botox Dysport 50 units",
+"price": 22500.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 75,
+"code": "PKHQ025080003608",
+"name": "Pro : RADIESSE® Plus 1 Dose",
+"price": 25000.0,
+"wrapped": false
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 76,
+"code": "PKHQ025090003684",
+"name": "Pro : PROFHILO 2 กลอ่ ง แถม MPT 4D Lifting (Facial) 400 shots",
+"price": 45000.0,
+"wrapped": true
+},
+{
+"page": 3,
+"sect": "SLC",
+"no": 77,
+"code": "PKHQ025080003607",
+"name": "Pro : PROFHILO 1 กลอ่ ง",
+"price": 19000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 78,
+"code": "PKHQ025090003708",
+"name": "Pro : PP laser 1 ครงั้",
+"price": 3900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 79,
+"code": "PKCN026040100043",
+"name": "Pro : Pora Cool ทั่วหนา้ 6 ครัง้",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 80,
+"code": "PKCN026040100045",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) ทั่วหนา้ 4 ครงั้",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 81,
+"code": "PKCN026040300074",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (Triple Prebiotic Pads)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 82,
+"code": "PKCN026040300073",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (Triple C Pads)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 83,
+"code": "PKCN026040600075",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (Sun Spray)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 84,
+"code": "PKCN026040300079",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC Scar Gel)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 85,
+"code": "PKCN026040300076",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC Reju Glass Skin)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 86,
+"code": "PKCN026040300081",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC Bright Night Cream)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 87,
+"code": "PKCN026040300083",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC Bright Day Cream)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 88,
+"code": "PKCN026040300078",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC Aloe E Cream 30g)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 89,
+"code": "PKCN026040300080",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (SLC 7 Peptides-HYA Intensive)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 90,
+"code": "PKCN026040300077",
+"name": "Pro : Pico Plus Laser 1 Mode (Toning) by TX buy 1 Free 2 (Edel-Exo Facial Rejuvenation)",
+"price": 3500.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 91,
+"code": "PKCN026040100052",
+"name": "Pro : MPT 4D Lift หัว Booster Face 400 shots",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 92,
+"code": "PKCN026060100061",
+"name": "Pro : MPT 4D Lift (Facial) 100 shots",
+"price": 4990.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 93,
+"code": "PKCN026040100042",
+"name": "Pro : Meso Nano ทั่วหนา้ 1 ตัวยา 6 ครงั้",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 94,
+"code": "PKCN026040100046",
+"name": "Pro : M-Lift 3 Areas (Therapist)",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 95,
+"code": "PKCN026040300072",
+"name": "Pro : Hutox 50 units Free Meso Nano ทวั่ หนา้ 1 ครัง้",
+"price": 3500.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 96,
+"code": "PKHQ025090003686",
+"name": "Pro : HArmonyCA 2 Dose (Promotion Price)",
+"price": 55000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 97,
+"code": "PKHQ025080003609",
+"name": "Pro : HArmonyCa 1 Dose",
+"price": 25000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 98,
+"code": "PKHC026040100001",
+"name": "Pro : Hair Formula Shot™ 2 ml",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 99,
+"code": "PKHQ025090003701",
+"name": "Pro : EMFACE หนา้ 4 ครงั้ และ ตา 4 ครัง้",
+"price": 199000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 100,
+"code": "PKHQ025090003699",
+"name": "Pro : EMFACE หนา้ 4 ครงั้",
+"price": 135000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 101,
+"code": "PKHQ025090003700",
+"name": "Pro : EMFACE Eyes tip 4 times",
+"price": 100000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 102,
+"code": "PKCN026060300064",
+"name": "Pro : Dual Lifting Treatment (M-Lift by Therapist ท า เฉพาะสว่ นแกม้ ) 1 time",
+"price": 4990.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 103,
+"code": "PKCN026050300030",
+"name": "Pro : Deusaderm X Plus 1 Dose",
+"price": 39000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 104,
+"code": "PKCN026050100031",
+"name": "Pro : Deusaderm 3 cc",
+"price": 79000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 105,
+"code": "PKHQ025090003624",
+"name": "Pro : Definisse Filler (Core) 1 Dose",
+"price": 19000.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 106,
+"code": "PKHQ025090003702",
+"name": "Pro : Deal สดุ คมุ้ ทดลองท า Wink Plus Armpit 1 ครงั้",
+"price": 2490.0,
+"wrapped": false
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 107,
+"code": "PKCN026030300066",
+"name": "Pro : Cool Sculpting Elite 10 Cycles + Venus 4 blocks",
+"price": 119000.0,
+"wrapped": true
+},
+{
+"page": 4,
+"sect": "SLC",
+"no": 108,
+"code": "PKHQ025090003703",
+"name": "Pro : Acne Reju 1 ครงั้",
+"price": 3900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 109,
+"code": "PKHQ025090003704",
+"name": "Pro : Acne Pico 1 ครงั้",
+"price": 3900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 110,
+"code": "PKHQ025020002365",
+"name": "MPT 4D Lift (Facial) 800 Shots",
+"price": 25000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 111,
+"code": "PKHQ025030002470",
+"name": "MPT 4D Lift (Facial) 500 shots",
+"price": 18000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 112,
+"code": "PKHQ025020002366",
+"name": "MPT 4D Lift (Facial) 5,000 Shots",
+"price": 130000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 113,
+"code": "PKHQ025020002364",
+"name": "MPT 4D Lift (Facial) 300 Shots",
+"price": 12900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 114,
+"code": "PKHQ025030002471",
+"name": "MPT 4D Lift (Facial) 1,200 shots",
+"price": 36000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 115,
+"code": "PKHQ025020002384",
+"name": "Morpheus8 ใบหนา้ +คอ (หวั ใหญ)่ (Promotion)",
+"price": 29900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 116,
+"code": "PKHQ025020002386",
+"name": "Morpheus8 Body (หัวใหญ)่ (Promotion)",
+"price": 29900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 117,
+"code": "PKHQ025070003252",
+"name": "Glow Code 1 Dose",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 118,
+"code": "PKHQ025020002361",
+"name": "Filler รนุ่ 2 ปี 1 CC",
+"price": 14900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 119,
+"code": "PKHQ025020002360",
+"name": "Filler รนุ่ 1 ปี 1 CC",
+"price": 12900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 120,
+"code": "PKHQ026010000012",
+"name": "Emface แกม้ 4 ครงั้",
+"price": 100000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 121,
+"code": "PKHQ025040002675",
+"name": "Botox Hutox 50 units (Promotion Price)",
+"price": 3500.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 122,
+"code": "PKHQ025040002674",
+"name": "Botox Hutox 100 units (Promotion Price)",
+"price": 6500.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 123,
+"code": "PKHQ025050002832",
+"name": "Botox Dysport รวิ้ รอย เหมา 250u (Promotion)",
+"price": 25000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 124,
+"code": "PKHQ025020002353",
+"name": "Botox Dysport รวิ้ รอย 500 units",
+"price": 45000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 125,
+"code": "PKHQ025020002347",
+"name": "Botox Allergan 50 Units 1 ขวด (Promotion)",
+"price": 12900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 126,
+"code": "PKCN026060100049",
+"name": "Add on : RADIESSE® Plus 1 Dose",
+"price": 19900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 127,
+"code": "PKCN026060100048",
+"name": "Add on : HArmonyCa 1 Dose",
+"price": 19900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 128,
+"code": "PKHQ025010002126",
+"name": "(โปรลับ) RADIESSE® Plus 2 Dose",
+"price": 55000.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 129,
+"code": "PKHQ025030002435",
+"name": "(โปรลับ) Baby Skin Booster™ 1 Dose",
+"price": 13900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 130,
+"code": "PKHQ025030002436",
+"name": "(ราคาทดลองท า) Baby Skin Booster™ 1 Dose",
+"price": 17900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 131,
+"code": "PKHQ025010001845",
+"name": "(Promotion) Hair Formula 2 cc",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 132,
+"code": "PKHQ025010001844",
+"name": "(Promotion) Hair Formula 1 cc",
+"price": 5500.0,
+"wrapped": false
+},
+{
+"page": 5,
+"sect": "SLC",
+"no": 133,
+"code": "PKHQ025060002944",
+"name": "(Promotion) EndoliftX® หนา้ + เหนยี ง ไฟเบอร ์1 เสน้",
+"price": 59000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 1,
+"code": "PKHQ025060002874",
+"name": "S'RENE – Urine Organic Test (Promotion Price)",
+"price": 16900.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 2,
+"code": "PKHQ025030002474",
+"name": "S'RENE - Vitamin D3 จ านวน 6 เข็ม",
+"price": 30000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 3,
+"code": "PKHQ025030002473",
+"name": "S'RENE - Vitamin D3 จ านวน 3 เข็ม",
+"price": 16000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 4,
+"code": "PKHQ025030002475",
+"name": "S'RENE - Vitamin D3 จ านวน 10 เข็ม",
+"price": 45000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 5,
+"code": "PKHQ025030002476",
+"name": "S'RENE - Super Active B3 จ านวน 5 ครัง้",
+"price": 65000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 6,
+"code": "PKHQ025030002477",
+"name": "S'RENE - Super Active B3 จ านวน 10 ครัง้",
+"price": 120000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 7,
+"code": "PKHQ025040002659",
+"name": "S'RENE - Signature Massage (90 mins.) (Promotion Price)",
+"price": 1990.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 8,
+"code": "PKHQ026010000006",
+"name": "S'RENE - Quick Slim Program",
+"price": 42800.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 9,
+"code": "PKHQ026010000004",
+"name": "S'RENE - Mounja Hunger Reset Program 7.50 mg Free Inbody 1 time และ DXA Scan 1 time",
+"price": 23900.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 10,
+"code": "PKHQ026010000003",
+"name": "S'RENE - Mounja Hunger Reset Program 5.00 mg Free Inbody 1 time และ DXA Scan 1 time",
+"price": 18900.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 11,
+"code": "PKHQ026010000002",
+"name": "S'RENE - Mounja Hunger Reset Program 2.50 mg Free Inbody 1 time และ DXA Scan 1 time",
+"price": 15900.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 12,
+"code": "PKHQ026010000005",
+"name": "S'RENE - Mounja Hunger Reset Program 10.00 mg Free Inbody 1 time และ DXA Scan 1 time",
+"price": 28900.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 13,
+"code": "PKHQ026010000001",
+"name": "S'RENE - Micronutrient Profile 1 time",
+"price": 27900.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 14,
+"code": "PKHQ025060002866",
+"name": "S'RENE - Medical Thai Massage (Whole Body/Relax) (90 mins.) 1 time (Promotion Price)",
+"price": 1990.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 15,
+"code": "PKHQ025060002867",
+"name": "S'RENE - Medical Office Syndrome Massage (Whole Body/Treatment) (90 mins.) 1 time (Promotion Price)",
+"price": 2290.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 16,
+"code": "PKHQ025060002861",
+"name": "S'RENE - Medical Hand Massage (30 mins.) 1 time (Promotion Price)",
+"price": 690.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 17,
+"code": "PKHQ025060002862",
+"name": "S'RENE - Medical Foot Massage (45 mins.) 1 time (Promotion Price)",
+"price": 1290.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 18,
+"code": "PKHQ025060002864",
+"name": "S'RENE - Medical Back & Shoulder Massage (60 mins.) 1 time (Promotion Price)",
+"price": 1590.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 19,
+"code": "PKHQ025060002863",
+"name": "S'RENE - Medical Back & Shoulder Massage (30 mins.) 1 time (Promotion Price)",
+"price": 1290.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 20,
+"code": "PKHQ025060002865",
+"name": "S'RENE - Medical Aroma Oil Massage (60 mins.) 1 time (Promotion Price)",
+"price": 1990.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 21,
+"code": "PKHQ025020002216",
+"name": "S'RENE - LW - Cardiovascular Risk (เมอื่ ยอดศัลยกรรม 50,000 บาท ขนึ้ ไป)",
+"price": 3900.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 22,
+"code": "PKHQ025030002482",
+"name": "S'RENE - HIS - T Shot For Andropause จ านวน 5 ครงั้ ฟร ีMagneto Therapy 1 ครงั้",
+"price": 75000.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 23,
+"code": "PKHQ025030002483",
+"name": "S'RENE - HIS - T Shot For Andropause จ านวน 10 ครงั้ ฟร ีMagneto Therapy 3 ครงั้",
+"price": 150000.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 24,
+"code": "PKHQ025030002481",
+"name": "S'RENE - HIS - T Shot For Andropause จ านวน 1 ครงั้",
+"price": 15000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 25,
+"code": "PKHQ026010000007",
+"name": "S'RENE - Fast & Slim",
+"price": 69900.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 26,
+"code": "PKWN026030100003",
+"name": "S'RENE - 10X 5 Doses Free 1 Dose (Special Price)",
+"price": 330000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 27,
+"code": "PKWN026030100004",
+"name": "S'RENE - 10X 1 Dose (Special Price)",
+"price": 59000.0,
+"wrapped": false
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 28,
+"code": "PKHQ026010000013",
+"name": "S'RENE (Chan only) - PO - Smart Focus Shockwave Therapy 1 time",
+"price": 1790.0,
+"wrapped": true
+},
+{
+"page": 6,
+"sect": "S'RENE",
+"no": 29,
+"code": "PKHQ026010000014",
+"name": "S'RENE (Chan only) - Hyperbaric Oxygen Therapy 1 time",
+"price": 1990.0,
+"wrapped": true
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 30,
+"code": "PKWN026040100032",
+"name": "Pro : S'RENE - Vitamin D3 + B12 2 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 31,
+"code": "PKWN026040100020",
+"name": "Pro : S'RENE - Super Bright 3 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 32,
+"code": "PKWN026040100026",
+"name": "Pro : S'RENE - PO - Smart Focus Shockwave Therapy 5 times",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 33,
+"code": "PKWN026040100024",
+"name": "Pro : S'RENE - PO - Magneto Therapy 5 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 34,
+"code": "PKWN026040100027",
+"name": "Pro : S'RENE - PO - Indiba for OAD (15 mins.) 5 times",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 35,
+"code": "PKWN026040100022",
+"name": "Pro : S'RENE - Mega Detox 3 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 36,
+"code": "PKWN026040100023",
+"name": "Pro : S'RENE - Indiba for Visceral Fat (40 mins.) 4 times",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 37,
+"code": "PKWN026040100028",
+"name": "Pro : S'RENE - Hyperbaric Oxygen Therapy 4 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 38,
+"code": "PKWN026040100025",
+"name": "Pro : S'RENE - HH - Magneto Therapy 5 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 39,
+"code": "PKWN026040100031",
+"name": "Pro : S'RENE - Feminine Ultimate Care (ดา้ นนอกและ ดา้ นใน) + HH - Magneto Therapy 1 time",
+"price": 9900.0,
+"wrapped": true
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 40,
+"code": "PKWN026040100029",
+"name": "Pro : S'RENE - Colon Hydrotherapy 4 times",
+"price": 9900.0,
+"wrapped": false
+},
+{
+"page": 7,
+"sect": "S'RENE",
+"no": 41,
+"code": "PKWN026040100021",
+"name": "Pro : S'RENE - C-Glow 3 times",
+"price": 9900.0,
+"wrapped": false
+}
+]

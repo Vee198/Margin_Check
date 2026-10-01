@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+"""Bundle the app + data into (1) a double-click standalone HTML and
+(2) a content-only page for publishing as an Artifact."""
+import json, re, io, sys, os
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+html = open(f"{BASE}/public/index.html", encoding="utf-8").read()
+data = open(f"{BASE}/public/margin_data.json", encoding="utf-8").read()
+# re-serialise compactly (the pipeline writes ", " / ": " separators) — keeps the double-click file under ~20 MB
+def _compact(s):
+    try:
+        return json.dumps(json.loads(s), ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        return s
+data = _compact(data)
+# competitor price reference (build_market.py) — optional; the app falls back to fetch() when served
+_mk = f"{BASE}/public/market_prices.json"
+market = open(_mk, encoding="utf-8").read() if os.path.exists(_mk) else "null"
+# Lumie catalogue + packages (build_lumie.py) — optional; the app works without it
+_lm = f"{BASE}/public/lumie.json"
+lumie = open(_lm, encoding="utf-8").read() if os.path.exists(_lm) else "null"
+# purchase prices (build_purchase.py: Odoo purchase.order.line or Cost per unit.xlsx) — optional second cost source
+_pp = f"{BASE}/public/purchase_price.json"
+purchase = open(_pp, encoding="utf-8").read() if os.path.exists(_pp) else "null"
+# JO price statistics per material (build_jo_stats.py: min/max/mode/median/avg excl. free) — optional
+_js = f"{BASE}/public/jo_price_stats.json"
+jostat = open(_js, encoding="utf-8").read() if os.path.exists(_js) else "null"
+# surgery / hospital case book (build_surgery.py) — optional
+_sg = f"{BASE}/public/surgery.json"
+surgery = open(_sg, encoding="utf-8").read() if os.path.exists(_sg) else "null"
+
+# vendored PDF libraries (html2canvas + jsPDF) inlined so the double-click file works offline
+libs = ""
+for fn in ("html2canvas.min.js", "jspdf.umd.min.js"):
+    fp = f"{BASE}/public/vendor/{fn}"
+    if os.path.exists(fp):
+        libs += "<script>" + open(fp, encoding="utf-8").read().replace("</script>", "<\\/script>") + "</script>\n"
+inject = libs + "<script>window.MARGIN_DATA=" + data + ";window.MARKET_DATA=" + market + ";window.LUMIE_DATA=" + lumie + ";window.PURCHASE_DATA=" + purchase + ";window.SURGERY_DATA=" + surgery + ";window.JOSTAT_DATA=" + jostat + ";</script>\n<script>"
+standalone = html.replace("<script>", inject, 1)  # before the FIRST (main) script
+with open(f"{BASE}/dist/SLC_Margin_Studio.html", "w", encoding="utf-8") as f:
+    f.write(standalone)
+
+# content-only for Artifact: strip doctype/html/head/body wrappers, keep <title>+<style>
+title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
+style = re.search(r"<style>.*?</style>", html, re.S).group(0)
+body = re.search(r"<body>(.*?)</body>", html, re.S).group(1)
+content = (f"<title>{title}</title>\n{style}\n"
+           f"<script>window.MARGIN_DATA={data};window.MARKET_DATA={market};window.LUMIE_DATA={lumie};window.PURCHASE_DATA={purchase};window.SURGERY_DATA={surgery};window.JOSTAT_DATA={jostat};</script>\n{body}")
+with open(f"{BASE}/dist/artifact_page.html", "w", encoding="utf-8") as f:
+    f.write(content)
+
+print("standalone:", len(standalone)//1024, "KB | artifact:", len(content)//1024, "KB")

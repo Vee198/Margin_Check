@@ -1,0 +1,12 @@
+﻿service_id,service_name,src_service,src_service_name,menu,match,apply,revenue,n_jo,note
+WLW0331001,SRN – LW – Essential Lipid 1 time,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Essential Lipid,contains,N,90966,11.0,ชื่อเมนูอยู่ในชื่อบริการ — ตรวจก่อนเปิดใช้
+WHH0501001,SRN - Vascular & Hormone Therapy,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Vascular and Hormone Therapy,exact,Y,4970230,672.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0309001,SRN - Metabolism Activator,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Metabolism Activator,exact,Y,2782107,485.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0312001,SRN - Perfect Skin Food,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Perfect Skin Food,exact,Y,1841636,240.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0302001,SRN - Liver Detoxification,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Liver Detoxification,exact,Y,1162873,194.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0313001,SRN - Super Anti-Oxidant,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Super Anti-oxidant,exact,Y,1120044,153.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0304001,SRN - Brain Booster,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Brain Booster,exact,Y,910627,113.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0305001,SRN - Myer's Cocktail,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Myer's Cocktail,exact,Y,553859,82.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0311001,SRN - Bright Skin,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Bright Skin,exact,Y,495790,62.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0314001,SRN - Immune Booster,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Immune Booster,exact,Y,265100,53.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์
+WLW0316001,SRN - Brain Peptide,WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,Brain Peptide,exact,Y,254214,33.0,ชื่อบริการตรงกับเมนูในบุฟเฟต์

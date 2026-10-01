@@ -1,0 +1,87 @@
+﻿service_id,service_name,source,revenue,price,bom_cost,cost_tier,data_flag,cm_pct,jo_drawn_per_unit,sessions_per_jo,diff_pct,n_jo_checked
+HHT0103004,Long Hair Transplant FUE (ศัลยกรรมปลูกผม เหมากราฟ 1 ครั้ง),ชีต HCN,79715355,90895.5,988.73,partial,ok,68.9,4552.79,1.0,-78.0,191
+WLW0504001,SRN – 10X  1 Dose,ชีต S'Rene,58253092,62302.77,20568.74,full,ok,46.9,,,,2
+WWM0402002,SRN-Mounja Hunger Reset Program 5.0 mg จำนวน 1 แท่ง,ชีต S'Rene,18106667,17326.95,8838.84,partial,ok,27.0,9050.52,1.02,-2.0,123
+WWM0402003,SRN-Mounja Hunger Reset Program 7.50 mg จำนวน 1 แท่ง,ชีต S'Rene,8556633,21717.34,12284.18,partial,ok,21.4,13637.36,1.04,-10.0,52
+WWM0402004,SRN-Mounja Hunger Reset Program 10.00 mg จำนวน 1 แท่ง,ชีต S'Rene,8385341,25030.87,14745.17,partial,ok,19.1,15427.86,1.04,-4.0,43
+WWM0402001,SRN-Mounja Hunger Reset Program 2.50 mg จำนวน 1 แท่ง,ชีต S'Rene,7574944,15586.3,7463.28,partial,ok,25.1,7685.45,1.04,-3.0,30
+WLW0328001,SRN- IV Drip Buffet 1 ครั้ง,ชีต S'Rene,6622018,4978.96,1488.53,full,ok,22.0,1503.8,1.0,-1.0,240
+HHT0202001,FUE Artistic Eyebrow Transplant เหมากราฟ (ไม่จำกัด) 1 ครั้ง,ชีต HCN,5265243,46595.07,1035.1,partial,ok,67.8,,,,1
+HHT0101013,Hair Transwplant (FUT) : กราฟที่ 2001-2500 กราฟละ,ชีต HCN,5244264,63.82,371.3029,partial,review_unit,-531.8,,,,1
+WHH0501001,SRN - Vascular & Hormone Therapy,เมนูบุฟเฟต์ WLW0328001:Vascular and Hormone Therapy,4970230,7374.23,655.8,full,ok,68.4,675.88,1.0,-3.0,83
+WLW0507001,SRN-20X 1bottle,ชีต S'Rene,4158000,99000.0,32122.36,full,ok,45.6,,,,2
+WHH0202002,SRN-Placenta Therapy,ชีต S'Rene,3289145,22683.76,5367.12,full,ok,49.3,,,,0
+HHT0203001,Long Hair Artistic Eyebrow Transplant เหมากราฟ 1 ครั้ง,ชีต HCN,3275694,66850.9,1087.75,partial,ok,68.4,,,,1
+WLW0332001,SRN - LW - Exomind 1 time,ชีต S'Rene,3045999,6345.83,1805.5599,full,ok,34.5,1809.44,1.0,0.0,50
+WLW0309001,SRN - Metabolism Activator,เมนูบุฟเฟต์ WLW0328001:Metabolism Activator,2782107,5736.3,661.33,full,ok,44.1,657.39,1.0,1.0,103
+WHH0202003,SRN-Placenta Therapy (IM) 1 time,ชีต S'Rene,2392021,19447.33,5367.12,full,ok,50.4,6426.46,1.0,-16.0,5
+WHH0903001,SRN-HER-Baby Skin Barbie 1 time,ชีต S'Rene,2077650,15859.92,3561.74,partial,ok,55.5,,,,2
+HHT0102005,"Hair Transplant FUE (เหมา) Max 2,500 กราฟ 1 ครั้ง",ชีต HCN,1867313,74692.53,775.8,partial,ok,69.0,2307.78,1.08,-66.0,5
+WLW0312001,SRN - Perfect Skin Food,เมนูบุฟเฟต์ WLW0328001:Perfect Skin Food,1841636,7486.33,2119.21,full,ok,49.0,1577.27,1.0,34.0,13
+WLW0328005,SRN - Standard IV vitamin Buffet 1 time,ชีต S'Rene,1802575,3381.94,813.47,full,ok,19.6,1161.07,1.0,-30.0,142
+WHH0208002,SRN - HH - Program 4X Intima™ 1 bottle,ชีต S'Rene,1668180,19397.44,4302.36,full,ok,55.8,10303.17,1.0,-58.0,5
+WLW0506001,SRN-Placenta Therapy (ID) 1 time,ชีต S'Rene,1645555,21096.86,5367.12,full,ok,52.6,,,,1
+HHT0102001,Hair Transplant(FUE) ต่อกราฟ,ชีต HCN,1533815,84.37,371.3718,partial,review_unit,-370.2,,,,2
+WLW0302001,SRN - Liver Detoxification,เมนูบุฟเฟต์ WLW0328001:Liver Detoxification,1162873,5994.19,1543.26,full,ok,25.9,954.16,1.0,62.0,50
+WLW0313001,SRN - Super Anti-Oxidant,เมนูบุฟเฟต์ WLW0328001:Super Anti-oxidant,1120044,7320.55,2119.21,full,ok,48.3,1558.97,1.0,36.0,13
+WHH1001001,SRN-Feminine Ultimate Care  (ด้านนอกและด้านใน),ชีต S'Rene,1001551,8142.69,121860.64,full,review_unit,-1422.2,,,,0
+WHH0208001,SRN - HH - Program 4X Intima™ 1 bottle,ชีต S'Rene,986500,20132.65,4302.36,full,ok,56.6,7953.21,1.0,-46.0,4
+WLW0328004,SRN-Buffet Vitamin เลือกอย่างใดอย่างหนึ่ง,ชีต S'Rene,920660,3487.35,1122.05,full,ok,52.8,1306.48,1.0,-14.0,15
+WLW0304001,SRN - Brain Booster,เมนูบุฟเฟต์ WLW0328001:Brain Booster,910627,8058.65,1694.61,full,ok,37.9,1174.63,1.0,44.0,12
+WWM0401007,SRN-Wego Hunger Reset Program 0.50 mg จำนวน 1 แท่ง,ชีต S'Rene,891688,15643.65,7490.0,full,ok,25.0,,,,2
+WWM0401006,SRN-Wego Hunger Reset Program 0.25 mg จำนวน 1 แท่ง,ชีต S'Rene,795915,13722.67,6897.1,full,ok,22.7,,,,2
+HHT0103002,"Hair Transplant Long Hair (เหมา) Max 1,500 กราฟ",ชีต HCN,782750,86972.22,988.73,partial,ok,68.9,,,,0
+WWM0401008,SRN-Wego Hunger Reset Program 1.00 mg จำนวน 1 แท่ง,ชีต S'Rene,691523,16866.41,7389.74,full,ok,29.2,,,,2
+WPO0303001,SRN -PO - Exo Joint 20 Billion 1 ขวด,ชีต S'Rene,687760,38208.89,5265.36,full,ok,64.2,13885.32,1.0,-62.0,5
+WLW0305001,SRN - Myer's Cocktail,เมนูบุฟเฟต์ WLW0328001:Myer's Cocktail,553859,6673.0,475.86,full,ok,47.4,418.04,1.0,14.0,6
+WWM0402008,SRN-Mounja Hunger Reset Program 2.50 mg. จำนวน 1 Dose,ชีต S'Rene,496912,1248.52,1843.15,partial,review_unit,-69.6,802.02,1.17,130.0,179
+WLW0311001,SRN - Bright Skin,เมนูบุฟเฟต์ WLW0328001:Bright Skin,495790,7996.61,2055.08,full,ok,51.8,1276.96,1.0,61.0,14
+WWM0401010,SRN-Wego Hunger Reset Program 2.4 mg จำนวน 1 แท่ง,ชีต S'Rene,483171,28421.81,13794.18,full,ok,29.5,,,,0
+WWM0401009,SRN-Wego Hunger Reset Program 1.70 mg จำนวน 1 แท่ง,ชีต S'Rene,453205,21581.19,11034.38,full,ok,26.9,,,,1
+WHH0905001,SRN-HER-Mesofiller (ด้านนอก) 1 cc,ชีต S'Rene,425201,10630.02,5468.3,partial,ok,23.6,,,,0
+HHT0101010,Hair Transwplant (FUT) : กราฟที่ 1-1000 กราฟละ,ชีต HCN,420000,80.0,371.5707,partial,review_unit,-414.5,,,,0
+HTM0302001,Hair Booster 1 cc,ชีต HCN,402127,2127.66,790.0,full,ok,40.9,,,,1
+WLW0329001,SRN - Fresh Growth Factor 1 Dose (3cc),ชีต S'Rene,354267,1204.99,182.97,full,ok,64.8,,,,2
+WLW0505001,SRN-LW-MSC for Face & Nece 1 m cells,ชีต S'Rene,346800,8670.0,109.25,partial,ok,76.7,,,,0
+WHH1004001,SRN-Lady Fit Me - Wet in Love ทำด้านใน 1 ครั้ง,ชีต S'Rene,281950,31327.78,2177.79,partial,ok,71.0,,,,1
+HHT0201005,Eyebrow Hair Transpant (เหมาไม่จำกัด) 1 ครั้ง,ชีต HCN,280225,46704.17,988.73,partial,ok,75.9,,,,0
+WLW0601001,SRN - Half day Program : Longevity Wellness 1 time,ชีต S'Rene,265979,1141.54,1390.29,full,review_unit,-48.8,1005.36,1.0,38.0,11
+WLW0314001,SRN - Immune Booster,เมนูบุฟเฟต์ WLW0328001:Immune Booster,265100,5001.89,1232.18,full,ok,51.4,661.02,1.0,86.0,10
+HHT0202003,FUE Artistic Eyebrow Transplant เฉพาะจุด (ไม่เกิน 200 กราฟ) 1 ครั้ง,ชีต HCN,254433,21202.78,845.93,partial,ok,66.0,,,,0
+WLW0316001,SRN - Brain Peptide,เมนูบุฟเฟต์ WLW0328001:Brain Peptide,254214,7703.45,1052.48,full,ok,63.7,,,,1
+WHH0202001,SRN - T Shot for Andropause,ชีต S'Rene,192000,14769.23,25361.25,partial,review_unit,-98.7,,,,0
+WWM0401001,SRN-Wegovy Flextouch-Prefilled Pen 0.25 mg จำนวน 1 แท่ง,ชีต S'Rene,175367,14613.92,6897.1,full,ok,25.8,,,,0
+HHT0102003,"Hair Transplant 2,000 graphs ขึ้นไป (FUE) กราฟละ",ชีต HCN,170000,85.0,371.4089,partial,review_unit,-358.9,,,,0
+HHT0103001,Hair Transplant Long Hair (FUE) ราคาต่อกราฟ,ชีต HCN,153001,214.29,373.6951,partial,review_unit,-104.4,,,,2
+WLW0509004,SRN - NAD Peptide 500 mg 1 แท่ง (Take Home),ชีต S'Rene,134000,16750.0,276311.2,partial,review_unit,-1571.6,12392.81,1.0,2130.0,5
+WLW0601002,SRN-Half day Program:Longevity (New),ชีต S'Rene,120555,1013.07,1390.29,full,review_unit,-190.4,1002.76,1.0,39.0,15
+HHT0102002,"Hair Transplant 1,000 graphs ขึ้นไป (FUE) กราฟละ",ชีต HCN,120000,120.0,371.7177,partial,review_unit,-239.8,,,,0
+WWM0401002,SRN-Wegovy Flextouch-Prefilled Pen 0.50 mg จำนวน 1 แท่ง,ชีต S'Rene,112833,16119.0,7490.0,full,ok,26.5,,,,0
+WHH1303002,SRN-HER-Repair AP (ตลอดแนว ช่องคลอด),ชีต S'Rene,109776,54887.96,1695.15,partial,ok,74.9,,,,0
+WLW0326002,SRN - Bright Max  1 time,ชีต S'Rene,104500,9500.0,1281.94,full,ok,56.8,,,,0
+WLW0502001,SRN - Quick Blink (Push Injection) 1 time,ชีต S'Rene,100242,879.31,93.23,full,ok,51.0,56.8,1.0,64.0,10
+WWM0401003,SRN-Wegovy Flextouch-Prefilled Pen 1.00 mg จำนวน 1 แท่ง,ชีต S'Rene,86943,17388.6,7389.74,full,ok,30.5,,,,0
+HTM0301005,Hair Booster 5 cc.,ชีต HCN,84998,4047.54,897.0,full,ok,57.8,,,,0
+WWM0401005,SRN-Wegovy Flextouch-Prefilled Pen 2.40 mg จำนวน 1 แท่ง,ชีต S'Rene,81216,27072.0,13794.18,full,ok,27.1,,,,0
+WPO0214001,SRN - PO -Medical Manual Massage (TH) 1 ครั้ง,ชีต S'Rene,80717,625.71,280.38,full,ok,17.2,,,,1
+HHT0101011,Hair Transwplant (FUT) : กราฟที่ 1001-1500 กราฟละ,ชีต HCN,75000,75.0,371.7177,partial,review_unit,-417.6,,,,0
+HHT0301001,Short Hair Thansplant FUE ปลูกหนวด เหมากราฟ (ไม่จำกัด) 1 ครั้ง,ชีต HCN,62432,62432.5,808.41,partial,ok,76.7,,,,0
+WWM0401004,SRN-Wegovy Flextouch-Prefilled Pen 1.70 mg จำนวน 1 แท่ง,ชีต S'Rene,60525,20175.0,11034.38,full,ok,23.3,,,,0
+WLW0334001,SRN-Ozone therapy 1 time,ชีต S'Rene,55220,3944.25,1051.25,full,ok,51.3,,,,1
+WHH1302002,SRN-HER-ผ่าตัดตกแต่งเลเบียใน,ชีต S'Rene,54888,27443.98,1695.15,partial,ok,71.8,,,,0
+WLW0511002,SRN - DSIP peptide (refill+ปลอก) 1 แท่ง,ชีต S'Rene,54425,13606.25,1266.5,partial,ok,68.7,,,,0
+HHT0202002,FUE Artistic Eyebrow Transplant 1 กราฟ,ชีต HCN,51000,170.0,396.2624,partial,review_unit,-163.1,,,,0
+HTM0101002,Pora Cool Hair 1  ครั้ง,ชีต HCN,48900,843.11,64.8,full,ok,70.3,77.58,1.0,-16.0,4
+WHH1005001,SRN-Lady Fit Me -Lift Out Loud ทำด้านนอก 1 ครั้ง,ชีต S'Rene,47736,47736.36,14024.5,partial,ok,48.6,,,,0
+HHT0103003,Hair Transplant Long Hair FUE (Up จากโปร) กราฟละ,ชีต HCN,45829,72.63,373.0577,partial,review_unit,-443.6,,,,0
+WHH1301001,SRN-HER- ผ่าตัดตกแต่งคริสตอลิส,ชีต S'Rene,34943,34942.53,1695.15,partial,ok,73.2,,,,0
+WLW0509003,SRN – NAD Peptide 50 mg 1 Dose (Clinic),ชีต S'Rene,32460,1803.33,276340.2,full,review_unit,-15245.9,,,,2
+WHH1002001,SRN-Feminine Inner  Care  (ด้านใน),ชีต S'Rene,24600,8200.0,73116.39,full,review_unit,-816.7,,,,0
+WHH1003001,SRN-Feminine Essence Out  (ด้านนอก),ชีต S'Rene,20700,6900.0,73116.39,full,review_unit,-984.6,,,,0
+WLW0511001,SRN - DSIP peptide (refill) 1 แท่ง,ชีต S'Rene,19800,9900.0,1266.5,partial,ok,65.2,,,,0
+WHH1401001,SRN-HER- บริการใสห่วงอนามัยคุมกำเนิด 1 ครั้ง,ชีต S'Rene,18000,18000.0,5076.42,partial,ok,49.8,,,,1
+WLW0508001,SRN-Copper Peptide 1 แท่ง,ชีต S'Rene,11100,11100.0,82531.72,partial,review_unit,-665.5,1674.81,1.0,4828.0,3
+WLW0333001,SRN-PM2.5 Inflamma-Repair (40up),ชีต S'Rene,8900,8900.0,3247.37,full,ok,41.5,3475.09,1.0,-7.0,3
+WWM0402005,SRN-Mounja Hunger Reset Program 2.5 mg  1 Shot (Standard),ชีต S'Rene,4900,4900.0,18658.2,partial,review_unit,-302.8,,,,0
+NTM130501,SRN-Rejuvanation TX (Treatment) อวัยวะเพศหญิง 1 time (Standard),ชีต S'Rene,4350,1450.0,19.49,full,ok,76.7,,,,0
+WLW0333002,SRN-PM2.5 Inflamma-Protect,ชีต S'Rene,3900,3900.0,1342.1,full,ok,43.6,,,,2
