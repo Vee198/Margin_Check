@@ -6,6 +6,7 @@ incl-VAT, so build_purchase.py can put "Odoo ซื้อ" next to "JO ล่า
 
 Re-uses odoo_master.py's OdooSession / OdooRPC (Chrome persistent profile, JSON-RPC from the logged-in tab,
 allowed_company_ids 1,2,3,4,9) — same login, no password stored.
+order_id (2026-10-01) = Odoo's purchase.order id so the app can open the PO in Odoo ("ขอเลข PO Reference ... กดเข้าไปดูได้").
 Usage:  py odoo_purchase.py [--since 2025-01-01]
 """
 import csv, sys
@@ -38,7 +39,7 @@ def main():
             for p in rpc.call("product.product", "read", [pids[i:i + 1000], ["default_code", "uom_id"]]):
                 prod[p["id"]] = p
     OUT.mkdir(parents=True, exist_ok=True)
-    cols = ["order_ref", "date_order", "partner", "product_code", "product_name", "qty", "purchase_uom", "base_qty", "base_uom",
+    cols = ["order_ref", "order_id", "date_order", "partner", "product_code", "product_name", "qty", "purchase_uom", "base_qty", "base_uom",
             "price_unit", "subtotal", "total", "price_ex_base", "price_incl_base", "currency", "state", "company"]
     k = 0
     with open(DEST, "w", newline="", encoding="utf-8-sig") as f:
@@ -52,7 +53,7 @@ def main():
             if not code or not base_qty:
                 continue
             sub, tot = float(r.get("price_subtotal") or 0), float(r.get("price_total") or 0)
-            w.writerow([m2o_name(r.get("order_id")), r.get("date_order") or r.get("date_approve") or "", m2o_name(r.get("partner_id")),
+            w.writerow([m2o_name(r.get("order_id")), m2o_id(r.get("order_id")) or "", r.get("date_order") or r.get("date_approve") or "", m2o_name(r.get("partner_id")),
                         code, r.get("name", ""), r.get("product_qty"), m2o_name(r.get("product_uom")), base_qty,
                         m2o_name(pr.get("uom_id")), r.get("price_unit"), sub, tot, round(sub / base_qty, 6),
                         round((tot or sub) / base_qty, 6), m2o_name(r.get("currency_id")), r.get("state"), m2o_name(r.get("company_id"))])

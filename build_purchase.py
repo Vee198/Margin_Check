@@ -13,8 +13,12 @@ Input, first one found:
   2. ../UNIT_COST/Cost per unit.xlsx (sheet "Cost per Unit": Product Code, Cost per Unit, Class) — Finance's own
                                        ex-VAT cost list, used until the Odoo pull has run
 Output: public/purchase_price.json
-  {src, asof, vat_pct, n, prices: {code: {ex, ex_avg, incl, date, n, vendor, uom, src}}}
+  {src, asof, vat_pct, n, prices: {code: {ex, ex_avg, ex_max, ex_mode, incl, date, n, vendor, uom, src}}}
+  ex = latest PO day (qty-weighted) · ex_avg = qty-weighted mean of all PO lines · ex_max = highest · ex_mode = most frequent
+  (2 dp, ties → higher). The app picks one with "ราคา Odoo: ล่าสุด / เฉลี่ย / Max / Mode"; incl-VAT = chosen ex × incl/ex.
   `ex` = latest ex-VAT price per base unit, `incl` = latest incl-VAT (from Odoo when available, else ex × 1.07).
+  Odoo source also writes  prices[code].ref / .refs (latest 3 PO numbers)  and  po: {ref: {id, d, v, c, st, cur, l:[...]}}
+  (every line of those POs) so the app can show "PO P00123" and open what the PO contained.
 """
 import json, os, sys, datetime
 import pandas as pd
@@ -43,12 +47,49 @@ def from_odoo(path):
         ex = float((L["price_ex_base"] * L["base_qty"]).sum() / wq)
         incl = float((L["price_incl_base"] * L["base_qty"]).sum() / wq) if "price_incl_base" in L else ex * (1 + VAT / 100)
         ex_avg = float((g["price_ex_base"] * g["base_qty"]).sum() / g["base_qty"].sum())
-        out[code] = {"ex": round(ex, 4), "ex_avg": round(ex_avg, 4), "incl": round(incl, 4),
+        # owner 2026-10-02: "อยากให้ PO เลือกได้ว่าเป็น Max, Mode, mean" — over every confirmed PO line of the code
+        ex_max = float(g["price_ex_base"].max())
+        u = g["price_ex_base"].round(2)
+        vc = u.value_counts()
+        ex_mode = float(vc[vc == vc.max()].index.max())          # most frequent 2-dp price by line count, ties → higher
+        out[code] = {"ex": round(ex, 4), "ex_avg": round(ex_avg, 4), "ex_max": round(ex_max, 4), "ex_mode": round(ex_mode, 4),
+                     "incl": round(incl, 4),
                      "date": last_day.strftime("%Y-%m-%d") if pd.notna(last_day) else "",
                      "n": int(len(g)), "vendor": str(L["partner"].iloc[-1]) if "partner" in L else "",
                      "uom": str(L["base_uom"].iloc[-1]) if "base_uom" in L else "",
                      "ref": str(L["order_ref"].iloc[-1]) if "order_ref" in L else "", "src": "odoo_po"}
+    # ---- PO references (owner 2026-10-01: "ขอเลข PO Reference ได้ไหม และให้กดเข้าไปดูได้ว่า po นี้ประกอบด้วยอะไรบ้าง")
+    # per code: the last 3 distinct POs (newest first) → out[code]["refs"]; every line of those POs → PO_BOOK[ref]
+    refs_used = set()
+    for code, g in df.groupby(df["product_code"].str.strip()):
+        rs = [r for r in g.sort_values("date", ascending=False)["order_ref"].astype(str).tolist() if r and r != "nan"]
+        seen = []
+        for r in rs:
+            if r not in seen:
+                seen.append(r)
+            if len(seen) == 3:
+                break
+        if code in out and seen:
+            out[code]["ref"] = seen[0]
+            out[code]["refs"] = seen
+            refs_used.update(seen)
+    PO_BOOK.clear()
+    full = pd.read_csv(path, encoding="utf-8-sig", dtype={"product_code": str, "order_ref": str})
+    full = full[full["order_ref"].astype(str).isin(refs_used)]
+    for ref, g in full.groupby("order_ref"):
+        h = g.iloc[0]
+        num = lambda v: round(float(v), 4) if pd.notna(pd.to_numeric(v, errors="coerce")) else None
+        PO_BOOK[str(ref)] = {
+            "id": int(h["order_id"]) if "order_id" in g and pd.notna(pd.to_numeric(h["order_id"], errors="coerce")) else None,
+            "d": str(h.get("date_order", ""))[:10], "v": str(h.get("partner", "")), "c": str(h.get("company", "")),
+            "st": str(h.get("state", "")), "cur": str(h.get("currency", "")),
+            "l": [[str(r.get("product_code") or ""), str(r.get("product_name") or "")[:80], num(r.get("qty")),
+                   str(r.get("purchase_uom") or ""), num(r.get("price_unit")), num(r.get("subtotal")), num(r.get("total"))]
+                  for _, r in g.iterrows()]}
     return out, "Odoo purchase.order.line (data/odoo/purchase_lines.csv)"
+
+
+PO_BOOK = {}   # filled by from_odoo: {order_ref: {id, d, v, c, st, cur, l: [[code, name, qty, uom, price_unit, subtotal, total]]}}
 
 
 def from_cost_per_unit(path):
@@ -92,7 +133,12 @@ def main():
         except Exception:
             pass
         prices = {k: {a: b for a, b in v.items() if b not in ("", None, 0) or a in ("ex", "incl")} for k, v in prices.items()}
-        payload = {"src": src, "asof": datetime.date.today().isoformat(), "vat_pct": VAT, "n": len(prices), "prices": prices}
+        payload = {"src": src, "asof": datetime.date.today().isoformat(), "vat_pct": VAT, "n": len(prices), "prices": prices,
+                   "odoo_url": "https://odoo.slc-group.com"}
+        if PO_BOOK:
+            keep = {r for v in prices.values() for r in v.get("refs", [])}
+            payload["po"] = {k: v for k, v in PO_BOOK.items() if k in keep}
+            print(f"  purchase: {len(payload['po'])} purchase orders kept for the PO-detail view")
         print(f"  purchase: {len(prices)} product prices from {src}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

@@ -1617,6 +1617,39 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
 - **dist size**: with the 28-Sep margin_data (22.4 MB) the double-click file is ~23 MB — above the 20 MB the cloud→PC
   bridge can write, so after cloud edits the owner runs `.\RUN.bat` (or just `py build_standalone.py`) to rebuild dist locally.
 
+## 2026-10-02 — PO reference, Finance/campaign cards removed, curve left + formula, Efficient Frontier, CAPM
+- **PO reference** (owner: "ราคาซื้อ Odoo ขอเลข PO Reference และกดเข้าไปดูได้ว่า PO นี้ประกอบด้วยอะไร"): `odoo_purchase.py` writes
+  `order_id`; `build_purchase.py` (Odoo source only) adds `prices[code].ref` + `.refs` (latest 3 distinct POs, newest first) and a
+  top-level `po` book `{ref:{id,d,v,c,st,cur,l:[[code,name≤80,qty,uom,price_unit,subtotal,total]]}}` holding every line of the
+  referenced POs, plus `odoo_url`. App: `poRefsOf`, `poLink` (`[data-po]`, one capture-phase document click handler),
+  `openPoDetail(ref,code)` modal (highlighted row, ← back to the compare modal via `PO_BACK`, "เปิดใน Odoo ↗" =
+  `{odoo_url}/web#id={id}&model=purchase.order&view_type=form`). Compare modal has a "PO Reference" column; the build-up
+  table shows the latest PO under the Odoo cell. Cost-per-unit fallback has no refs → "—".
+- **Removed**: `#simWarn` text ("Description ราคา"); the 💡 Finance-price card — `#finBox` now renders only the 🏷 competitor
+  band + sources (`FIN.price` still computed for `mailNego`); Finance pin/KPI on the curve; the 📣 campaign planner incl. the
+  rule-based tips (ระดับส่วนลด / จังหวะเวลา / ฤดูกาล) — `#campBox` replaced by `#capmBox`, `renderCampaign` no longer called
+  (`campMainItem/campBase` still feed the curve's C₀).
+- **Layout**: left column is `.simleft` (build card + `#curveCard`), so the price curve is wide; `renderCurve` un-hides the card
+  before measuring width, hides it when the sim is empty. Added `.cv-formula` box with the model's formulas.
+- **Efficient Frontier** `renderFrontier({q,P,P0,C0,e,lo,hi})` (called at the end of renderCurve): 160 prices × 3 elasticity
+  scenarios (e×0.5, e, e×1.5; w .25/.5/.25) → mean & σ of total CM/month; frontier = upper envelope after sorting by σ;
+  marks ราคาเรา, ★ max expected, 🛡 max-min; view clipped at −30 % of the best expected profit (deep-loss prices noted
+  as off-chart). With linear demand σ ∝ |P/P₀−1|·CM(P), so P₀ is the zero-risk end of the frontier.
+- **CAPM card** `renderCapm` / `capmCalc` / `CAPM_DEF` (localStorage `slc_capm`, open state `slc_capm_open`): Re = Rf + β_L·ERP
+  + premium; β_U = β_peer/(1+(1−t)D/E_peer), β_L = β_U(1+(1−t)D/E); WACC; investment annuity at monthly WACC ÷ CM per
+  package = packages/month. Defaults researched 2026-10-01: Rf 2.32 % (Trading Economics TH10Y 30-Sep-2026), β 0.92 &
+  D/E 0.15 (StockAnalysis, Master Style PCL, Aug-2026), ERP 6.30 % (Damodaran ctryprem Jan-2026: 4.23 + CRP 2.07),
+  premium 3 % (judgement), Kd 6 % (assumption), t 20 %. Inputs re-render via `setTimeout` (re-rendering inside the
+  blur→change event throws NotFoundError).
+
+## 2026-10-02 (2) — Odoo purchase price: latest / mean / Max / Mode (owner: "อยากให้ PO เลือกได้ว่าเป็น Max, Mode, mean")
+- `build_purchase.py` (Odoo source) adds per code `ex_max` and `ex_mode` (most frequent 2-dp ex-VAT base-unit price by line
+  count, ties → higher) next to `ex` (latest PO day, qty-weighted) and `ex_avg` (qty-weighted mean over all confirmed lines).
+- App: `PO_MODE` ∈ last/avg/max/mode (`PO_MODES` labels, `localStorage['slc_po_mode']`), select `#poModeSel` beside the VAT box;
+  `poExOf(r)` picks the stat (falls back to `ex`), `poOf` = chosen ex × (incl/ex when VAT on, else 1). Everything that reads
+  `poOf` follows (basis `po`, `poRatio` badge, build-up Odoo column, compare modal — its Odoo cell's title lists all four).
+  Cost-per-unit fallback has one price, so all four modes are equal until `.\RUN.bat odoo` has run.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
