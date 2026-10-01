@@ -1650,6 +1650,24 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
   `poOf` follows (basis `po`, `poRatio` badge, build-up Odoo column, compare modal — its Odoo cell's title lists all four).
   Cost-per-unit fallback has one price, so all four modes are equal until `.\RUN.bat odoo` has run.
 
+## 2026-10-02 (3) — Odoo purchase cost per PAID unit: free / "No Payment" / FOC excluded (all products)
+- Owner: "skinvive มี Lot ที่เป็นของฟรี Comment ว่า No Payment ต้องไม่เอามาคิด … PO2609-0287 มีฟรี 20 ต้นทุนจริง = 66,500.71/20 … แก้ทุก
+  Product · ระวังด้วย". PO2609-0287: line 20 (with [code] prefix) + line 40 (plain description), note "FOC 20 box (40syringes)";
+  Odoo spreads the bill over all 60 → valuation ~1,036/unit. Correct = Σtotal ÷ paid qty = 66,500.71 ÷ 20 = 3,325.04 incl.
+- `odoo_purchase.py` collects evidence only: line_id, discount, qty_invoiced, `po_note` (purchase.order.notes, HTML stripped),
+  `lot_free_qty`/`lot_free_lots` (stock.lot text fields — name/ref/note/*comment*/*remark*/x_* — ilike No Payment/FOC/ฟรี/แถม →
+  stock.move.line (quantity|qty_done) → stock.move.purchase_line_id). Every step is try/except so a missing model skips.
+- `build_purchase.from_odoo` decides, per line: free if (1) price_unit ≤ 0 / subtotal ≤ 0 / discount ≥ 99.99, (2) own description
+  matches `LINE_RX` (no payment, foc, free of charge, ฟรี, แถม) — qty AND money excluded, (3) lot_free_qty (capped at the line
+  qty; money kept), (4) PO note numbers after a free word (`FREE_RX`, `_foc_numbers`) match a line's qty/base_qty in a PO with
+  ≥ 2 lines of that product and no line already free → one line (cheapest, ties → last line_id) is free; money kept.
+  Unmatched FOC notes are NOT guessed → `data/odoo/po_free_review.csv`. Then per PO × product: ex = Σsub_paid ÷ Σpaid_qty,
+  incl = Σtot_paid ÷ Σpaid_qty; stats over POs: ex (latest day), ex_avg (Σsub/Σpaid), ex_max, ex_mode; `nfree` = POs with free
+  qty. PO book lines gain `[7] free_base_qty, [8] why`, plus `note` and `e:{code:[paid,free,ex,incl]}`; old CSVs without the new
+  columns still build (defaults 0/"").
+- App `openPoDetail`: column "🎁 ฟรี (ไม่คิดต้นทุน)" with the reason, PO note, and a box "ต้นทุนจริงต่อหน่วย = มูลค่าที่จ่าย ÷ จำนวนที่จ่ายเงิน".
+- JO Unit Value of such items is diluted the same way (stock valuation) — prefer the 🧾 Odoo basis for them.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

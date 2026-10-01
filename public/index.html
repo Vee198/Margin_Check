@@ -551,6 +551,8 @@ datalist{color:var(--ink)}
                 <option value="mode">JO Mode (ราคาที่เจอบ่อยสุด)</option><option value="max">JO Max (สูงสุด)</option><option value="min">JO Min (ต่ำสุดที่จ่ายเงิน)</option>
                 <option value="std">Standard (Unit Cost)</option><option value="po">🧾 ราคาซื้อ Odoo</option></select></label>
             <label class="hint" style="margin:0;display:inline-flex;gap:4px;align-items:center" title="เทียบราคาซื้อแบบรวม VAT 7% (ไฟล์ Q2 และ JO ส่วนใหญ่รวม VAT)"><input type="checkbox" id="poVat" style="width:auto;margin:0"> รวม VAT</label>
+            <label class="hint" style="margin:0;display:inline-flex;gap:4px;align-items:center" title="ราคาซื้อ Odoo ที่ใช้: ล่าสุด = PO วันล่าสุด · เฉลี่ย = Σมูลค่า ÷ Σจำนวน ทุก PO · Max = แพงสุด · Mode = ราคาที่ซื้อบ่อยสุด — มีผลกับ 🧾 ราคาซื้อ Odoo, ป้าย JO vs Odoo และตารางเทียบ">ราคา Odoo
+              <select id="poModeSel" style="padding:4px 6px"><option value="last">ล่าสุด</option><option value="avg">เฉลี่ย (mean)</option><option value="max">Max</option><option value="mode">Mode</option></select></label>
             <button class="btn ghost mini" id="poCompare" title="เทียบราคาเบิก JO กับราคาซื้อ Odoo ทุกวัสดุ — ต่างเกิน ±5% ขึ้นสีแดง">📋 เทียบ JO vs Odoo</button>
             <span class="seg" id="lumieCostSeg" title="ต้นทุนของบริการ Lumie มาได้ 2 แหล่ง: ราคาเบิก JO ของ SLC (วัสดุเดียวกัน) หรือตัวเลขในไฟล์ P&amp;L ของ Lumie — เลือกได้ มีผลเฉพาะบริการ 🏢 Lumie">
               <span style="padding:0 6px;font-size:12px;color:var(--ink-2)">🏢 ต้นทุน Lumie:</span>
@@ -2571,16 +2573,24 @@ function openPoDetail(ref,code){const box=document.getElementById('modalBox');co
   else{const tot=po.l.reduce((a,l)=>a+(l[5]||0),0),totI=po.l.reduce((a,l)=>a+(l[6]||0),0);
     box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🧾 ใบสั่งซื้อ ${esc(ref)}</h2><span>${back}${po.id?`<a class="btn ghost mini" href="${esc(url)}/web#id=${po.id}&model=purchase.order&view_type=form" target="_blank" rel="noopener">เปิดใน Odoo ↗</a> `:''}<button class="btn ghost mini" id="poClose">ปิด</button></span></div>
     <div class="hint">วันที่ <b>${esc(po.d)}</b> · ผู้ขาย <b>${esc(po.v)}</b>${po.c?' · บริษัท '+esc(po.c):''} · สถานะ ${po.st==='done'?'ปิดแล้ว (done)':'ยืนยันแล้ว (purchase)'}${po.cur&&po.cur!=='THB'?' · สกุล '+esc(po.cur):''} · ${po.l.length} รายการ</div>
-    <div style="max-height:62vh;overflow:auto;margin-top:8px"><table><thead><tr><th class="l">รหัส</th><th class="l">รายการ</th><th>จำนวน</th><th class="l">หน่วยซื้อ</th><th>ราคา/หน่วย ฿</th><th>ก่อน VAT ฿</th><th>รวม VAT ฿</th></tr></thead><tbody>
-    ${po.l.map(l=>`<tr${l[0]===code?' style="background:var(--teal-wash);font-weight:600"':''}><td class="l">${esc(l[0])}</td><td class="l">${esc(l[1])}</td><td class="tabnum">${F2(l[2]||0)}</td><td class="l">${esc(l[3])}</td><td class="tabnum">${C2(l[4]||0)}</td><td class="tabnum">${F2(l[5]||0)}</td><td class="tabnum">${F2(l[6]||0)}</td></tr>`).join('')}
-    <tr><td class="l" colspan="5"><b>รวม</b></td><td class="tabnum b">${F2(tot)}</td><td class="tabnum b">${F2(totI)}</td></tr></tbody></table></div>
+    <div style="max-height:62vh;overflow:auto;margin-top:8px"><table><thead><tr><th class="l">รหัส</th><th class="l">รายการ</th><th>จำนวน</th><th class="l">หน่วยซื้อ</th><th>ราคา/หน่วย ฿</th><th>ก่อน VAT ฿</th><th>รวม VAT ฿</th><th class="l" title="ของฟรี/No Payment ที่ไม่นำมาหารต้นทุน">ฟรี (ไม่คิดต้นทุน)</th></tr></thead><tbody>
+    ${po.l.map(l=>`<tr${l[0]===code?' style="background:var(--teal-wash);font-weight:600"':''}><td class="l">${esc(l[0])}</td><td class="l">${esc(l[1])}</td><td class="tabnum">${F2(l[2]||0)}</td><td class="l">${esc(l[3])}</td><td class="tabnum">${C2(l[4]||0)}</td><td class="tabnum">${F2(l[5]||0)}</td><td class="tabnum">${F2(l[6]||0)}</td><td class="l">${l[7]>0?`<span class="st st-miss">🎁 ฟรี ${F2(l[7])}</span> <span class="hint" style="margin:0">${esc(l[8]||'')}</span>`:''}</td></tr>`).join('')}
+    <tr><td class="l" colspan="5"><b>รวม</b></td><td class="tabnum b">${F2(tot)}</td><td class="tabnum b">${F2(totI)}</td><td></td></tr></tbody></table></div>
+    ${po.note?`<div class="hint" style="margin-top:6px">📝 หมายเหตุ PO: ${esc(po.note)}</div>`:''}
+    ${code&&po.e&&po.e[code]?(()=>{const e=po.e[code];return `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:#f6fafc;border:1px solid var(--hair)"><b>ต้นทุนจริงต่อหน่วยของ ${esc(code)} ใน PO นี้</b> = มูลค่าที่จ่าย ÷ จำนวนที่จ่ายเงิน (${F2(e[0])}${e[1]>0?' · ไม่นับของฟรี '+F2(e[1]):''}) → <b>฿${e[2]==null?'—':C2(e[2])}</b> ก่อน VAT · <b>฿${e[3]==null?'—':C2(e[3])}</b> รวม VAT</div>`;})():''}
     ${code?`<div class="hint" style="margin-top:6px">แถวไฮไลต์ = วัสดุที่กดมา (${esc(code)}) · ราคาต่อหน่วยเบิกใน app = ราคาซื้อ ÷ จำนวนหน่วยฐานต่อหน่วยซื้อ</div>`:''}`;}
   box.querySelector('#poClose').onclick=()=>{PO_BACK=null;document.getElementById('modal').classList.remove('on');};
   const b=box.querySelector('#poBack');if(b)b.onclick=()=>{const f=PO_BACK;PO_BACK=null;f();};
   document.getElementById('modal').classList.add('on');}
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-po]');if(!a)return;ev.preventDefault();ev.stopPropagation();
   if(a.closest('#modalBox')&&document.getElementById('pcBody'))PO_BACK=openPoCompare;openPoDetail(a.dataset.po,a.dataset.pocode);},true);
-const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r)return null;const v=PO_VAT?r.incl:r.ex;return v>0?v:null;};
+/* which Odoo purchase price (owner 2026-10-02: "อยากให้ PO เลือกได้ว่าเป็น Max, Mode, mean"): last = latest PO day ·
+   avg = qty-weighted mean of all PO lines · max · mode (most frequent). Missing stat → latest. incl-VAT = ex × incl/ex. */
+const PO_MODES={last:'PO ล่าสุด',avg:'PO เฉลี่ย (mean)',max:'PO Max',mode:'PO Mode'};
+let PO_MODE='last';try{const v=localStorage.getItem('slc_po_mode');if(PO_MODES[v])PO_MODE=v;}catch(e){}
+const poExOf=r=>{const k={avg:'ex_avg',max:'ex_max',mode:'ex_mode'}[PO_MODE];return k&&r[k]>0?r[k]:r.ex;};
+const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r||!(r.ex>0))return null;const ex=poExOf(r);
+  const vf=r.incl>0?r.incl/r.ex:1+((PURCH.vat_pct||7)/100);const v=PO_VAT?ex*vf:ex;return v>0?v:null;};
 const joOf=code=>{const p=(DATA.products||{})[code];return p&&p.latest>0?p.latest:null;};
 /* 2026-10-01 (owner: "ได้ของแถม ของฟรีมา ไม่ relate กับความจริง — ให้เลือก Max, Min, Mode, Average จาก JO หรือ Odoo"):
    JOSTAT = build_jo_stats.py → jo_price_stats.json {code:{min,max,mode,med,avgp,n,nfree}} (paid lines only, value > 0). */
@@ -2954,6 +2964,8 @@ function initSim(){
   if(cbs){cbs.value=basis;cbs.onchange=()=>{basis=cbs.value;renderSimLines();renderProdLines();
     toast('ต้นทุนวัสดุ → '+BASIS_LBL[basis]+(basis!=='act'&&basis!=='avg'&&basis!=='std'?' (วัสดุที่ไม่มีราคาแบบนี้ใช้ JO ล่าสุด)':''));};}
   setLumieCost(LUMIE_COST);
+  const pm=document.getElementById('poModeSel');if(pm){pm.value=PO_MODE;pm.onchange=()=>{PO_MODE=pm.value;try{localStorage.setItem('slc_po_mode',PO_MODE);}catch(e){}
+    renderSimLines();renderProdLines();toast('ราคาซื้อ Odoo → '+PO_MODES[PO_MODE]+(PURCH&&PURCH.src&&/Cost per unit/i.test(PURCH.src)?' (ไฟล์ Cost per unit มีราคาเดียว — ได้ Max/Mode/เฉลี่ยจริงเมื่อรัน .\\RUN.bat odoo)':''));};}
   const pv=document.getElementById('poVat');if(pv){pv.checked=PO_VAT;pv.onchange=()=>{PO_VAT=pv.checked;try{localStorage.setItem('slc_po_vat',PO_VAT?'incl':'ex');}catch(e){}renderSimLines();renderProdLines();};}
   const pc=document.getElementById('poCompare');if(pc)pc.onclick=openPoCompare;
   document.querySelectorAll('#lumieCostSeg button').forEach(b=>b.onclick=()=>{setLumieCost(b.dataset.lc);renderSimLines();
@@ -3269,10 +3281,10 @@ function openPoCompare(){const box=document.getElementById('modalBox');
   let only=true,q='';
   const draw=()=>{const list=rows.filter(r=>(!only||Math.abs(r.g)>PO_TOL)&&(!q||(r.c+' '+r.name).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
     box.querySelector('#pcBody').innerHTML=list.slice(0,300).map(r=>{const bad=Math.abs(r.g)>PO_TOL;const svc=SVC.filter(s=>(s.bom_detail||[]).some(b=>(b.codes||[]).includes(r.c))).length;
-      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
+      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum" title="${(()=>{const pr=PURCH.prices[r.c]||{};const vf=PO_VAT?(pr.incl>0&&pr.ex>0?pr.incl/pr.ex:1.07):1;return 'ล่าสุด '+C2(pr.ex*vf)+' · เฉลี่ย '+C2((pr.ex_avg||pr.ex)*vf)+' · Max '+C2((pr.ex_max||pr.ex)*vf)+' · Mode '+C2((pr.ex_mode||pr.ex)*vf);})()}">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
     box.querySelector('#pcCount').textContent=`แสดง ${Math.min(list.length,300)} จาก ${list.length}`;};
   box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 ราคาเบิก JO vs ราคาซื้อ Odoo</h2><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
-    <div class="hint">ราคาซื้อจาก <b>${esc(PURCH.src)}</b>${PURCH.po?'':' (ไม่มีเลข PO — ได้เลข PO เมื่อรัน <code>.\\RUN.bat odoo</code>)'} · เทียบแบบ${PO_VAT?'<b>รวม VAT 7%</b>':'<b>ไม่รวม VAT</b>'} · ตรงกัน ±5%: <b>${nOk}</b> จาก ${rows.length} วัสดุ · เรียงตามมูลค่าเบิกใน JO (ตัวที่กระทบต้นทุนมากสุดขึ้นก่อน)</div>
+    <div class="hint">ราคาซื้อจาก <b>${esc(PURCH.src)}</b>${PURCH.po?'':' (ไม่มีเลข PO — ได้เลข PO เมื่อรัน <code>.\\RUN.bat odoo</code>)'} · ใช้ <b>${PO_MODES[PO_MODE]}</b> · เทียบแบบ${PO_VAT?'<b>รวม VAT 7%</b>':'<b>ไม่รวม VAT</b>'} · ตรงกัน ±5%: <b>${nOk}</b> จาก ${rows.length} วัสดุ · เรียงตามมูลค่าเบิกใน JO (ตัวที่กระทบต้นทุนมากสุดขึ้นก่อน)</div>
     <div class="row" style="margin:8px 0;gap:10px"><input type="search" id="pcQ" placeholder="ค้นหาวัสดุ / รหัส" style="width:260px"><label class="hint" style="margin:0"><input type="checkbox" id="pcOnly" checked style="width:auto;margin:0"> เฉพาะที่ต่างเกิน ±5%</label><span class="hint" id="pcCount" style="margin:0"></span></div>
     <div style="max-height:62vh;overflow:auto"><table><thead><tr><th class="l">วัสดุ</th><th>JO ล่าสุด ฿</th><th>Odoo ซื้อ ฿</th><th>ต่าง</th><th class="l" title="เลข PO ล่าสุด 3 ใบ — กดดูรายการใน PO">PO Reference</th><th>มูลค่าเบิก JO ฿</th><th>JO</th><th>ใช้ในบริการ</th></tr></thead><tbody id="pcBody"></tbody></table></div>`;
   box.querySelector('#pcQ').oninput=e=>{q=e.target.value.trim().toLowerCase();draw();};
