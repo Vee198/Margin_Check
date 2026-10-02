@@ -31,6 +31,13 @@ VAT = 7.0
 FREE_RX = re.compile(r"no\s*-?\s*payment|no\s*pay\b|\bf\.?o\.?c\.?\b|free\s*of\s*charge|\bfree\b|ฟรี|แถม|bonus|sample", re.I)
 LINE_RX = re.compile(r"no\s*-?\s*payment|no\s*pay\b|\bf\.?o\.?c\.?\b|free\s*of\s*charge|ฟรี|แถม", re.I)   # narrower: product names
 NUM_RX = re.compile(r"\d[\d,]*(?:\.\d+)?")
+# whole-PO "No Payment" (owner 2026-10-02: "เค้าจะ Comment ว่า No Payment อันนี้ต้องไม่เอามาคิด") — swap cases, claims, marketing
+# support, supplier bonus … all carry the comment on the PO. Itemised notes ("item1: … no payment item2: stock replenishment",
+# "รายการที่ 1-3") are partial → left in and listed in po_free_review.csv instead of being guessed.
+NOPAY_RX = re.compile(r"no\s*-?\s*pay|nopay|no\s*paym|ไม่คิดเงิน|ไม่ชำระเงิน|ไม่จ่ายเงิน", re.I)
+ITEMISED_RX = re.compile(r"item\s*\d|รายการที่\s*\d", re.I)
+BUYFREE_RX = re.compile(r"(?:ซื้อ|buy|pro|โปร)?\s*(\d+)\s*(?:แถม|free)\s*(\d+)", re.I)
+PACK_RX = re.compile(r"[x×]\s*(\d+)\s*[\]\)]", re.I)     # "[1 ml x 2]" → 2 units per box
 
 
 def _foc_numbers(note):
@@ -51,11 +58,17 @@ def from_odoo(path):
     PO2609-0287 Skinvive: 20 paid + 40 free on the PO, real cost = 66,500.71 ÷ 20, not ÷ 60).
 
     A line (or part of it) is FREE when any of:
+      0. the PO note says No Payment (swap case / claim / marketing support …) → every line of the PO, quantity AND money
+         (an itemised note is not guessed → review file)
       1. price_unit ≤ 0, subtotal ≤ 0 or discount ≥ 99.99 %
       2. its description says No Payment / FOC / free / ฟรี / แถม / bonus / sample
       3. it was received into a lot marked No Payment / FOC (lot_free_qty from odoo_purchase.py) — only that quantity
       4. the PO note says e.g. "FOC 20 box (40syringes)", the PO has ≥ 2 lines of the same product, and a line's quantity
-         equals one of the numbers after the FOC word → that line (one per product) is free
+         equals one of the numbers after the FOC word (or ×the pack size in the product name "[1 ml x 2]") → the LAST such
+         line is free (FOC lines are keyed after the paid one: PO2508-0160 100 + 40 = 100 × 3,490.80 exactly; PO2601-0305
+         100 + 20 = 100 × 3,037.39 exactly; PO2609-0287 20 + 40 = 20 × 3,107.51)
+      5. "ซื้อ X แถม Y" / "X free Y" in the note of a single-product PO whose total quantity is a multiple of X+Y → Y/(X+Y)
+         of the quantity is free (money kept)
     Per PO × product:  ex = Σ subtotal ÷ Σ paid base qty,  incl = Σ total ÷ Σ paid base qty. Money Odoo spread onto
     lot-/note-free units stays in the numerator (it is the bill: 66,500.71 ÷ 20); a line whose own text says No Payment / ฟรี
     contributes neither quantity nor money. A PO × product with no paid quantity carries no
@@ -86,33 +99,78 @@ def from_odoo(path):
     df.loc[lot, "free_qty"] = df.loc[lot, ["lot_free_qty", "base_qty"]].min(axis=1)
     df.loc[lot, "why"] = "Lot No Payment: " + df.loc[lot, "lot_free_lots"]
     review = []
-    for (ref, code), g in df.groupby(["order_ref", "product_code"]):
+    df["whole"] = False                      # whole PO is No Payment → quantity AND money out
+    for ref, g in df.groupby("order_ref"):
         note = str(g["po_note"].iloc[0])
+        if NOPAY_RX.search(note):
+            if ITEMISED_RX.search(note):
+                for code, gg in g.groupby("product_code"):
+                    review.append({"order_ref": ref, "product_code": code, "product_name": gg["product_name"].iloc[0],
+                                   "lines": len(gg), "qty": float(gg["base_qty"].sum()), "po_note": note[:300],
+                                   "action": "หมายเหตุ No Payment แบบแยกรายการ — ไม่ได้หัก ตรวจเอง"})
+            else:
+                df.loc[g.index, "whole"] = True
+                df.loc[g.index, "why"] = "PO หมายเหตุ No Payment: " + note[:50]
+                df.loc[g.index, "free_qty"] = g["base_qty"]
+    cands5 = []
+    for (ref, code), g in df[~df["whole"]].groupby(["order_ref", "product_code"]):
+        note = str(g["po_note"].iloc[0])
+        if (g["why"] != "").any():          # a line is already explained as free (price 0 / text / lot) — the note is about it
+            continue
         nums = _foc_numbers(note)
         if not nums:
             continue
-        if (g["why"] != "").any():          # a line is already explained as free (price 0 / text / lot) — the note is about it
-            continue
-        cand = g[g["qty"].isin(nums) | g["base_qty"].isin(nums)]
+        pk = PACK_RX.search(str(g["product_name"].iloc[0]))
+        mult = float(pk.group(1)) if pk else 1.0
+        want = set(nums) | {n * mult for n in nums}
+        cand = g[g["qty"].isin(want) | g["base_qty"].isin(want)]
         if len(g) >= 2 and len(cand):
-            # cheapest matching line first; equal prices → the LAST line (FOC lines are added after the paid one)
-            cand = cand.assign(_o=pd.to_numeric(cand["line_id"], errors="coerce") if "line_id" in cand else cand.index)
-            i = cand.sort_values(["price_unit", "_o"], ascending=[True, False]).index[0]
+            lid = pd.to_numeric(cand["line_id"], errors="coerce") if "line_id" in cand else pd.Series(cand.index, index=cand.index)
+            i = lid.idxmax()                 # LAST matching line
             df.loc[i, "free_qty"] = df.loc[i, "base_qty"]
             df.loc[i, "why"] = "หมายเหตุ PO: " + note[:60]
-        else:
-            review.append({"order_ref": ref, "product_code": code, "product_name": g["product_name"].iloc[0],
-                           "lines": len(g), "qty": float(g["base_qty"].sum()), "po_note": note,
-                           "action": "ไม่ได้หักของฟรี — ตรวจเอง (หมายเหตุมี FOC แต่จับคู่บรรทัดไม่ได้)"})
+            continue
+        # 5. buy X free Y on a single-product PO — only a CANDIDATE here; confirmed by the price check below
+        ms = BUYFREE_RX.findall(note)
+        if len(ms) == 1 and df.loc[df["order_ref"] == ref, "product_code"].nunique() == 1:
+            x, y = float(ms[0][0]), float(ms[0][1])
+            tq = float(g["base_qty"].sum())
+            if x > 0 and y > 0 and y <= x and abs(tq / (x + y) - round(tq / (x + y))) < 1e-9:
+                cands5.append((ref, code, list(g.index), x, y, tq, tq / (x + y) * y, note))
+                continue
+        review.append({"order_ref": ref, "product_code": code, "product_name": g["product_name"].iloc[0],
+                       "lines": len(g), "qty": float(g["base_qty"].sum()), "po_note": note[:300],
+                       "action": "ไม่ได้หักของฟรี — ตรวจเอง (หมายเหตุมี FOC/แถม แต่จับคู่บรรทัดไม่ได้)"})
     if review:
         rp = os.path.join(os.path.dirname(path), "po_free_review.csv")
         pd.DataFrame(review).to_csv(rp, index=False, encoding="utf-8-sig")
         print(f"  purchase: {len(review)} PO × product with FOC in the note not matched to a line → {rp}")
+    # rule 5 needs proof: "ซื้อ 1 แถม 1" fits any even quantity, and Odoo's quantity may or may not already include the bonus.
+    # Accept only when freeing Y/(X+Y) of it moves the paid unit price CLOSER to the product's normal price (median of the
+    # lines nobody flagged) and within ±25 % of it; otherwise it goes to the review file.
+    ok_rows = df[(df["why"] == "") & (df["price_unit"] > 0) & (df["base_qty"] > 0) & (~df["whole"])]
+    med = (ok_rows["subtotal"] / ok_rows["base_qty"]).groupby(ok_rows["product_code"]).median()
+    for ref, code, idx, x, y, tq, fq, note in cands5:
+        sub = float(df.loc[idx, "subtotal"].sum()); m = float(med.get(code, 0) or 0)
+        cur, new = sub / tq, (sub / (tq - fq) if tq > fq else 0)
+        if m > 0 and new > 0 and abs(new / m - 1) < abs(cur / m - 1) and abs(new / m - 1) <= 0.25:
+            left = fq
+            for i in sorted(idx, key=lambda j: -float(df.loc[j, "base_qty"])):
+                take = min(left, float(df.loc[i, "base_qty"]))
+                df.loc[i, "free_qty"] = take
+                df.loc[i, "why"] = f"หมายเหตุ PO: ซื้อ {x:g} แถม {y:g} (ราคายืนยัน)"
+                left -= take
+                if left <= 1e-9:
+                    break
+        else:
+            review.append({"order_ref": ref, "product_code": code, "product_name": df.loc[idx[0], "product_name"], "lines": len(idx),
+                           "qty": tq, "po_note": note[:300],
+                           "action": f"ซื้อ {x:g} แถม {y:g} — ราคาต่อหน่วยไม่ยืนยันว่าจำนวนรวมของแถมแล้ว ไม่ได้หัก ตรวจเอง"})
     df["paid_qty"] = (df["base_qty"] - df["free_qty"]).clip(lower=0)
     # money: a line whose OWN text says No Payment / ฟรี was not paid for → its amount leaves the numerator too. Lot- and
     # note-based free quantities keep the line's money (Odoo spread the bill over paid + free units, e.g. PO2609-0287).
-    df["sub_paid"] = df["subtotal"].where(~r2, 0.0)
-    df["tot_paid"] = df["total"].where(~r2, 0.0)
+    df["sub_paid"] = df["subtotal"].where(~(r2 | df["whole"]), 0.0)
+    df["tot_paid"] = df["total"].where(~(r2 | df["whole"]), 0.0)
     DF_LINES.clear(); DF_LINES.append(df)
     # ---- per PO × product effective price ----
     pp = df.groupby(["product_code", "order_ref"]).agg(date=("date", "max"), sub=("sub_paid", "sum"), tot=("tot_paid", "sum"),
@@ -128,16 +186,18 @@ def from_odoo(path):
         L = g[g["date"] == last_day]
         ex = float(L["sub"].sum() / L["paid"].sum())
         incl = float(L["incl"].mul(L["paid"]).sum() / L["paid"].sum())
-        u = g["ex"].round(2)
-        vc = u.value_counts()
+        mode = lambda ser: (lambda vc: float(vc[vc == vc.max()].index.max()))(ser.round(2).value_counts())
+        # ex_* and incl_* are separate series (a PO booked without VAT has incl == ex — never scale ex by one PO's VAT ratio)
         out[code] = {"ex": round(ex, 4), "ex_avg": round(float(g["sub"].sum() / g["paid"].sum()), 4),
-                     "ex_max": round(float(g["ex"].max()), 4), "ex_mode": round(float(vc[vc == vc.max()].index.max()), 4),
+                     "ex_max": round(float(g["ex"].max()), 4), "ex_mode": round(mode(g["ex"]), 4),
+                     "incl_avg": round(float(g["incl"].mul(g["paid"]).sum() / g["paid"].sum()), 4),
+                     "incl_max": round(float(g["incl"].max()), 4), "incl_mode": round(mode(g["incl"]), 4),
                      "incl": round(incl, 4), "date": last_day.strftime("%Y-%m-%d") if pd.notna(last_day) else "",
                      "n": int(len(g)), "nfree": int((g["freeq"] > 0).sum()), "vendor": str(L["partner"].iloc[-1]),
                      "uom": str(L["uom"].iloc[-1]), "src": "odoo_po"}
     # ---- PO references (owner 2026-10-01): latest 3 distinct POs per code (incl. all-free ones, so they can be opened)
     refs_used = set()
-    for code, g in df.groupby("product_code"):
+    for code, g in pp.groupby("product_code"):          # PO references = the POs the price actually comes from (paid ones)
         rs = []
         for r in g.sort_values("date", ascending=False)["order_ref"].astype(str):
             if r and r != "nan" and r not in rs:

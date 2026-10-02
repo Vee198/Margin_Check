@@ -1668,6 +1668,22 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
 - App `openPoDetail`: column "🎁 ฟรี (ไม่คิดต้นทุน)" with the reason, PO note, and a box "ต้นทุนจริงต่อหน่วย = มูลค่าที่จ่าย ÷ จำนวนที่จ่ายเงิน".
 - JO Unit Value of such items is diluted the same way (stock valuation) — prefer the 🧾 Odoo basis for them.
 
+## 2026-10-02 (4) — Skinvive ≠ 3,325 → fixes found on the REAL purchase_lines.csv (21,429 lines)
+- Root causes: (1) PO-level "No Payment" notes (88 POs: swap case, claims, marketing support, supplier bonus) were priced as
+  normal purchases — PO2609-0102 "No payment" 3,735.16 became the "latest" price; (2) rule 4 picked the *cheapest* matching line
+  (1035.83 < 1035.84) → freed the 20 instead of the 40; (3) incl-VAT was ex × (incl/ex) of the latest PO, which had no VAT booked.
+- `build_purchase.from_odoo` now: `NOPAY_RX` on `po_note` → whole PO free (qty and money out; `whole` column) unless `ITEMISED_RX`
+  (item1/รายการที่ N → review file); rule 4 frees the **last** (max line_id) line whose qty ∈ {note numbers} ∪ {×pack size parsed
+  from `[… x N]` in the product name} — proven on PO2508-0160 (100+40 = 100 × 3,490.80) and PO2601-0305 (100+20 = 100 × 3,037.39);
+  rule 5 (`BUYFREE_RX` "ซื้อ X แถม Y"/"X free Y", single-product PO, qty % (X+Y) == 0) is only a candidate until the price check
+  (paid unit price must move closer to the product's median of unflagged lines and land within ±25 %), else review.
+  Price series are separate: `ex, ex_avg, ex_max, ex_mode` and `incl, incl_avg, incl_max, incl_mode` (incl = Σtotal ÷ paid qty, a PO
+  without VAT booked simply has incl == ex). PO references now come from POs that have a paid price. `lot_free_*` found nothing in
+  the real data (0 non-blank) — the "No Payment" evidence is the PO note.
+- App `poOf`: reads `incl_*` when VAT is on (else `ex_*`) with `PO_MODE` suffix; falls back to ex × incl/ex for old json files.
+- Verified on real data (incl VAT): Skinvive latest 3,325.04 · mean 3,399.14 · max 3,847.27 · mode 3,735.16. Mode = most
+  frequent price over the year, NOT the latest — pick "ล่าสุด" for the newest PO.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
