@@ -1684,6 +1684,28 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
 - Verified on real data (incl VAT): Skinvive latest 3,325.04 · mean 3,399.14 · max 3,847.27 · mode 3,735.16. Mode = most
   frequent price over the year, NOT the latest — pick "ล่าสุด" for the newest PO.
 
+## 2026-10-02 (5) — "price still not 3,325.04" was the PO-mode dropdown left on Mode (no code bug)
+- Reproduced with the owner's real dist + purchase_price.json (Playwright): NIJ020118 cost under basis `po` — Mode 3,812.70 (the
+  exact figure in his screenshot), latest 3,394.90, mean 3,490.17, max 4,201.15. Main material line under "latest" = 3,325.04 incl.
+  VAT; the rest is the per-session consumables (~70) that also follow the Odoo basis.
+- `BASIS_LBL.po` is now a getter returning `ราคาซื้อ Odoo · <PO_MODES[PO_MODE]>` so the cost field label shows which PO statistic is
+  active. `slc_po_mode` is remembered per browser — a Mode picked while testing stays until changed.
+
+## 💸 Promo Sacrifice Break-even + JO count + Doctor Fee ฿ removed (2026-10-02, owner: "ต้องขายกี่ชุดถึงคุ้มทุนเมื่อยอมเข้าเนื้อ · ช่อง count JO · ตัดช่อง Doctor Fee")
+
+- **การ์ด `#sacBox` / `renderSacrifice()`** (ใต้ Break-even ในหน้าจำลอง). สูตร: CMn = cmAt(ราคาปกติ `normalPrice()`), CMp = cmAt(ราคาแพ็กเกจ). B = ยอดปกติ/เดือน (ช่องแก้ได้; ค่าเริ่มต้น = C0 ของการ์ดเส้นโค้ง หรือ JO เฉลี่ย 3 เดือน `campBase`), M = เดือนของโปร, s = Cannibal % (ลูกค้าเดิมที่หันมากินโปร), L = CM ซื้อซ้ำ/ลูกค้าใหม่, Fx = ค่าใช้จ่ายโปร.
+  **ลูกค้าใหม่ที่ต้องได้ X\* = (s·B·M·(CMn−CMp)+Fx)/(CMp+L)** · **ขายโปรรวม N\* = s·B·M + X\*** · เสี่ยงสูงสุด = s·B·M·(CMn−CMp)+Fx · ถ้า CMp+L ≤ 0 → ไม่มีทางคุ้ม.
+  X ที่คาดว่าจะได้ = (cases(P) − C0)·M จากเส้นโค้งความไวราคาเดียวกับการ์ดเส้นโค้ง (`CV.e`). ตารางสแกนส่วนลด 5–60 % + "ลึกสุดที่ยังคุ้ม" + กล่อง Strategy 6 ข้อ. ค่าตั้งเก็บ localStorage `slc_sac`.
+- **ช่อง "ขายใน JO (ครั้ง)"** ในการ์ดบริการ (`joCounts(s)`): JO / หน่วย ตามปีที่เลือก + รวมทุกปี (ผลรวม `s.years`). หัวการ์ด sacBox แสดงของบริการหลัก (`joCountHTML`).
+- **ตัดช่อง Doctor Fee ฿/หน่วย ออก** (แพทย์ใช้ DF % เท่านั้น). ถ้า master ยังมีค่าคงที่ ฿ (ค่ามือ/TF/พยาบาลที่ฝังใน feeBaht) จะแสดงแถบเตือนสีแดง + ปุ่ม "ล้างเป็น 0" แทน เพื่อไม่ให้คิดเงียบ ๆ. feeBaht ยังอยู่ใน calc/โปรโมที่บันทึก (โปรเก่าไม่พัง).
+- ค้าง: ถามเจ้าของว่าจะตัด Nurse/Therapist ฿ ออกด้วยไหม; ค่า L (ซื้อซ้ำ) ควรคำนวณจาก JO จริงต่อ customer (ยังไม่มี customer id ใน JO stats).
+
+## ✉ Summary mail v3: Package › Service group › Service, Price + Result only, To blank / CC Louis+Oak (2026-10-02)
+- `mailBulkHTML` / `mailBulkText` (ใหม่) จัดกลุ่ม: **Package** (`p.grp`, ไม่มีใช้ชื่อโปร) › **Service group** (`service.group` ผ่าน `mailTree`) › **Service detail** (ชื่อ × จำนวน, +free). แสดงเฉพาะ **Price + Result** — ไม่มี CM/ต้นทุน/CM%.
+- **Result** จากช่องสถานะ (`promoResult`): อนุมัติ=เขียว "Approved" · อนุมัติ + ความเห็นล่าสุด "อนุมัติแบบมีเงื่อนไข"=ส้ม "Approved with conditions" · ไม่อนุมัติ=แดง "Not approved" · ร่าง/ส่งหัวหน้าแล้ว=เทา "Pending" · ยกเลิก=เทา.
+- Subject: `[Finance] Promotion price & approval status — N promotions — date`. หัวเมล "Promotion Price & Approval Status".
+- ผู้รับ `MAIL.bulk` = To ว่าง, CC louis.ns; oak.ss (เฉพาะเมลสรุปหลายโปร; เมลโปรเดี่ยวยังใช้ `MAIL.boss`). `outlookPS1` ถ้า To ว่างจะ `.Display()` (เปิดร่างให้ใส่ผู้รับเอง) แทน `.Send()`.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

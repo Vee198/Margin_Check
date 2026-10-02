@@ -595,6 +595,7 @@ datalist{color:var(--ink)}
         <div id="wfRows" style="margin-top:12px"></div>
         <div class="foot" id="simWarn"></div>
         <div class="subcard" id="beBox"></div>
+        <div class="subcard" id="sacBox"></div>
         <div class="subcard" id="finBox"></div>
         <div class="subcard" id="tornadoBox" hidden></div><!-- Sensitivity removed 2026-09-30 (owner: "ไม่ได้ดู เอาออก"); renderTornado kept, no longer called -->
         <div class="subcard" id="capmBox"></div><!-- 📣 campaign planner removed 2026-10-01 (owner: "เอาวางแผนแคมเปญออก") — renderCampaign kept, no longer called -->
@@ -2554,7 +2555,7 @@ function applyAltFee(it){const s=byId(it.id);const alt=feeAltOf(s);if(!alt)retur
 const autoPrice=()=>simItems.reduce((a,it)=>{const s=byId(it.id);return a+svcPrice(s)*(it.qty-freeOf(it));},0)+simProds.reduce((a,it)=>a+prodSell(it)*it.qty,0);
 function fillAutoPrice(){document.getElementById('pkgPrice').value=Math.round(autoPrice());}
 const byId=id=>SVC.find(s=>s.service_id===id);
-const BASIS_LBL={act:'JO ล่าสุด',avg:'JO เฉลี่ยปี',avgp:'JO เฉลี่ย (ไม่รวมของฟรี)',mode:'JO Mode',max:'JO Max',min:'JO Min',med:'JO Median',std:'Standard',po:'ราคาซื้อ Odoo'};
+const BASIS_LBL={act:'JO ล่าสุด',avg:'JO เฉลี่ยปี',avgp:'JO เฉลี่ย (ไม่รวมของฟรี)',mode:'JO Mode',max:'JO Max',min:'JO Min',med:'JO Median',std:'Standard',get po(){return 'ราคาซื้อ Odoo · '+(typeof PO_MODES!=='undefined'&&PO_MODES[PO_MODE]||'')}};
 /* ---------- 🧾 JO vs Odoo purchase (2026-09-30, owner: "Oligio X ควร 13-14 บาท … JO ได้ xx แต่ Odoo ได้ yy ให้เลือกได้ ±5%") ----------
    JO "Unit Value" = Odoo stock valuation at issue; the purchase price is what SLC actually paid. For each BOM line the
    purchase cost = line cost × (purchase price ÷ JO latest price) of its material code(s); a code with no purchase price
@@ -2588,9 +2589,11 @@ document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.clos
    avg = qty-weighted mean of all PO lines · max · mode (most frequent). Missing stat → latest. incl-VAT = ex × incl/ex. */
 const PO_MODES={last:'PO ล่าสุด',avg:'PO เฉลี่ย (mean)',max:'PO Max',mode:'PO Mode'};
 let PO_MODE='last';try{const v=localStorage.getItem('slc_po_mode');if(PO_MODES[v])PO_MODE=v;}catch(e){}
-const poExOf=r=>{const k={avg:'ex_avg',max:'ex_max',mode:'ex_mode'}[PO_MODE];return k&&r[k]>0?r[k]:r.ex;};
-const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r||!(r.ex>0))return null;const ex=poExOf(r);
-  const vf=r.incl>0?r.incl/r.ex:1+((PURCH.vat_pct||7)/100);const v=PO_VAT?ex*vf:ex;return v>0?v:null;};
+const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r||!(r.ex>0))return null;
+  const pre=PO_VAT?'incl':'ex', k={avg:'_avg',max:'_max',mode:'_mode'}[PO_MODE]||'';
+  let v=r[pre+k];                                  // separate ex_* / incl_* series (build_purchase.py); old files only have ex + incl
+  if(!(v>0)){const ex=(k&&r['ex'+k]>0)?r['ex'+k]:r.ex;v=PO_VAT?ex*(r.incl>0?r.incl/r.ex:1+((PURCH.vat_pct||7)/100)):ex;}
+  return v>0?v:null;};
 const joOf=code=>{const p=(DATA.products||{})[code];return p&&p.latest>0?p.latest:null;};
 /* 2026-10-01 (owner: "ได้ของแถม ของฟรีมา ไม่ relate กับความจริง — ให้เลือก Max, Min, Mode, Average จาก JO หรือ Odoo"):
    JOSTAT = build_jo_stats.py → jo_price_stats.json {code:{min,max,mode,med,avgp,n,nfree}} (paid lines only, value > 0). */
@@ -3086,7 +3089,8 @@ function renderSimLines(){
         <div class="fld2"><label>ต้นทุน/หน่วย (${BASIS_LBL[basis]})</label>${costCell}</div>
         <div class="fld2"><label title="ค่าแพทย์อย่างเดียว — ${esc(fd.note)}">DF %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??0}" data-i="${i}" data-f="feePct" step="0.5" title="${esc(fd.note)} · ที่มา ${esc(fd.src)}"></span></div>
         <div class="fld2"><label title="ค่าแนะนำ (referral) + ค่าเปิดคอส + commission/agency/ค่าดูแล รวมกัน — คิดจากรายได้ปันส่วนเต็ม ไม่หัก Inv แม้จะติ๊ก 'หัก Inv' เพราะค่าแนะนำเป็นส่วนแบ่งจากเงินที่ลูกค้าจ่าย">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.comPct??0}" data-i="${i}" data-f="comPct" step="0.5" title="${esc(fd.note)} · ที่มา ${esc(fd.src)}"></span></div>
-        <div class="fld2"><label title="${esc(fd.note)}">Doctor Fee ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${it.feeBaht??0}" data-i="${i}" data-f="feeBaht" step="10" title="${esc(fd.note)} · ที่มา ${esc(fd.src)}"></span></div>
+        <div class="fld2" title="ขายใน JO กี่ครั้ง — ใช้ดูว่าบริการนี้ขายได้จริงไหมก่อนตัดสินใจให้โปร"><label>ขายใน JO (ครั้ง)</label><div class="cost">${F0(joCounts(s).cur.n)}<span class="hint" style="font-weight:400"> JO · ${F0(joCounts(s).cur.u)} หน่วย${yearMode!=='all'?' · ทุกปี '+F0(joCounts(s).all.n):''}</span></div></div>
+        ${(+it.feeBaht||0)>0?`<div class="fld2" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:6px"><span class="hint" style="margin:0;color:var(--crit)" title="${esc(fd.note)}">⚠ master มีค่าคงที่ ฿${F2(it.feeBaht)}/หน่วย (ค่ามือ/TF) ถูกคิดอยู่ — แพทย์ใช้ DF % อย่างเดียว</span><button class="btn ghost mini" data-clrbaht="${i}">ล้างเป็น 0</button></div>`:''}
         <div class="fld2"><label title="ค่าพยาบาล ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 ใส่เองเมื่อแพ็กเกจนี้มีจริง${fd.hasNurse?' ⚠ master ใส่ค่าพยาบาลไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.nurseNote)+') ระวังคิดซ้ำ':''}">Nurse ฿/หน่วย${fd.hasNurse?' <span class="hint" style="color:var(--crit)" title="master รวมไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.nurse??0}" data-i="${i}" data-f="nurse" step="10" min="0"></span></div>
         <div class="fld2"><label title="ค่ามือ therapist ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 (ชีต ค่ามือTX ในไฟล์ DF master แยกตามชื่อหัตถการ ยังไม่ได้ผูกกับรหัสบริการ จึงต้องใส่เอง)${fd.hasTx?' ⚠ master ใส่ Tx ไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.txNote)+') ระวังคิดซ้ำ':''}">Therapist ฿/หน่วย${fd.hasTx?' <span class="hint" style="color:var(--crit)" title="master รวม Tx ไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.therapist??0}" data-i="${i}" data-f="therapist" step="10" min="0"></span></div>
         ${dfOpts(s).length>1?dfCardSel(s,it,i):''}
@@ -3094,6 +3098,7 @@ function renderSimLines(){
         <div class="fld2" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:6px;margin-top:-2px"><input type="checkbox" id="dfn${i}" data-i="${i}" data-f="dfNet" ${it.dfNet?'checked':''} style="width:16px;height:16px;margin:0"><label for="dfn${i}" style="cursor:pointer;margin:0" title="ติ๊ก = Doctor Fee % คิดจาก (รายได้ปันส่วน − ต้นทุนวัสดุ) แทนรายได้เต็ม — ค่าเริ่มต้นตาม fee_master (df_net) ซึ่งจาก Q2 มีเฉพาะ Juvgen">หัก Inv ก่อนคิด DF%${it.dfNet?' <span class="hint">(DF = '+(it.feePct||0)+'% × (รายได้ปันส่วน − วัสดุ))</span>':''}</label></div>
       </div>${splitNote}</div>`;}).join('')
     ||'<div class="muted">ยังไม่มีบริการ — เพิ่มด้านบน</div>';
+  box.querySelectorAll('[data-clrbaht]').forEach(b=>b.onclick=()=>{simItems[+b.dataset.clrbaht].feeBaht=0;renderSimLines();renderSim();});
   box.querySelectorAll('select[data-f=dfPick]').forEach(sel=>sel.onchange=()=>{const it=simItems[+sel.dataset.i];const s=byId(it.id);const fd=feeDefaults(s);
     const cur=dfOptOf(s,it.dfPick||dfPickKey(s));const o=dfOptOf(s,sel.value);if(!o)return;const extras=Math.max(0,(+it.feeBaht||0)-((cur&&+cur.baht)||0));
     it.dfPick=o.key;it.feePct=+(o.pct||0);it.feeBaht=Math.round((extras+(+o.baht||0))*100)/100;renderSimLines();toast('DF '+s.service_name+' → '+o.lbl+' = '+dfVal(o));});
@@ -3281,7 +3286,7 @@ function openPoCompare(){const box=document.getElementById('modalBox');
   let only=true,q='';
   const draw=()=>{const list=rows.filter(r=>(!only||Math.abs(r.g)>PO_TOL)&&(!q||(r.c+' '+r.name).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
     box.querySelector('#pcBody').innerHTML=list.slice(0,300).map(r=>{const bad=Math.abs(r.g)>PO_TOL;const svc=SVC.filter(s=>(s.bom_detail||[]).some(b=>(b.codes||[]).includes(r.c))).length;
-      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum" title="${(()=>{const pr=PURCH.prices[r.c]||{};const vf=PO_VAT?(pr.incl>0&&pr.ex>0?pr.incl/pr.ex:1.07):1;return 'ล่าสุด '+C2(pr.ex*vf)+' · เฉลี่ย '+C2((pr.ex_avg||pr.ex)*vf)+' · Max '+C2((pr.ex_max||pr.ex)*vf)+' · Mode '+C2((pr.ex_mode||pr.ex)*vf);})()}">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
+      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum" title="${(()=>{const pr=PURCH.prices[r.c]||{};const vf=PO_VAT?(pr.incl>0&&pr.ex>0?pr.incl/pr.ex:1.07):1;const g=k=>{const v=PO_VAT?(pr['incl'+k]>0?pr['incl'+k]:(pr['ex'+k]||pr.ex)*vf):(pr['ex'+k]||pr.ex);return C2(v);};return 'ล่าสุด '+g('')+' · เฉลี่ย '+g('_avg')+' · Max '+g('_max')+' · Mode '+g('_mode');})()}">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
     box.querySelector('#pcCount').textContent=`แสดง ${Math.min(list.length,300)} จาก ${list.length}`;};
   box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 ราคาเบิก JO vs ราคาซื้อ Odoo</h2><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
     <div class="hint">ราคาซื้อจาก <b>${esc(PURCH.src)}</b>${PURCH.po?'':' (ไม่มีเลข PO — ได้เลข PO เมื่อรัน <code>.\\RUN.bat odoo</code>)'} · ใช้ <b>${PO_MODES[PO_MODE]}</b> · เทียบแบบ${PO_VAT?'<b>รวม VAT 7%</b>':'<b>ไม่รวม VAT</b>'} · ตรงกัน ±5%: <b>${nOk}</b> จาก ${rows.length} วัสดุ · เรียงตามมูลค่าเบิกใน JO (ตัวที่กระทบต้นทุนมากสุดขึ้นก่อน)</div>
@@ -3522,7 +3527,7 @@ function renderSim(){
     pt.querySelectorAll('.exprow').forEach(tr=>tr.onclick=()=>{const body=tr.nextElementSibling;const cell=body.firstElementChild;const cont=tr.querySelector('.caret');
       if(body.hidden){body.hidden=false;cont.textContent='▾';if(!cell.dataset.filled){cell.innerHTML=prodProvInner(tr.dataset.code);cell.dataset.filled='1';}}else{body.hidden=true;cont.textContent='▸';}});
   }
-  renderBreakEven(); renderFinPrice(); renderCurve(); renderCapm();
+  renderBreakEven(); renderSacrifice(); renderFinPrice(); renderCurve(); renderCapm();
 }
 /* Where this service's BOM lines came from (owner 2026-09-15: "บาง package ไม่มีต้นทุน").
    The BOM workbook has THREE sheets and only the SLC one used to be read, so every S'Rene / HCN
@@ -3674,7 +3679,7 @@ function renderBreakEven(){
        <input type="range" id="beDisc" min="0" max="60" step="1" value="0">
        <div class="row" style="justify-content:flex-end"><button class="btn ghost mini" id="beApply">ใช้ราคานี้เป็นราคาแพ็กเกจ</button></div></div>`;
     box.dataset.built='1';
-    document.getElementById('beTarget').oninput=()=>{renderBreakEven();renderFinPrice();renderCurve();};
+    document.getElementById('beTarget').oninput=()=>{renderBreakEven();renderSacrifice();renderFinPrice();renderCurve();};
     document.getElementById('beDisc').oninput=renderBreakEven;
     document.getElementById('beApply').onclick=()=>{const Pd=+document.getElementById('beApply').dataset.p||0;
       priceManual=true;document.getElementById('pkgPrice').value=Math.round(Pd);document.getElementById('beDisc').value=0;renderSim();};
@@ -3697,6 +3702,83 @@ function renderBreakEven(){
   $('beDiscCM').innerHTML=`CM <b class="${cmClass(cmdp)}">฿${F0(cmd)} (${(cmdp*100).toFixed(1)}%)</b> ${cmdp<t?'⛔ ต่ำกว่าเป้า':'✅ ยังได้เป้า'}`;
   $('beApply').textContent=`ใช้ราคา ฿${F0(Pd)} เป็นราคาแพ็กเกจ`; $('beApply').dataset.p=Pd;
 }
+
+/* ================= 💸 คุ้มทุนเมื่อยอมเข้าเนื้อ — Promo Sacrifice Break-even (owner 2026-10-02) =================
+   "ถ้าขาย ต้องขายทั้งหมดกี่ชุดถึงจะคุ้มทุน ในกรณียอมเข้าเนื้อเพื่อทำโปรดึงลูกค้า"
+   Per package: CMn = CM at NORMAL price (normalPrice), CMp = CM at the promo price (pkgPrice). Sacrifice/pkg = CMn − CMp.
+   Baseline B = normal packages/month (JO avg, or the curve card's C0) × promo months M.
+   s = share of baseline buyers who would have paid normal but now take the promo (cannibalisation).
+   X = NEW customers the promo must win. Profit(promo) − Profit(no promo) = (sB+X)·CMp − sB·CMn + X·L − Fx ≥ 0
+     ⇒ X* = (sB(CMn−CMp)+Fx) / (CMp+L)      L = repeat CM per new customer · Fx = fixed promo cost (ads/ของแถม)
+     ⇒ total promo packages N* = sB + X*     · max risk if nobody new comes = sB(CMn−CMp)+Fx
+   Predicted X from the price curve (same e as the curve card): cases(P)=C0·max(0,1+e(P/Pn−1)) → X_pred=(cases(P)−C0)·M. */
+const SAC={months:1,share:50,ltv:0,fixed:0,base:null};
+try{const o=JSON.parse(localStorage.getItem('slc_sac')||'null');if(o)Object.assign(SAC,o);}catch(e){}
+const saveSac=()=>{try{localStorage.setItem('slc_sac',JSON.stringify(SAC));}catch(e){}};
+function sacCalc(q,Pn,P,B,e,C0){
+  const M=Math.max(0.1,+SAC.months||1), s=Math.min(1,Math.max(0,(+SAC.share||0)/100)), L=+SAC.ltv||0, Fx=+SAC.fixed||0;
+  const CMn=cmAt(Pn,q), CMp=cmAt(P,q), sac=CMn-CMp, sB=s*B*M, den=CMp+L;
+  const Xs=den>0?Math.max(0,(sB*Math.max(sac,0)+Fx)/den):null;
+  const cases=C0*Math.max(0,1+e*(P/Pn-1)), Xp=Math.max(0,cases-C0)*M;
+  return {M,s,L,Fx,CMn,CMp,sac,sB,den,Xs,Ns:Xs==null?null:sB+Xs,risk:sB*Math.max(sac,0)+Fx,Xp,Np:cases*M,mult:(Xs!=null&&B*M>0)?(sB+Xs)/(B*M):null,
+          ok:Xs!=null&&Xp>=Xs, mo:(Xs!=null&&Xp>0)?Xs/(Xp/M):null};
+}
+function renderSacrifice(){
+  const box=document.getElementById('sacBox'); if(!box)return;
+  if(!lastSim||(!simItems.length&&!simProds.length)){box.innerHTML='';box.dataset.built='';return;}
+  const q=simParams(), P=+document.getElementById('pkgPrice').value||0, Pn=normalPrice();
+  const main=campMainItem(), auto=main?campBase(main):null;
+  const C0=SAC.base!=null?SAC.base:(CV.c0!=null?CV.c0:(auto||100)), e=CV.e;
+  const keep=document.activeElement&&box.contains(document.activeElement)?document.activeElement.id:null;
+  const r=sacCalc(q,Pn,P,C0,e,C0);
+  const cm=v=>`<b class="${v<0?'cm-bad':''}">฿${F0(v)}</b>`;
+  const jo=main?joCountHTML(main):'';
+  let body;
+  if(!(Pn>0)||!(P>0))body='<div class="hint">ใส่ราคาแพ็กเกจก่อน</div>';
+  else if(P>=Pn-0.5)body=`<div class="hint" style="margin-top:8px">ราคาแพ็กเกจ ฿${F0(P)} ไม่ต่ำกว่าราคาปกติ ฿${F0(Pn)} — ยังไม่ได้ยอมเข้าเนื้อ ลดราคาแพ็กเกจก่อน (หรือเลื่อน “ทดลองส่วนลด” ด้านบน แล้วกด ใช้ราคานี้)</div>`;
+  else{
+    const rows=[];let maxOk=null;
+    for(let d=5;d<=60;d+=5){const Pd=Pn*(1-d/100);const x=sacCalc(q,Pn,Pd,C0,e,C0);if(x.ok)maxOk=d;
+      rows.push(`<tr${Math.abs(Pd-P)<Pn*0.025?' style="background:var(--teal-l,#e8f6f3)"':''}><td class="l">−${d}% · ฿${F0(Pd)}</td><td class="tabnum ${x.CMp<0?'cm-bad':''}">฿${F0(x.CMp)}</td><td class="tabnum">${x.Xs==null?'—':F0(x.Xs)}</td><td class="tabnum">${x.Ns==null?'—':F0(x.Ns)}</td><td class="tabnum">${x.mult==null?'—':x.mult.toFixed(1)+'×'}</td><td class="tabnum">${F0(x.Xp)}</td><td>${x.Xs==null?'⛔ ขาดทุนต่อชุด':x.ok?'✅':'⚠'}</td></tr>`);}
+    const verdict=r.Xs==null?`<b class="cm-bad">⛔ ไม่มีทางคุ้ม</b> — CM ต่อชุดที่โปร ฿${F0(r.CMp)} + มูลค่าซื้อซ้ำ ฿${F0(r.L)} ยังไม่เป็นบวก ขายเพิ่มเท่าไหร่ก็ขาดทุนมากขึ้น`
+      :r.ok?`<b style="color:#0d7a5a">✅ น่าจะคุ้ม</b> — ตามเส้นโค้งความไวราคา (e = ${e}) โปรนี้ดึงลูกค้าใหม่ได้ ~${F0(r.Xp)} ชุด มากกว่าที่ต้องการ ${F0(r.Xs)} ชุด${r.mo?` · คืนทุนใน ~${r.mo.toFixed(1)} เดือนของโปร`:''}`
+      :`<b style="color:var(--crit)">⚠ ยังไม่น่าคุ้ม</b> — ต้องดึงลูกค้าใหม่ ${F0(r.Xs)} ชุด แต่ตามเส้นโค้ง (e = ${e}) ได้แค่ ~${F0(r.Xp)} ชุด${r.mo?` · ต้องเปิดโปร ~${r.mo.toFixed(1)} เท่าของ ${F0(r.M)} เดือน`:''} → ลดความลึก/จำกัดสิทธิ์/ใส่มูลค่าซื้อซ้ำ`;
+    body=`<div class="begrid" style="grid-template-columns:repeat(4,1fr)">
+        <div><span>CM/ชุด ราคาปกติ ฿${F0(Pn)}</span>${cm(r.CMn)}</div>
+        <div><span>CM/ชุด ราคาโปร ฿${F0(P)}</span>${cm(r.CMp)}</div>
+        <div><span>ยอมเสียต่อชุด (เข้าเนื้อ)</span><b class="cm-bad">฿${F0(Math.max(r.sac,0))}</b></div>
+        <div><span>เสี่ยงสูงสุดถ้าไม่มีลูกค้าใหม่</span><b class="cm-bad">฿${F0(r.risk)}</b></div></div>
+      <div class="begrid" style="grid-template-columns:repeat(3,1fr)">
+        <div><span>ต้องดึงลูกค้าใหม่ให้ได้ (คุ้มทุน)</span><b style="color:var(--teal-d)">${r.Xs==null?'—':F0(r.Xs)+' ชุด'}</b></div>
+        <div><span>ต้องขายโปรรวมทั้งหมด</span><b style="color:var(--teal-d)">${r.Ns==null?'—':F0(r.Ns)+' ชุด'}</b><div class="hint" style="margin:0">= ลูกค้าเดิมที่มาใช้โปร ${F0(r.sB)} + ใหม่ ${r.Xs==null?'—':F0(r.Xs)}</div></div>
+        <div><span>เทียบยอดปกติ ${F0(C0*r.M)} ชุด/${F0(r.M)} เดือน</span><b>${r.mult==null?'—':r.mult.toFixed(1)+' เท่า'}</b></div></div>
+      <div style="margin:6px 0">${verdict}</div>
+      <div style="overflow-x:auto"><table style="font-size:12px"><thead><tr><th class="l">ส่วนลดจากราคาปกติ</th><th>CM/ชุด</th><th>ต้องได้ใหม่</th><th>ขายรวม</th><th>เท่าของปกติ</th><th>คาดว่าได้ใหม่</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+      <div class="hint" style="margin-top:4px">${maxOk?`ลึกสุดที่ยังคุ้มตามเส้นโค้ง ≈ <b>−${maxOk}%</b> (สแกนทีละ 5%)`:'ทุกระดับส่วนลดที่สแกน ยังไม่คุ้มตามเส้นโค้งความไวราคา'} · “คาดว่าได้ใหม่” = (เคสที่ราคาโปร − เคสปกติ) × เดือน ใช้ e เดียวกับการ์ดเส้นโค้ง</div>
+      <details style="margin-top:8px"><summary style="cursor:pointer"><b>🧭 Strategy ลดความเสี่ยงเวลายอมเข้าเนื้อ</b></summary><div class="hint" style="margin-top:6px;line-height:1.65">
+        1) <b>ลด “ลูกค้าเดิมกินโปร”</b> (ช่อง cannibal %) — จำกัดสิทธิ์เฉพาะลูกค้าใหม่/ลูกค้าที่หายไป >6 เดือน/ผ่านช่องทางใหม่ (TikTok, Shopee) จะลดตัวแปรที่แพงที่สุดโดยตรง<br>
+        2) <b>ตั้งเพดานโควตา + ระยะเวลา</b> — จำกัดจำนวนชุดไม่เกิน ‘ต้องขายรวม’ และตัดโปรเมื่อเสี่ยงสูงสุดถึงงบที่ยอมเสียได้ (ดูกล่อง “เสี่ยงสูงสุด”)<br>
+        3) <b>ยอมเข้าเนื้อเฉพาะตัวนำ</b> — ลดราคาบริการที่ CM สูงอยู่แล้ว หรือแพ็กเกจเล็ก (trial) แล้วให้ลูกค้ามาซื้อซ้ำ/อัปเซลล์ → ใส่ “CM จากซื้อซ้ำ/ลูกค้าใหม่” ให้ตรงความจริงจาก JO<br>
+        4) <b>แถมแทนลด</b> — ของแถมที่ต้นทุนต่ำแต่ลูกค้ารู้สึกคุ้ม (ใช้ช่อง 🎁 แถม) เข้าเนื้อน้อยกว่าลดราคาตรง ๆ ที่ ฿ เท่ากัน<br>
+        5) <b>ไม่ลงต่ำกว่าต้นทุน</b> — ถ้า CM/ชุด ≤ 0 และไม่มีมูลค่าซื้อซ้ำ จะคุ้มไม่ได้เลย · ใช้ ‘ราคาคุ้มทุน’ จากการ์ดด้านบนเป็นพื้น<br>
+        6) <b>วัดผลทุกสัปดาห์</b> — เทียบยอดจริงกับเส้นทาง “ต้องได้ใหม่” ถ้าสัปดาห์ที่ 2 ต่ำกว่า 50% ของแผน ให้หยุดหรือปรับ</div></details>`;
+  }
+  box.innerHTML=`<h3>💸 คุ้มทุนเมื่อยอมเข้าเนื้อ — ต้องขายกี่ชุด? <span class="hint" style="margin:0;font-weight:400">${jo}</span></h3>
+    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+      <label class="fld" title="ยอดปกติต่อเดือนก่อนมีโปร (ค่าเริ่มต้นจาก JO เฉลี่ย 3 เดือนล่าสุดของบริการหลัก หรือค่าที่ตั้งในการ์ดเส้นโค้ง)">ยอดปกติ ชุด/เดือน<input type="number" id="sacBase" value="${Math.round(C0)}" min="0" style="width:90px"></label>
+      <label class="fld">ระยะโปร (เดือน)<input type="number" id="sacM" value="${SAC.months}" min="0.5" step="0.5" style="width:80px"></label>
+      <label class="fld" title="สัดส่วนลูกค้าเดิมที่จะซื้อราคาปกติอยู่แล้ว แต่หันมาใช้โปรแทน — ยิ่งสูง ยิ่งต้องขายเพิ่มมาก">Cannibal %<input type="number" id="sacS" value="${SAC.share}" min="0" max="100" style="width:80px"></label>
+      <label class="fld" title="CM ที่คาดว่าจะได้จากการซื้อซ้ำ/อัปเซลล์ของลูกค้าใหม่ 1 ราย หลังโปร (฿) — ดูจาก JO จริง ถ้าไม่แน่ใจใส่ 0 (ระวังสุด)">CM ซื้อซ้ำ/ลูกค้าใหม่ ฿<input type="number" id="sacL" value="${SAC.ltv}" min="0" style="width:100px"></label>
+      <label class="fld" title="ค่าโฆษณา/ค่าแรงโปรรวมที่จ่ายเพิ่ม">ค่าใช้จ่ายโปร ฿<input type="number" id="sacF" value="${SAC.fixed}" min="0" style="width:100px"></label></div>
+    ${body}`;
+  const bind=(id,f,fn)=>{const el=document.getElementById(id);if(el)el.oninput=()=>{const v=+el.value;if(isNaN(v))return;fn(v);saveSac();clearTimeout(bind.t);bind.t=setTimeout(renderSacrifice,250);};};
+  bind('sacBase',0,v=>{SAC.base=v;});bind('sacM',0,v=>{SAC.months=v;});bind('sacS',0,v=>{SAC.share=v;});bind('sacL',0,v=>{SAC.ltv=v;});bind('sacF',0,v=>{SAC.fixed=v;});
+  if(keep){const el=document.getElementById(keep);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(x){}}}
+}
+/* JO count of one service: this year-view (s.n_jo JO / s.sessions หน่วย) + all years (s.years) */
+function joCounts(s){const y=s.years||{};let nj=0,se=0;Object.keys(y).forEach(k=>{nj+=(y[k].n_jo||0);se+=(y[k].sessions||0);});
+  const all=Object.keys(y).length?{n:nj,u:se}:{n:s.n_jo||0,u:s.sessions||0};return {cur:{n:s.n_jo||0,u:s.sessions||0},all};}
+function joCountHTML(s){const c=joCounts(s);return `ขายจริงใน JO — ${yearMode==='all'?'ทุกปี':'ปี '+yearMode}: <b>${F0(c.cur.n)}</b> JO / ${F0(c.cur.u)} หน่วย${yearMode!=='all'?` · ทุกปี ${F0(c.all.n)} JO`:''}`;}
 
 function renderTornado(){
   const box=document.getElementById('tornadoBox'); if(!simItems.length){box.innerHTML='';return;}
