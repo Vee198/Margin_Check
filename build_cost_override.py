@@ -8,6 +8,9 @@ with 2,046,000 tip shots, so the true cost per shot = whole PO ÷ shots = 10,593
 Columns: code, name, uom, po_ref, po_total_incl, po_total_ex, qty, unit_incl, unit_ex, apply (Y/N), note, added_at
  - unit_incl / unit_ex blank -> computed as po_total_incl / qty and po_total_ex / qty
  - only apply=Y rows are written
+Second file service_override.csv (owner 2026-10-06, Hair Removal Buffet รักแร้ ฿16 + Therapist ฿60): a cost per SOLD
+UNIT of a whole service (for services whose BOM/JO cannot give one) + default Therapist / Nurse ฿ per unit.
+Columns: service_id, service_name, unit_cost, therapist, nurse, apply (Y/N), note, added_at  -> json "services".
 The app (index.html applyCostOverrides) replaces that code's price in EVERY cost basis (JO latest/avg/mode/max/min,
 Standard, Odoo purchase) and re-derives each affected service's cost and CM. Optional input: no file -> empty json.
 """
@@ -45,7 +48,23 @@ if os.path.exists(SRC):
                           "uom": (r.get("uom") or "").strip(), "ref": (r.get("po_ref") or "").strip(),
                           "total_incl": ti, "total_ex": te, "qty": qty, "formula": formula,
                           "note": (r.get("note") or "").strip(), "added_at": (r.get("added_at") or "").strip()}
+services = {}
+SRC2 = os.path.join(BASE, "service_override.csv")
+if os.path.exists(SRC2):
+    with open(SRC2, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            sid = (r.get("service_id") or "").strip()
+            if not sid or (r.get("apply") or "Y").strip().upper() != "Y":
+                continue
+            cost = num(r.get("unit_cost"))
+            th, nu = num(r.get("therapist")), num(r.get("nurse"))
+            if cost is None and not th and not nu:
+                continue
+            services[sid] = {"cost": cost, "therapist": th or 0, "nurse": nu or 0,
+                             "name": (r.get("service_name") or "").strip(), "note": (r.get("note") or "").strip(),
+                             "added_at": (r.get("added_at") or "").strip()}
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
-    json.dump({"rows": rows}, f, ensure_ascii=False, indent=1)
-print(f"cost_override.json: {len(rows)} code(s)" + "".join(f"\n  {c}: THB {v['unit']:.4f}/{v['uom'] or 'unit'} ({v['ref']})" for c, v in rows.items()))
+    json.dump({"rows": rows, "services": services}, f, ensure_ascii=False, indent=1)
+print(f"cost_override.json: {len(rows)} code(s)" + "".join(f"\n  {c}: THB {v['unit']:.4f}/{v['uom'] or 'unit'} ({v['ref']})" for c, v in rows.items())
+      + f"\nservice overrides: {len(services)}" + "".join(f"\n  {k}: cost {v['cost']} + therapist {v['therapist']} + nurse {v['nurse']}" for k, v in services.items()))

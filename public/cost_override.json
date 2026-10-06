@@ -13,5 +13,15 @@
    "note": "ทั้ง PO (เครื่อง Oligio X 10 เครื่อง + Return Pad + Coupling Fluid + RF Gas + Face Tip 2,046,000 shot) ÷ จำนวน shot — ราคาตาม PO ต่อ tip ฿3.50 ไม่ผิด แต่เครื่องมากับสัญญา tip จึงต้องคิดต้นทุนทั้งก้อนผ่าน shot (owner 2026-10-06)",
    "added_at": "2026-10-06"
   }
+ },
+ "services": {
+  "NS006011509": {
+   "cost": 16.0,
+   "therapist": 60.0,
+   "nurse": 0,
+   "name": "Hair Removal Buffet รักแร้",
+   "note": "ต้นทุน/หน่วย ฿16 + ค่า Therapist ฿60/หน่วย — เจ้าของกำหนด (ข้อมูลต้นทุนจริงซับซ้อน ไม่มีวัสดุใน BOM/JO ให้คิด) หลักการเดียวกับ Oligio X (owner 2026-10-06)",
+   "added_at": "2026-10-06"
+  }
  }
 }

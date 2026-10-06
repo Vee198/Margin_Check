@@ -1,0 +1,2 @@
+service_id,service_name,unit_cost,therapist,nurse,apply,note,added_at
+NS006011509,Hair Removal Buffet รักแร้,16,60,,Y,"ต้นทุน/หน่วย ฿16 + ค่า Therapist ฿60/หน่วย — เจ้าของกำหนด (ข้อมูลต้นทุนจริงซับซ้อน ไม่มีวัสดุใน BOM/JO ให้คิด) หลักการเดียวกับ Oligio X (owner 2026-10-06)",2026-10-06

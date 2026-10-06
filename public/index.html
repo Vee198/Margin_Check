@@ -2668,7 +2668,25 @@ let JOSTAT=null;
    with the simulator. Originals are kept (cost_ovr.old / b.cost_pre_ovr) for the provenance note. */
 let COSTOVR=null;
 const costOvrOf=code=>(COSTOVR&&COSTOVR.rows&&COSTOVR.rows[code])||null;
-function applyCostOverrides(){
+function applyCostOverrides(){applyMaterialOverrides();applyServiceOverrides();}
+/* 📌 SERVICE-level owner cost (service_override.csv → cost_override.json "services"; owner 2026-10-06: "Hair Removal Buffet
+   รักแร้ ต้นทุนต่อหน่วย 16 บาท และมีค่า Therapist 60 บาทต่อหน่วย … หลักการเดียวกับ Oligio X ที่ข้อมูลค่อนข้าง complex").
+   For a service whose BOM/JO cannot give a cost (Hair Removal = no consumable → ฿0): cost per SOLD unit replaces
+   act/avg/std (all bases — no bom_detail, so basisFactor = 1) and years[Y]; Therapist / Nurse ฿ per unit go into
+   fee_extra_rates as therapist_ovr / nurse_ovr (kind baht) so feeBreak — headline AND year/outlier re-derivations — charge
+   them in b_extra/b_cm, while feeDefaults0 skips the *_ovr keys from Doctor Fee ฿ and returns them as the card's
+   Therapist / Nurse defaults instead (no "⚠ master มีค่าคงที่ ฿" warning, no double count). */
+function applyServiceOverrides(){const S=(COSTOVR&&COSTOVR.services)||{};let n=0;
+  Object.keys(S).forEach(sid=>{const o=S[sid],s=byId(sid);if(!s)return;n++;
+    s.svc_ovr=o;o.old={act:s.act_material_cost,avg:s.avg_material_cost,std:s.std_material_cost};
+    if(o.cost!=null&&isFinite(+o.cost)){const c=+o.cost;s.act_material_cost=c;s.avg_material_cost=c;s.std_material_cost=c;
+      Object.values(s.years||{}).forEach(y=>{if(y.revenue>0||y.act_material_cost!=null){y.act_material_cost=c;y.avg_material_cost=c;}});}
+    const R=s.fee_extra_rates=Object.assign({},s.fee_extra_rates||{}),K=s.fee_extra_kind=Object.assign({},s.fee_extra_kind||{});
+    if(+o.therapist>0){R.therapist_ovr=+o.therapist;K.therapist_ovr='baht';}
+    if(+o.nurse>0){R.nurse_ovr=+o.nurse;K.nurse_ovr='baht';}
+    if(s.b_cm_pct!=null&&s.price){Object.assign(s,feeBreak(s,s.price));s.cost_ratio=s.price?Math.round(s.act_material_cost/s.price*1000)/1000:s.cost_ratio;}});
+  if(COSTOVR)COSTOVR.n_svc=n;}
+function applyMaterialOverrides(){
   const rows=(COSTOVR&&COSTOVR.rows)||{};const codes=Object.keys(rows).filter(c=>+rows[c].unit>0);if(!codes.length)return;
   codes.forEach(code=>{const o=rows[code],u=+o.unit,ex=+o.ex>0?+o.ex:u/1.07;
     const p=(DATA.products||{})[code];o.old={latest:p&&p.latest>0?p.latest:null,avg:p&&p.avg>0?p.avg:null};
@@ -2698,7 +2716,11 @@ function costOvrNoteHTML(code){const o=costOvrOf(code);if(!o)return '';
   return `<div style="margin:6px 0;padding:8px 10px;border:1px solid #f0c36d;background:#fff8e6;border-radius:10px;font-size:12.5px">📌 <b>ต้นทุนกำหนดเอง ฿${F2(o.unit)}/${esc(o.uom||'หน่วย')}</b>${o.ref?' จาก <a href="#" data-po="'+esc(o.ref)+'" data-pocode="'+esc(code)+'">'+esc(o.ref)+'</a>':''} — ${esc(o.formula||'')}
     ${o.old&&o.old.latest?'<br><span class="hint" style="margin:0">เดิม JO ล่าสุด ฿'+F2(o.old.latest)+(o.old.avg&&o.old.avg!==o.old.latest?' · เฉลี่ย ฿'+F2(o.old.avg):'')+' — ใช้ค่านี้แทนทุกฐานต้นทุน (JO / Standard / Odoo) · ก่อน VAT ฿'+F2(o.ex)+' เมื่อฐาน Odoo ไม่ติ๊ก VAT</span>':''}
     ${o.note?'<br><span class="hint" style="margin:0">'+esc(o.note)+'</span>':''}<br><span class="hint" style="margin:0">ตัวเลข JO ด้านล่าง = ราคาเบิกจริงในคลัง (ไม่ได้แก้) · ต้นทุนที่ใช้คำนวณ = ฿${F2(o.unit)} · ระวัง: วัสดุอื่นใน PO เดียวกัน (เช่น Pad/Fluid/Gas) รวมอยู่ในราคานี้แล้ว อย่าบันทึกเป็น BOM เสริมซ้ำ · แก้/ยกเลิก: <code>cost_override.csv</code> (apply=N) แล้ว <code>.\\RUN.bat</code></span></div>`;}
-function svcCostOvrHTML(s){return s&&s.cost_ovr?(s.cost_ovr.codes||[]).map(costOvrNoteHTML).join(''):'';}
+function svcOvrNoteHTML(s){const o=s&&s.svc_ovr;if(!o)return '';
+  return `<div style="margin:6px 0;padding:8px 10px;border:1px solid #f0c36d;background:#fff8e6;border-radius:10px;font-size:12.5px">📌 <b>ต้นทุนกำหนดเองทั้งบริการ: ฿${F2(o.cost||0)}/หน่วย</b>${+o.therapist?' · <b>Therapist ฿'+F2(o.therapist)+'/หน่วย</b>':''}${+o.nurse?' · <b>Nurse ฿'+F2(o.nurse)+'/หน่วย</b>':''}
+    <br><span class="hint" style="margin:0">ใช้แทนทุกฐานต้นทุน (JO / Standard / Odoo) · เดิมจาก BOM/JO ฿${F2((o.old&&o.old.act)||0)} · Therapist/Nurse เป็นค่าเริ่มต้นในการ์ดจำลอง (แก้ได้) และถูกหักใน CM ทุกแท็บ</span>
+    ${o.note?'<br><span class="hint" style="margin:0">'+esc(o.note)+'</span>':''}<br><span class="hint" style="margin:0">แก้/ยกเลิก: <code>service_override.csv</code> (apply=N) แล้ว <code>.\\RUN.bat</code></span></div>`;}
+function svcCostOvrHTML(s){return svcOvrNoteHTML(s)+(s&&s.cost_ovr?(s.cost_ovr.codes||[]).map(costOvrNoteHTML).join(''):'');}
 function priceOfBasis(code,b){const p=(DATA.products||{})[code]||{};const j=(JOSTAT&&JOSTAT[code])||{};
   switch(b){case 'act':return p.latest>0?p.latest:null;case 'avg':return p.avg>0?p.avg:null;case 'avgp':return j.avgp>0?j.avgp:(p.avg>0?p.avg:null);
     case 'mode':return j.mode>0?j.mode:null;case 'med':return j.med>0?j.med:null;case 'max':return (j.max>0?j.max:(p.max>0?p.max:null));
@@ -2807,7 +2829,8 @@ const feeDefaults0=s=>{
   const R=s.fee_extra_rates||{}, K=s.fee_extra_kind||{};
   // ค่าแนะนำ (referral) / ค่าเปิดคอส / commission / agency / ค่าดูแล are NOT doctor fee — they are the
   // referral+commission bucket and get their own input, so the owner can see and change them separately.
-  Object.keys(R).forEach(k=>{ if(K[k]==='pct'){comPct+=R[k];parts.push(k+' '+R[k]+'%');}
+  Object.keys(R).forEach(k=>{ if(/_ovr$/.test(k))return;   // owner service override → Therapist / Nurse fields, not Doctor Fee ฿
+                              if(K[k]==='pct'){comPct+=R[k];parts.push(k+' '+R[k]+'%');}
                               else {baht+=R[k];parts.push(k+' ฿'+R[k]);} });
   let ruleSrc=null;
   if(!s.fee_source||s.fee_source==='default'){
@@ -2823,8 +2846,11 @@ const feeDefaults0=s=>{
   // does the resolved profile ALREADY fold a nurse / therapist(Tx) amount into Doctor Fee ฿? The card warns,
   // so typing into the new Nurse / Therapist boxes cannot silently double-count.
   const nurseAmt=R['nurse']||0, txAmt=(R['tx']||0)+(R['therapist']||0);
+  const so=s.svc_ovr||null;
+  if(so&&(+so.therapist>0))parts.push('Therapist ฿'+so.therapist+'/หน่วย (service_override.csv)');
+  if(so&&(+so.nurse>0))parts.push('Nurse ฿'+so.nurse+'/หน่วย (service_override.csv)');
   return {pct:Math.round(pct*100)/100, dfPct:Math.round(dfPct*100)/100, comPct:Math.round(comPct*100)/100,
-          baht:Math.round(baht*100)/100, dfNet,
+          baht:Math.round(baht*100)/100, dfNet, therapist:so?(+so.therapist||0):0, nurse:so?(+so.nurse||0):0,
           hasNurse:nurseAmt>0, nurseNote:'nurse ฿'+nurseAmt, hasTx:txAmt>0, txNote:'Tx ฿'+txAmt,
           note:(parts.join(' + ')||'ค่าเริ่มต้น 12%')+(dfNet?' · DF หัก Inv ก่อน':'')+(s.fee_note?' · '+s.fee_note:''), src:srcLbl};
 };
@@ -3045,7 +3071,7 @@ function renderSimLines(){
       : `<div class="cost" title="ฐาน ${BASIS_LBL[basis]} · JO ล่าสุด ${F2(s.act_material_cost)} · เฉลี่ยปี ${F2(s.avg_material_cost)} · Standard ${F2(s.std_material_cost)}${sp.sess>0?' · ต่อหน่วย ฿'+F2(sp.unitC)+' + ของใช้ต่อครั้ง ฿'+F2(sp.sess):''}">${C2(sp.uc)}${visitsOf(it)!==it.qty&&sp.sess>0?' <span class="hint" title="เฉลี่ยหลังคิดของใช้ต่อครั้ง">avg</span>':''}</div>`;
     return `<div class="svcard">
       <div class="top"><div class="nm" title="${esc(s.service_name)}">${esc(s.service_name)}${noData?' ⚠️':''}
-        <span class="tag" style="font-weight:400">· ${esc(s.service_id)}</span>${poBadge(s)}${vsubSave(s)?'<span class="tag" style="color:#0d7a5a;font-weight:600" title="มีวัสดุที่ Vendor แถม — ต้นทุนลดลง '+(vsubSave(s)*100).toFixed(1)+'% (ตั้งค่าที่ปุ่ม 🎁 Vendor แถม)">🎁 Vendor −'+(vsubSave(s)*100).toFixed(0)+'%</span>':''}${s.cost_ovr?'<span class="tag" style="color:#a46a00;border-color:#f0c36d;font-weight:600" title="ต้นทุนวัสดุกำหนดเองจาก cost_override.csv — '+esc((s.cost_ovr.codes||[]).map(c=>{const o=costOvrOf(c)||{};return c+' ฿'+F2(o.unit)+' ('+(o.ref||'')+')';}).join(', '))+' · กด ที่มา ดูสูตร">📌 ต้นทุน '+esc((costOvrOf(s.cost_ovr.codes[0])||{}).ref||'กำหนดเอง')+'</span>':''}${s.custom?'<span class="tag" style="color:var(--teal);font-weight:600" title="บริการที่พิมพ์เอง — ไม่มีในแคตตาล็อก ราคา/ต้นทุนใส่เอง">✎ กำหนดเอง</span>':''}${s.company==='Lumie'?'<span class="tag" style="color:var(--teal);font-weight:600" title="แคตตาล็อก Lumie — ต้นทุน '+esc((s.lumie||{}).cost_src_note||'')+'">🏢 Lumie</span>':''}${fd.src&&fd.src!=='default'?'<span class="feesrc">'+esc(fd.src)+'</span>':''}${ovrFor(s.service_id).length?'<span class="tag" style="color:var(--teal)" title="BOM เสริมที่บันทึกในเครื่องนี้ (ยังไม่รัน RUN.bat)">📝 +฿'+F2(localOvrCost(s.service_id))+' BOM เสริม</span>':''}${s.bom_source==='overrides'?'<span class="tag">BOM จาก overrides</span>':''}${s.unit_adj?'<span class="tag" title="'+esc(s.unit_adj.reason||'')+'">🔧 '+(s.unit_adj.mode==='divide'?'÷'+F0(s.unit_adj.divisor):s.unit_adj.mode==='per_session'?'ต่อครั้ง÷'+F0(s.unit_adj.units_per_line):s.unit_adj.mode)+'</span>':''}${uw?'<span class="tag" style="color:var(--crit);border-color:var(--crit)" title="'+uw.msg+'">⚠ หน่วย BOM = '+F2(uw.bomQty)+' '+esc(uw.unit)+'</span>':''}</div>
+        <span class="tag" style="font-weight:400">· ${esc(s.service_id)}</span>${poBadge(s)}${vsubSave(s)?'<span class="tag" style="color:#0d7a5a;font-weight:600" title="มีวัสดุที่ Vendor แถม — ต้นทุนลดลง '+(vsubSave(s)*100).toFixed(1)+'% (ตั้งค่าที่ปุ่ม 🎁 Vendor แถม)">🎁 Vendor −'+(vsubSave(s)*100).toFixed(0)+'%</span>':''}${s.svc_ovr?'<span class="tag" style="color:#a46a00;border-color:#f0c36d;font-weight:600" title="กำหนดเองใน service_override.csv — '+esc(s.svc_ovr.note||'')+'">📌 ต้นทุน ฿'+F2(s.svc_ovr.cost||0)+(+s.svc_ovr.therapist?' + Therapist ฿'+F0(s.svc_ovr.therapist):'')+(+s.svc_ovr.nurse?' + Nurse ฿'+F0(s.svc_ovr.nurse):'')+'</span>':''}${s.cost_ovr?'<span class="tag" style="color:#a46a00;border-color:#f0c36d;font-weight:600" title="ต้นทุนวัสดุกำหนดเองจาก cost_override.csv — '+esc((s.cost_ovr.codes||[]).map(c=>{const o=costOvrOf(c)||{};return c+' ฿'+F2(o.unit)+' ('+(o.ref||'')+')';}).join(', '))+' · กด ที่มา ดูสูตร">📌 ต้นทุน '+esc((costOvrOf(s.cost_ovr.codes[0])||{}).ref||'กำหนดเอง')+'</span>':''}${s.custom?'<span class="tag" style="color:var(--teal);font-weight:600" title="บริการที่พิมพ์เอง — ไม่มีในแคตตาล็อก ราคา/ต้นทุนใส่เอง">✎ กำหนดเอง</span>':''}${s.company==='Lumie'?'<span class="tag" style="color:var(--teal);font-weight:600" title="แคตตาล็อก Lumie — ต้นทุน '+esc((s.lumie||{}).cost_src_note||'')+'">🏢 Lumie</span>':''}${fd.src&&fd.src!=='default'?'<span class="feesrc">'+esc(fd.src)+'</span>':''}${ovrFor(s.service_id).length?'<span class="tag" style="color:var(--teal)" title="BOM เสริมที่บันทึกในเครื่องนี้ (ยังไม่รัน RUN.bat)">📝 +฿'+F2(localOvrCost(s.service_id))+' BOM เสริม</span>':''}${s.bom_source==='overrides'?'<span class="tag">BOM จาก overrides</span>':''}${s.unit_adj?'<span class="tag" title="'+esc(s.unit_adj.reason||'')+'">🔧 '+(s.unit_adj.mode==='divide'?'÷'+F0(s.unit_adj.divisor):s.unit_adj.mode==='per_session'?'ต่อครั้ง÷'+F0(s.unit_adj.units_per_line):s.unit_adj.mode)+'</span>':''}${uw?'<span class="tag" style="color:var(--crit);border-color:var(--crit)" title="'+uw.msg+'">⚠ หน่วย BOM = '+F2(uw.bomQty)+' '+esc(uw.unit)+'</span>':''}</div>
         <div class="acts">${s.custom?'':`<button class="btn ghost mini" data-prov="${i}" title="ดูที่มาต้นทุนจาก JO">ที่มา</button>`}<button class="btn ghost mini" data-del="${i}">✕</button></div></div>
       <div class="fields">
         ${s.custom?`<div class="fld2"><label title="ราคาขายปกติต่อหน่วยของบริการที่พิมพ์เอง — ใช้ปันส่วนรายได้และตั้งราคาแพ็กเกจอัตโนมัติ">ราคาขาย/หน่วย ฿</label><input type="number" value="${s.price||0}" data-i="${i}" data-f="cprice" step="10" min="0"></div>`:''}

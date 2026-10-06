@@ -278,7 +278,7 @@ Per-service base→net→CM breakdown table whose rows are **click-to-expand inl
 - `odoo_master.py` — Odoo product/service master puller (see section above).
 - `category_map.py` → `category_map.csv` — 2-level taxonomy (see section).
 - `build_menu_map.py` → `bom_menu_map.csv` — standalone services that are one menu of an IV-drip buffet (see the three-BOM-sheets section).
-- `build_cost_override.py` → `public/cost_override.json` — owner-decided unit cost per material code from `cost_override.csv` (Oligio X ฿5.18, PO2511-0122); applied in the app by `applyCostOverrides()` (see 2026-10-06).
+- `build_cost_override.py` → `public/cost_override.json` — owner-decided unit cost per material code from `cost_override.csv` (Oligio X ฿5.18, PO2511-0122) + per SERVICE from `service_override.csv` (Hair Removal Buffet รักแร้ ฿16 + Therapist ฿60); applied in the app by `applyCostOverrides()` (see 2026-10-06).
 - `build_market.py` → `public/market_prices.json` — competitor price reference from `market_prices.csv` (see Finance proposed price section).
 - `build_lumie.py` → `public/lumie.json` — Lumie catalogue + packages from `lumie_catalog.csv` / `lumie_packages.csv` (seeded once by `lumie_seed.py` from `data/lumie/*.xlsx`; see the Lumie section).
 - `dist_review.py` → `dist/BOM_New_Sheets_Review.csv` — BOM cost vs actual JO draws for every service costed from the S'Rene / HCN sheets.
@@ -1741,6 +1741,21 @@ Owner: "Oligio X ต้นทุนประมาณ 5.18 บาท แต่�
   panel starts with a yellow 📌 banner (`costOvrNoteHTML`: price, PO link, formula, old JO price, note, ⚠ don't add the same
   PO's pad/fluid/gas as BOM เสริม — they are inside the ฿5.18). Service card tag "📌 ต้นทุน PO2511-0122"; product card tag.
 - Add another owner-decided cost = add a CSV row + `.\RUN.bat` (or just `py build_cost_override.py; py build_standalone.py`).
+
+### 📌 SERVICE-level owner cost — `service_override.csv` (2026-10-06, owner: "Hair Removal Buffet รักแร้ ต้นทุนต่อหน่วย 16 บาท และมีค่า Therapist 60 บาทต่อหน่วย … หลักการเดียวกับ Oligio X ที่ข้อมูลค่อนข้าง complex")
+- Same layer as `cost_override.csv`, but for a WHOLE service whose BOM/JO cannot give a cost (Hair Removal = `no_consumable`
+  → ฿0). Columns `service_id,service_name,unit_cost,therapist,nurse,apply,note,added_at`; `build_cost_override.py` writes
+  them into `cost_override.json` as `services:{sid:{cost,therapist,nurse,name,note,added_at}}` (same RUN.bat step).
+- App `applyServiceOverrides()` (called by `applyCostOverrides()` at boot, after `applyMaterialOverrides()`): cost → act/avg/
+  std and `years[Y]` (every basis — no bom_detail, so basisFactor = 1); Therapist / Nurse ฿ go into `fee_extra_rates` as
+  `therapist_ovr` / `nurse_ovr` (kind baht) so `feeBreak` (headline + year/outlier re-derivation) charges them in
+  `b_extra`/`b_cm`. `feeDefaults0` SKIPS `*_ovr` keys from Doctor Fee ฿ and returns `therapist`/`nurse` as the card defaults
+  (the Therapist field opens at ฿60, no "⚠ master มีค่าคงที่ ฿" warning, no double count). Card tag "📌 ต้นทุน ฿16 +
+  Therapist ฿60"; ที่มา banner `svcOvrNoteHTML`. A saved promo keeps the Therapist value it was saved with.
+- NS006011509 Hair Removal Buffet รักแร้ (price ฿503.10, 15,086 JO): b_cm ฿311.92 (62.0%) → **฿235.92 (46.9%)** (inv 16 +
+  DF 20% 100.62 + ค่าเปิดคอส 8% 40.25 + Therapist 60 + Others 50.31). In the simulator at ฿503 with AG 3%: CM ฿220.77 (43.9%).
+- Only รักแร้ was given. The other ~25 Hair Removal Buffet areas (หน้าแข้ง, Brazilian, หนวด …) are still ฿0 cost / no therapist
+  → still ~62% CM. Add their rows when the owner gives the figures.
 
 ### Removed
 - 🤖 one-sentence promo builder (HTML `#aiWrap`, JS `aiRunCommand/renderAiBox/aiApply/AI_*`).
