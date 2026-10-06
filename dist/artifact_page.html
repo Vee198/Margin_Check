@@ -111,6 +111,7 @@ input[type=number]{width:110px;text-align:right}
 .chanhint{font-size:12px;color:var(--ink-2)}
 .chanhint b{color:var(--tt-d)}
 #chanSeg button[data-ch=tiktok].on,#chanSeg button[data-ch=lazada].on,#chanSeg button[data-ch=shopee].on{background:var(--s-tt);border-color:var(--s-tt);color:#fff}
+details.jodet{margin-top:6px}details.jodet>summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--teal);padding:4px 0;list-style:revert}
 .agcard{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surface-2,#f7fafb)}
 .agcard.off{opacity:.6}
 .ttchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#f0ecfb;
@@ -367,15 +368,17 @@ datalist{color:var(--ink)}
 
 <div class="wrap">
   <div class="tabs">
-    <button class="tab active" data-v="overview">ภาพรวมราย Type</button>
-    <button class="tab" data-v="groups">กลุ่ม Product</button>
-    <button class="tab" data-v="services">รายบริการ</button>
-    <button class="tab" data-v="sim">จำลองโปรโมชั่น</button>
+    <!-- 2026-10-06 (owner: "tab ภาพรวมราย Type, กลุ่ม Product, รายบริการ, ลูกค้า&Density ไม่ได้ใช้งาน เอาออก"): buttons hidden,
+         sections + render code kept (drills/links still work) — remove `hidden` to bring a tab back. จำลองโปรโมชั่น = landing tab. -->
+    <button class="tab" data-v="overview" hidden>ภาพรวมราย Type</button>
+    <button class="tab" data-v="groups" hidden>กลุ่ม Product</button>
+    <button class="tab" data-v="services" hidden>รายบริการ</button>
+    <button class="tab active" data-v="sim">จำลองโปรโมชั่น</button>
     <!-- tab สาขา × บริการ removed 2026-09-25 (owner: "ไม่น่าได้ใช้") — section #branch and renderBranch() kept, hidden; restore this button to bring it back -->
     <button class="tab" data-v="surgery">🏥 ศัลยกรรม / รพ.</button>
     <button class="tab" data-v="history">📚 ประวัติโปร</button>
     <button class="tab" data-v="fees">💼 ค่าธรรมเนียม (DF)</button>
-    <button class="tab" data-v="traffic">👥 ลูกค้า & Density</button>
+    <button class="tab" data-v="traffic" hidden>👥 ลูกค้า & Density</button>
     <div class="cogsseg" id="yearSeg" style="margin-left:auto" title="เลือกปีของข้อมูล: รายได้/ราคา/หน่วยขาย จาก Revones ของปีนั้น และต้นทุน/หน่วยจาก JO_Inventory ของปีนั้น (ถ้ามีไฟล์ JO ของปีนั้นในโฟลเดอร์ ไม่งั้นใช้ต้นทุนรวมทุกปี) · รวม = เหมือนเดิม">
       <span class="chip">📅 ปี:</span><div class="seg" id="yearBtns"></div><span class="chip" id="yearNote"></span>
     </div>
@@ -390,7 +393,7 @@ datalist{color:var(--ink)}
   </div>
 
   <!-- OVERVIEW -->
-  <section class="view active" id="overview">
+  <section class="view" id="overview">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2>Margin ราย Type — Type ไหนดี / ไม่ดี</h2>
@@ -484,23 +487,23 @@ datalist{color:var(--ink)}
   </section>
 
   <!-- SIMULATOR -->
-  <section class="view" id="sim">
+  <section class="view active" id="sim">
     <div class="grid2">
       <div class="simleft"><div class="card">
         <h2>สร้างโปรโมชั่น / แพ็กเกจ</h2>
         <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
-          <input type="text" id="promoGrp" list="promoGrpList" placeholder="📦 กล่อง 1 — Package ใหญ่ / แคมเปญ (เช่น CardX VISA Beauty & Wellness 2026–2027) — ทุก Service ใหญ่ที่บันทึกใต้ชื่อนี้จะรวมเป็นภาพรวม Package" title="ชื่อ Package ใหญ่ (= กลุ่มโปร) — Service ใหญ่หลายตัวอยู่ใต้ Package เดียวกัน ระบบรวม CM ให้เป็นภาพรวม Package ในการ์ดผลลัพธ์ และกรองได้ในแท็บประวัติโปร" style="flex:1 1 320px;height:38px" autocomplete="off"><datalist id="promoGrpList"></datalist>
+          <input type="text" id="promoGrp" list="promoGrpList" placeholder="📦 Package / แคมเปญ" title="ชื่อ Package ใหญ่ (= กลุ่มโปร) — Service ใหญ่หลายตัวอยู่ใต้ Package เดียวกัน ระบบรวม CM ให้เป็นภาพรวม Package ในการ์ดผลลัพธ์ และกรองได้ในแท็บประวัติโปร" style="flex:1 1 320px;height:38px" autocomplete="off"><datalist id="promoGrpList"></datalist>
           <select id="promoCo" title="Package นี้เป็นของบริษัทไหน — บันทึกไปกับโปร ใช้กรองในแท็บประวัติโปร และขึ้นบนเมล/PDF" style="padding:6px 8px;font-weight:600;height:38px"></select>
           <input type="text" id="promoCat" list="promoCatList" placeholder="ประเภท (เช่น Botox)" title="ประเภท/หมวด — กรองได้ในแท็บประวัติโปร" style="width:170px;height:38px"><datalist id="promoCatList"></datalist>
           <button class="btn" id="addPkg" title="เริ่ม Package ใหญ่ใหม่: ใช้ชื่อ Package/บริษัท/ประเภทที่กรอกไว้ ล้างชื่อ Service ใหญ่ รายการบริการ ราคา และรหัสโปรเดิม">➕ เพิ่ม Package</button>
         </div>
         <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
-          <div class="sugwrap" style="flex:1 1 320px"><input type="text" id="promoName" placeholder="🧩 กล่อง 2 — Service ใหญ่ / โปรย่อยใน Package (เช่น 1. รักแร้ + Ulthera) — พิมพ์ชื่อใหม่ หรือพิมพ์ชื่อ/รหัสแล้วเลือกเพื่อเปิดตัวที่บันทึกไว้" autocomplete="off" title="Service ใหญ่ 1 ตัว = โปร 1 รหัส (PRM-…) มีราคาขายและ CM ของตัวเอง · ชื่อนี้ขึ้นบน PDF/เมล · พิมพ์แล้วขึ้นรายการที่บันทึกไว้ (ใน Package นี้ก่อน) เลือก = เปิด"><div class="suglist" id="pkgPickSug" hidden></div></div>
+          <div class="sugwrap" style="flex:1 1 320px"><input type="text" id="promoName" placeholder="🧩 Service ใหญ่ / ชื่อโปร" autocomplete="off" title="Service ใหญ่ 1 ตัว = โปร 1 รหัส (PRM-…) มีราคาขายและ CM ของตัวเอง · ชื่อนี้ขึ้นบน PDF/เมล · พิมพ์แล้วขึ้นรายการที่บันทึกไว้ (ใน Package นี้ก่อน) เลือก = เปิด"><div class="suglist" id="pkgPickSug" hidden></div></div>
           <button class="btn" id="addSvcBig" title="เริ่ม Service ใหญ่ตัวใหม่ใน Package เดิม: เก็บชื่อ Package/บริษัท/ประเภท ล้างชื่อ รายการบริการ ราคา และรหัสโปรเดิม">➕ เพิ่ม Service ใหญ่</button>
         </div>
         <div id="pkgChips" class="hint" style="margin-top:6px" hidden></div>
         <div class="row" style="margin-top:8px">
-          <div class="sugwrap"><input type="text" id="simSearch" placeholder="➕ กล่อง 3 — บริการย่อยใน Service ใหญ่นี้ — พิมพ์ชื่อ/รหัสแล้วเลือก หรือพิมพ์ชื่อเองแล้วกด + เพิ่ม (ถ้าไม่มีในระบบ)" autocomplete="off"><div class="suglist" id="simSug" hidden></div></div>
+          <div class="sugwrap"><input type="text" id="simSearch" placeholder="➕ เพิ่มบริการ" autocomplete="off"><div class="suglist" id="simSug" hidden></div></div>
           <button class="btn" id="addSvc">+ เพิ่ม</button>
         </div>
         <div class="row chanrow">
@@ -517,7 +520,7 @@ datalist{color:var(--ink)}
         <div id="simLines"></div>
         <div style="border-top:1px dashed var(--hair);margin-top:14px;padding-top:12px">
           <div class="row">
-            <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... · ไม่มีรหัส? พิมพ์ชื่อแล้วกด + สินค้า (ใส่ราคาเองในการ์ด)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
+            <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
             <button class="btn ghost" id="addProd" title="เลือกจากรายการ หรือพิมพ์ชื่อสินค้าที่ไม่มีรหัสแล้วกด — จะเพิ่มเป็นสินค้าพิมพ์เอง ใส่ต้นทุน/ราคาขายในการ์ด">+ สินค้า</button>
             <button class="btn ghost" id="vsubBtn" title="ของแถมจาก Vendor — ซื้อ X ชิ้นได้ฟรี Y ชิ้น → ต้นทุนต่อชิ้นจริง = ราคา × X/(X+Y) ใช้กับทุกบริการ/สินค้าที่ใช้วัสดุนั้น">🎁 Vendor แถม</button>
             <button class="btn ghost" id="prodNames" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของสินค้าบางรหัส (เช่น ปากกา Mounjaro มาเป็น '(Volume: 0.6 ml, Strength: 5 mg)') — ใส่ชื่อเองแล้วค้นหาด้วยชื่อได้ทันที">📇 ชื่อสินค้า</button>
@@ -595,7 +598,7 @@ datalist{color:var(--ink)}
         <div id="wfRows" style="margin-top:12px"></div>
         <div class="foot" id="simWarn"></div>
         <div class="subcard" id="beBox"></div>
-        <div class="subcard" id="sacBox"></div>
+        <div class="subcard" id="sacBox" hidden></div><!-- 💸 Sacrifice break-even removed 2026-10-06 (owner: "ไม่ได้ใช้"); renderSacrifice kept, no longer called -->
         <div class="subcard" id="finBox"></div>
         <div class="subcard" id="tornadoBox" hidden></div><!-- Sensitivity removed 2026-09-30 (owner: "ไม่ได้ดู เอาออก"); renderTornado kept, no longer called -->
         <div class="subcard" id="capmBox"></div><!-- 📣 campaign planner removed 2026-10-01 (owner: "เอาวางแผนแคมเปญออก") — renderCampaign kept, no longer called -->
@@ -651,7 +654,7 @@ datalist{color:var(--ink)}
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><h2>📚 ประวัติโปรโมชั่นที่ตั้งไว้</h2><div class="hint">ทุกครั้งที่กด "บันทึกโปร" หรือส่งเมลจากตัวจำลอง ระบบออกรหัส <b>PRM-ปีเดือน-ลำดับ</b> (เช่น PRM-2609-001) และเก็บสแนปช็อตครบทุกตัวเลข · เก็บในเบราว์เซอร์เครื่องนี้ — กด ⬇ สำรองเป็นไฟล์ได้</div></div>
-        <div class="row" style="gap:6px"><input type="search" id="histQ" placeholder="🔎 ค้นหา: ชื่อโปร / รหัส / บริการในโปร (เช่น PN, Botox)" title="ค้นในชื่อโปร รหัส บริษัท ประเภท กลุ่ม ชื่อบริการ/สินค้าในโปร สถานะ โน้ต และความเห็น" style="width:320px;font-weight:500"><select id="histPass" title="กรองตามเกณฑ์ CM" style="padding:5px 6px"><option value="">ทุกเกณฑ์</option><option value="pass">✓ ผ่านเกณฑ์</option><option value="fail">✗ ต่ำกว่าเกณฑ์</option></select><select id="histSt" title="กรองตามสถานะ" style="padding:5px 6px"><option value="">ทุกสถานะ</option></select><select id="histCo" title="กรองตามบริษัท" style="padding:5px 6px;font-weight:600"><option value="">🏢 ทุกบริษัท</option></select><select id="histCat" title="กรองตามประเภท (ตามที่เคยแยกในไฟล์)" style="padding:5px 6px"><option value="">ทุกประเภท</option></select><select id="histGrp" title="กรองตามกลุ่มโปร (ตั้งในตัวจำลอง)" style="padding:5px 6px;font-weight:600"><option value="">👥 ทุกกลุ่ม</option></select><select id="histDBasis" title="กรองตามวันที่ไหน" style="padding:5px 6px"><option value="updated">📅 บันทึกล่าสุด</option><option value="created">📅 สร้างครั้งแรก</option></select><select id="histMonth" title="เลือกเดือน" style="padding:5px 6px"><option value="">ทุกเดือน</option></select><input type="date" id="histFrom" title="ตั้งแต่วันที่" style="padding:4px 6px"><span class="hint" style="margin:0">–</span><input type="date" id="histTo" title="ถึงวันที่" style="padding:4px 6px"><button class="btn ghost mini" id="histToday" title="เฉพาะที่บันทึกวันนี้">วันนี้</button><button class="btn ghost mini" id="histDClr" title="ล้างตัวกรองวันที่">✕ วันที่</button><span class="hint" id="histDNote" style="margin:0"></span><button class="btn ghost mini" id="histExport">⬇ JSON</button><button class="btn ghost mini" id="histCsv">⬇ CSV</button><label class="btn ghost mini" style="cursor:pointer">⬆ นำเข้า JSON<input type="file" id="histImport" accept=".json" hidden></label><button class="btn ghost mini" id="histLumie" title="นำเข้าแพ็กเกจ Lumie จาก lumie.json ที่ยังไม่เคยนำเข้าในเครื่องนี้ (build_lumie.py)" hidden>📥 Lumie</button></div>
+        <div class="row" style="gap:6px"><input type="search" id="histQ" placeholder="🔎 ค้นหา: ชื่อโปร / รหัส / บริการในโปร (เช่น PN, Botox)" title="ค้นในชื่อโปร รหัส บริษัท ประเภท กลุ่ม ชื่อบริการ/สินค้าในโปร สถานะ โน้ต และความเห็น" style="width:320px;font-weight:500"><select id="histPass" title="กรองตามเกณฑ์ CM" style="padding:5px 6px"><option value="">ทุกเกณฑ์</option><option value="pass">✓ ผ่านเกณฑ์</option><option value="fail">✗ ต่ำกว่าเกณฑ์</option></select><select id="histSt" title="กรองตามสถานะ" style="padding:5px 6px"><option value="">ทุกสถานะ</option></select><select id="histCo" title="กรองตามบริษัท" style="padding:5px 6px;font-weight:600"><option value="">🏢 ทุกบริษัท</option></select><select id="histCat" title="กรองตามประเภท (ตามที่เคยแยกในไฟล์)" style="padding:5px 6px"><option value="">ทุกประเภท</option></select><select id="histGrp" title="กรองตามกลุ่มโปร (ตั้งในตัวจำลอง)" style="padding:5px 6px;font-weight:600"><option value="">👥 ทุกกลุ่ม</option></select><select id="histDBasis" title="กรองตามวันที่ไหน" style="padding:5px 6px"><option value="updated">📅 บันทึกล่าสุด</option><option value="created">📅 สร้างครั้งแรก</option></select><select id="histMonth" title="เลือกเดือน" style="padding:5px 6px"><option value="">ทุกเดือน</option></select><input type="date" id="histFrom" title="ตั้งแต่วันที่" style="padding:4px 6px"><span class="hint" style="margin:0">–</span><input type="date" id="histTo" title="ถึงวันที่" style="padding:4px 6px"><span class="seg" id="histQuick" title="ช่วงเวลาด่วน (สัปดาห์ = จันทร์–อาทิตย์)"><button type="button" data-hq="today">วันนี้</button><button type="button" data-hq="week">สัปดาห์นี้</button><button type="button" data-hq="lweek">สัปดาห์ก่อน</button><button type="button" data-hq="month">เดือนนี้</button><button type="button" data-hq="lmonth">เดือนก่อน</button></span><button class="btn ghost mini" id="histToday" hidden>วันนี้</button><button class="btn ghost mini" id="histDClr" title="ล้างตัวกรองวันที่">✕ วันที่</button><span class="hint" id="histDNote" style="margin:0"></span><button class="btn ghost mini" id="histExport">⬇ JSON</button><button class="btn ghost mini" id="histCsv">⬇ CSV</button><label class="btn ghost mini" style="cursor:pointer">⬆ นำเข้า JSON<input type="file" id="histImport" accept=".json" hidden></label><button class="btn ghost mini" id="histLumie" title="นำเข้าแพ็กเกจ Lumie จาก lumie.json ที่ยังไม่เคยนำเข้าในเครื่องนี้ (build_lumie.py)" hidden>📥 Lumie</button></div>
       </div>
       <div class="subcard" id="histGrpSum" hidden style="margin-bottom:8px"></div>
       <div class="histbulk" id="histBulk" hidden></div>
@@ -2096,7 +2099,13 @@ function syncHistDateUI(){const ms=document.getElementById('histMonth');if(!ms)r
   const cnt={};promoLog.forEach(p=>{const m=pDay(p).slice(0,7);if(m)cnt[m]=(cnt[m]||0)+1;});
   const months=Object.keys(cnt).sort().reverse(); if(HD.month&&!cnt[HD.month])months.unshift(HD.month);
   ms.innerHTML='<option value="">ทุกเดือน</option>'+months.map(m=>`<option value="${m}"${m===HD.month?' selected':''}>${TH[+m.slice(5)-1]} ${+m.slice(0,4)+543} (${cnt[m]||0})</option>`).join('');
-  document.getElementById('histDBasis').value=HD.basis;document.getElementById('histFrom').value=HD.from;document.getElementById('histTo').value=HD.to;}
+  document.getElementById('histDBasis').value=HD.basis;document.getElementById('histFrom').value=HD.from;document.getElementById('histTo').value=HD.to;histQuickSync();}
+const ymd=d=>d.toLocaleDateString('sv-SE');
+function histQuickRange(k){const t=new Date();t.setHours(12,0,0,0);
+  if(k==='today')return [ymd(t),ymd(t)];
+  if(k==='week'||k==='lweek'){const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7)-(k==='lweek'?7:0));const s=new Date(m);s.setDate(m.getDate()+6);return [ymd(m),ymd(s)];}
+  const f=new Date(t.getFullYear(),t.getMonth()-(k==='lmonth'?1:0),1,12),l=new Date(t.getFullYear(),t.getMonth()-(k==='lmonth'?1:0)+1,0,12);return [ymd(f),ymd(l)];}
+function histQuickSync(){const box=document.getElementById('histQuick');if(!box)return;box.querySelectorAll('[data-hq]').forEach(b=>{const r=histQuickRange(b.dataset.hq);b.classList.toggle('on',!HD.month&&HD.from===r[0]&&HD.to===r[1]);});}
 function initHistDate(){if(!document.getElementById('histMonth')||initHistDate.done)return;initHistDate.done=true;
   const up=()=>{saveHD();renderHist();};
   document.getElementById('histDBasis').onchange=e=>{HD.basis=e.target.value;up();};
@@ -2104,6 +2113,8 @@ function initHistDate(){if(!document.getElementById('histMonth')||initHistDate.d
   document.getElementById('histFrom').onchange=e=>{HD.from=e.target.value;up();};
   document.getElementById('histTo').onchange=e=>{HD.to=e.target.value;up();};
   document.getElementById('histToday').onclick=()=>{const t=new Date().toLocaleDateString('sv-SE');HD.month='';HD.from=t;HD.to=t;up();};
+  // Week / Month quick ranges (owner 2026-10-06: "ขอตัวเลือก filter แบบ Week, Month") — local dates, week = Mon–Sun
+  document.querySelectorAll('#histQuick [data-hq]').forEach(b=>b.onclick=()=>{const r=histQuickRange(b.dataset.hq);HD.month='';HD.from=r[0];HD.to=r[1];up();});
   document.getElementById('histDClr').onclick=()=>{HD.month='';HD.from='';HD.to='';up();};}
 /* ---- sort the history table (owner 2026-09-22: "ทำ sorting ให้หน่อย") — click a header: 1st click = the natural direction
    for that column (text/status ▲ A→Z, numbers/dates ▼ big→small), 2nd click flips. Names/ids use a numeric-aware Thai
@@ -2151,6 +2162,8 @@ function syncHistGrpUI(){const el=document.getElementById('histGrp');if(!el)retu
   if(!el.dataset.wired){el.dataset.wired='1';el.onchange=()=>{HGRP=el.value;try{localStorage.setItem('slc_hist_grp',HGRP);}catch(e){}renderHist();};}}
 const hgrpPass=p=>!HGRP||(HGRP==='__none'?!(p.grp||''):(p.grp||'')===HGRP);
 function renderHistGrpSum(rows){const box=document.getElementById('histGrpSum');if(!box)return;
+  // 2026-10-06 (owner: "โชว์แค่ตารางล่างก็พอ ตารางบนมันซ้ำ") — the group summary table is no longer shown on the history tab
+  box.hidden=true;box.innerHTML='';return;
   if(!HGRP||HGRP==='__none'||!rows.length){box.hidden=true;box.innerHTML='';return;}
   const live=rows.filter(p=>p.status!=='ยกเลิก');const target=live.length?Math.max(...live.map(p=>p.target||0.4)):0.4;
   const R=live.map(p=>({id:p.id,name:p.name,price:p.price,cost:p.cost,df:p.df,others:p.others,ttFee:p.ttFee||0,cm:p.cm,cmp:p.cmp,pass:p.cmp>=(p.target||0.4),status:p.status}));
@@ -3188,8 +3201,9 @@ function prodProvInner(code){
     ${prodSubName(code,p)||prodNameSrc(code,p)?`<div class="hint" style="margin-top:2px">${prodSubName(code,p)?'ชื่อในไฟล์ JO: '+esc(prodSubName(code,p)):''}${prodNameSrc(code,p)?' · ชื่อยี่ห้อจาก '+esc(prodNameSrc(code,p)):''}</div>`:''}
     <div class="hint" style="margin-top:4px">${p.latest!=null?`<b style="color:var(--ink)">JO ล่าสุด ฿${F2(p.latest)}</b> (วันที่ ${esc(p.latest_date||'—')}) &nbsp;·&nbsp; <b style="color:var(--ink)">เฉลี่ยปี ฿${F2(p.avg)}</b> จากการเบิก ${F0(p.qty)} หน่วย ใน ${p.n_jo} JO &nbsp;·&nbsp; ช่วงราคา ${F2(p.min)}–${F2(p.max)}`:'ยังไม่เคยเบิกผ่าน JO ปี 2026'}</div>
     ${(p.list_price!=null||p.std_cost!=null)?`<div class="hint" style="margin-top:4px">Odoo master: ราคาขายตั้ง <b style="color:var(--ink)">฿${F2(p.list_price)}</b> · standard cost ฿${F2(p.std_cost)}${p.categ?' · หมวด '+esc(p.categ):''}${p.pack_hint?' · แพ็ก '+F0(p.pack_hint)+' '+esc(p.uom||''):''}${p.odoo_name?' · ชื่อใน Odoo: '+esc(p.odoo_name):''}</div>`:''}
+    <details class="jodet"><summary>📋 รายละเอียด JO — ราคาเบิกรายเดือน · JO ล่าสุด <span class="hint" style="margin:0">(คลิกเพื่อเปิด / หุบ)</span></summary>
     <div class="hint" style="margin-top:6px">ราคาเบิกรายเดือน (฿/หน่วย)</div>${spark}
-    <div class="johead">JO ล่าสุด</div><div class="jolist">${jos||'<div class="hint">—</div>'}</div>
+    <div class="johead">JO ล่าสุด</div><div class="jolist">${jos||'<div class="hint">—</div>'}</div></details>
     <div class="hint" style="margin-top:6px">หมายเหตุ: ราคาทุนมาจาก JO_Inventory (เบิกจากคลัง) · ราคาขายตั้งมาจาก Odoo product master (ถ้าดึงไว้ — <code>.\RUN.bat odoo</code>) ยอดขายสินค้าจริงไม่มีใน Revones export</div></div>`;
 }
 /* 📇 ชื่อสินค้า — type or paste brand names for codes the JO file leaves unnamed.
@@ -3544,7 +3558,7 @@ function renderSim(){
     pt.querySelectorAll('.exprow').forEach(tr=>tr.onclick=()=>{const body=tr.nextElementSibling;const cell=body.firstElementChild;const cont=tr.querySelector('.caret');
       if(body.hidden){body.hidden=false;cont.textContent='▾';if(!cell.dataset.filled){cell.innerHTML=prodProvInner(tr.dataset.code);cell.dataset.filled='1';}}else{body.hidden=true;cont.textContent='▸';}});
   }
-  renderBreakEven(); renderSacrifice(); renderFinPrice(); renderCurve(); renderCapm();
+  renderBreakEven(); renderFinPrice(); renderCurve(); renderCapm();
 }
 /* Where this service's BOM lines came from (owner 2026-09-15: "บาง package ไม่มีต้นทุน").
    The BOM workbook has THREE sheets and only the SLC one used to be read, so every S'Rene / HCN
@@ -3620,12 +3634,13 @@ function provInner(s){
       const spark=mo.length?`<div class="row" style="gap:4px;align-items:flex-end;margin-top:6px;flex-wrap:wrap">${mo.map(x=>{const hgt=mx>mn?8+32*((x.unit-mn)/(mx-mn)):24;const last=x===mo[mo.length-1];return `<div title="${x.m}: ฿${F2(x.unit)}/หน่วย · เบิก ${F0(x.qty)} หน่วย ฿${F0(x.value)}" style="text-align:center;font-size:10px;color:var(--ink-3)"><div style="width:34px;height:${hgt.toFixed(0)}px;border-radius:4px 4px 0 0;background:${last?'var(--teal)':'var(--s-inv)'};opacity:${last?1:.55}"></div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-2)">${x.unit<100?F2(x.unit):F0(x.unit)}</div><div>${x.m.slice(2).replace('-','/')}</div></div>`;}).join('')}</div>`:'';
       const jrow=j=>`<div class="jorow" data-jo="${esc(j.jo)}" data-hi="${esc(c)}"><span class="l"><span class="caret">▸</span> ${esc(j.jo)}${j.date?' <span class="hint">'+esc(j.date)+'</span>':''}</span><span class="tabnum">${F2(j.qty)}</span><span class="tabnum">฿${F0(j.value)}</span><span class="tabnum">${j.unit==null?'—':F2(j.unit)}/หน่วย</span></div><div class="jodetail" hidden>`+'</div>';
       h+=`<div class="hint" style="margin-top:4px"><b style="color:var(--ink)">JO ล่าสุด ฿${F2(m.latest_cost)}</b> = ฿${F0(m.latest_value)} ÷ ${F2(m.latest_qty)} หน่วย (วันที่ ${esc(m.latest_date||'—')}, ${m.latest_lines} บรรทัด) &nbsp;·&nbsp; <b style="color:var(--ink)">เฉลี่ยปี ฿${F2(m.unit_cost)}</b> = ฿${F0(m.total_value)} ÷ ${F0(m.total_qty)} หน่วย (${m.n_jo} JO, ${m.n_lines} บรรทัด) &nbsp;·&nbsp; ช่วงราคา ${F2(m.unit_min)}–${F2(m.unit_max)}${b.type==='pick_one'?' · เป็นกลุ่มเลือก 1 จาก '+b.n_alt:''}</div>
+      <details class="jodet"><summary>📋 รายละเอียด JO — ราคาเบิกรายเดือน · JO ล่าสุด ${(m.latest_jos||[]).length} · มูลค่าสูงสุด ${(m.sample_jos||[]).length} <span class="hint" style="margin:0">(คลิกเพื่อเปิด / หุบ)</span></summary>
       <div class="hint" style="margin-top:6px">ราคาเบิกรายเดือน (฿/หน่วย, แท่งสีฟ้า = เดือนล่าสุด)</div>${spark}
       <div class="johead">JO ล่าสุด 5 รายการ — คลิกเลข JO เพื่อดู Product ทั้งหมดใน JO นั้น</div><div class="jolist">`;
       (m.latest_jos||[]).forEach(j=>{h+=jrow(j);});
       h+=`</div><div class="johead">JO มูลค่าสูงสุด 10 รายการ</div><div class="jolist">`;
       (m.sample_jos||[]).forEach(j=>{h+=jrow(j);});
-      h+='</div>';}
+      h+='</div></details>';}
     else h+='<div class="hint">⚠️ วัสดุนี้ยังไม่มีข้อมูลต้นทุนใน JO (จึงคิดเป็น 0) — ควรแก้ต้นทุนช่องนี้เอง หรือเติมราคาวัสดุ</div>';
     h+='</div>';});
   return h;
@@ -3697,7 +3712,7 @@ function renderBreakEven(){
        <input type="range" id="beDisc" min="0" max="60" step="1" value="0">
        <div class="row" style="justify-content:flex-end"><button class="btn ghost mini" id="beApply">ใช้ราคานี้เป็นราคาแพ็กเกจ</button></div></div>`;
     box.dataset.built='1';
-    document.getElementById('beTarget').oninput=()=>{renderBreakEven();renderSacrifice();renderFinPrice();renderCurve();};
+    document.getElementById('beTarget').oninput=()=>{renderBreakEven();renderFinPrice();renderCurve();};
     document.getElementById('beDisc').oninput=renderBreakEven;
     document.getElementById('beApply').onclick=()=>{const Pd=+document.getElementById('beApply').dataset.p||0;
       priceManual=true;document.getElementById('pkgPrice').value=Math.round(Pd);document.getElementById('beDisc').value=0;renderSim();};

@@ -271,6 +271,7 @@ Per-service base→net→CM breakdown table whose rows are **click-to-expand inl
   codes (034-LS0 / 037-LS0) keep the full code in the header.
 - **Export PDF** (simulator): `exportPDF()` builds a hidden `#printSheet` (logo, promo name, 4 KPIs, services table with per-service fee source, price-structure table + donut SVG clone, assumptions/sources footer) and calls `window.print()`; `@media print` hides everything else and sets A4. No external library — works offline in the standalone. User types a promo name in `#promoName`, clicks 📄 Export PDF, then "Save as PDF" in the browser dialog.
 - `docs/คู่มือ_SLC_Margin_Studio.md` + `.docx` (pandoc) — the boss-facing manual: data sources, joins, calculation, limitations, update cadence, Q&A. Regenerate: `pandoc docs/คู่มือ_SLC_Margin_Studio.md -o docs/คู่มือ_SLC_Margin_Studio.docx --toc --toc-depth=2`.
+- Concept primer for new Finance staff (Claude Doc, not a file in this folder): https://claude.ai/code/artifact/3b7f9256-f5fd-4806-92e9-2611c3e66ff0 — owner asked 2026-10-06.
 - `docs/คู่มือ_อัปเดตข้อมูล.md` + `.docx` — the operator's runbook (what to do when new Revones days / JO_Inventory / BOM / fee_master arrive; cheat-sheet of commands; troubleshooting). Keep it in sync when RUN.bat or input discovery changes.
 - `backtest.py` / `backtest_recon.py` / `backtest_full.py` — prove a service's cost end-to-end to real JO numbers.
 - `backtest_detail.py` → `dist/Backtest_Detail.xlsx` — **block-by-block reconciliation vs the Q2 model**, read directly from the workbook with a per-block self-check (rev−Σcost=stated CM). Sheets: 1_UnitCost (Q2 unit vs engine unit per entity, with unit-basis notes), 2_Fees (Q2 rate vs fee_master), 3_BlockCM (delta bps + driver), 5_Blocks_raw. Finding (after the cond fix): Sculptra −4.8%, Collaju +1.4%, Profhilo +3.3%, HArmonyCa +5.6%, Radiesse −7.9%, CS Elite +8.6%, Ulthera −9.7%, Dysport −12.7%, MPT −17% (JO actual < Q2's round constants). Still open: Oligio 11.41 vs 3.64 (Oligio vs Oligio X?), Hair Formula Shot 790/ml vs 1,980 (BOM books the 2 ml EXO-HAIR vial per 1 ml — proposed `divide 2` in unit_map, apply=N), "Filler" 1,800 vs 4,445 (Q2 block is one cheap brand; engine = usage-weighted avg of 11 brands), Glow Code (Q2 per cc vs BOM per session of 3 cc). 53 Q2 entities (FUE, GLP-1 drugs, Belotero…) have no engine data.
@@ -1782,6 +1783,26 @@ Owner: "Oligio X ต้นทุนประมาณ 5.18 บาท แต่�
   Per-service / per-product CM lines subtract `(othp+agp) × alloc` so rows sum to the package CM. `simParams().f += agRate()`
   (break-even, curve, frontier, sacrifice all see it). Snapshot `agOn, agp, ag`; `normPromo` defaults 0; `loadPromo` →
   `setAG` (promos saved before AG → OFF, numbers reload identical); ➕ โปรใหม่ / เพิ่ม Package / Service ใหญ่ → ON 3%.
+
+## 2026-10-06 (2) — UI clean-up: 4 tabs hidden, short placeholders, Sacrifice card off, JO detail collapsible, history = one table + Week/Month
+Owner: "tab ภาพรวมราย Type, กลุ่ม Product, รายบริการ, ลูกค้า&Density ไม่ได้ใช้งาน เอาออก · คำอธิบายกล่อง 1/2 รกสายตา · ช่องสินค้าพ่วงเอาแค่ 'เพิ่มสินค้าพ่วง (optional)' · ตัดคุ้มทุนเมื่อยอมเข้าเนื้อ · Detail JO ให้หุบ/ไม่หุบได้ · ประวัติโปรโชว์แค่ตารางล่าง · filter Week/Month".
+- **Tabs**: the 4 buttons carry `hidden`; their `<section>`s and every render function stay (drills, `renderOverview`, KPIs…),
+  so un-hiding a button restores the tab. **จำลองโปรโมชั่น is now the landing tab** (`.tab.active` + `#sim.view.active`).
+  Visible: จำลองโปรโมชั่น · 🏥 ศัลยกรรม / รพ. · 📚 ประวัติโปร · 💼 ค่าธรรมเนียม (DF). The KPI cards above the tabs and the
+  ปี / ต้นทุน / Outlier toggles are untouched (ปี and Outlier still change the realised price/cost the simulator uses).
+- **Placeholders**: `#promoGrp` "📦 Package / แคมเปญ", `#promoName` "🧩 Service ใหญ่ / ชื่อโปร", `#simSearch` "➕ เพิ่มบริการ",
+  `#prodSearch` "🛍 เพิ่มสินค้าพ่วง (optional)" (the long help stays in each `title` tooltip).
+- **💸 Sacrifice break-even** (`#sacBox`): hidden and `renderSacrifice()` no longer called (code + `SAC` kept).
+- **JO detail collapsible**: in the ที่มา panel each material block keeps its header + "JO ล่าสุด ฿x = … · เฉลี่ยปี …" line, and
+  the monthly price bars + "JO ล่าสุด 5" + "JO มูลค่าสูงสุด 10" lists sit in `<details class="jodet">` (closed by default,
+  click to open/close). Same for the add-on product ที่มา (`prodProvInner`). JO-row click → product lines still works inside.
+- **History**: `renderHistGrpSum` now always hides `#histGrpSum` (the per-group summary table duplicated the main table);
+  the group CM box in the SIMULATOR (`#grpBox`) is unchanged.
+- **History quick dates** `#histQuick`: วันนี้ · สัปดาห์นี้ · สัปดาห์ก่อน · เดือนนี้ · เดือนก่อน → `histQuickRange(k)` sets
+  `HD.from/HD.to` (local dates, week = Mon–Sun, month = 1st–last), clears `HD.month`; the active one is highlighted by
+  `histQuickSync()` (called from `syncHistDateUI`). Works with the 📅 บันทึกล่าสุด / สร้างครั้งแรก basis select. Old `#histToday`
+  button kept hidden (its handler still wired).
+- New-hire concept manual (not program detail): Claude Doc "คู่มือแนวคิด Contribution Margin สำหรับน้องใหม่" https://claude.ai/code/artifact/3b7f9256-f5fd-4806-92e9-2611c3e66ff0 — CM definition, cost layers, where material cost comes from (BOM/JO/PO/owner overrides), worked example Hair Removal รักแร้ ฿503 vs ฿299 vs TikTok, promo checklist, traps + glossary.
 
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
