@@ -1,0 +1,2 @@
+code,name,uom,po_ref,po_total_incl,po_total_ex,qty,unit_incl,unit_ex,apply,note,added_at
+FM2-79-W03005-04,Oligio-X Face Tip (Volume: 930 SH),Shot,PO2511-0122,10593000.57,9900000.50,2046000,,,Y,"ทั้ง PO (เครื่อง Oligio X 10 เครื่อง + Return Pad + Coupling Fluid + RF Gas + Face Tip 2,046,000 shot) ÷ จำนวน shot — ราคาตาม PO ต่อ tip ฿3.50 ไม่ผิด แต่เครื่องมากับสัญญา tip จึงต้องคิดต้นทุนทั้งก้อนผ่าน shot (owner 2026-10-06)",2026-10-06

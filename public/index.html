@@ -116,6 +116,8 @@ input[type=number]{width:110px;text-align:right}
 .chanhint{font-size:12px;color:var(--ink-2)}
 .chanhint b{color:var(--tt-d)}
 #chanSeg button[data-ch=tiktok].on,#chanSeg button[data-ch=lazada].on,#chanSeg button[data-ch=shopee].on{background:var(--s-tt);border-color:var(--s-tt);color:#fff}
+.agcard{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surface-2,#f7fafb)}
+.agcard.off{opacity:.6}
 .ttchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#f0ecfb;
   color:var(--tt-d);font-size:12px;font-weight:700;cursor:pointer;border:1px solid #ded4f7;align-self:flex-end;margin-bottom:4px}
 .ttbox{border:1px solid var(--teal);background:linear-gradient(180deg,#f2fbfd,#fff);border-radius:12px;padding:10px 12px}
@@ -496,17 +498,6 @@ datalist{color:var(--ink)}
           <div class="sugwrap"><input type="text" id="simSearch" placeholder="➕ กล่อง 3 — บริการย่อยใน Service ใหญ่นี้ — พิมพ์ชื่อ/รหัสแล้วเลือก หรือพิมพ์ชื่อเองแล้วกด + เพิ่ม (ถ้าไม่มีในระบบ)" autocomplete="off"><div class="suglist" id="simSug" hidden></div></div>
           <button class="btn" id="addSvc">+ เพิ่ม</button>
         </div>
-        <details id="aiWrap" style="margin:10px 0">
-          <summary style="cursor:pointer;font-weight:600;color:var(--teal)">🤖 หรือสั่งด้วยประโยคเดียว (ทางเลือก — คลิกเพื่อเปิด)</summary>
-        <div class="aiCmdBox" style="background:linear-gradient(135deg,var(--lavender,#f1ecff),var(--sky,#eaf6ff));border:1px solid var(--hair);border-radius:12px;padding:12px;margin:12px 0">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap"><b>🤖 สั่งโปรด้วยประโยคเดียว</b></div>
-          <textarea id="aiCmdInput" rows="2" placeholder="เช่น: อยากได้โปร Sculptra 2 ขวด กับ Skinvive 1 ขวด แถม Dressing Set 1 ราคาขาย 45000 ชื่อโปร เซ็ตหน้าใส บริษัท Lumie กลุ่ม แคมเปญ 10.10" style="width:100%;resize:vertical;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--hair);box-sizing:border-box"></textarea>
-          <div style="margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn" id="aiRunBtn">✨ แกะคำสั่ง</button>
-          </div>
-          <div id="aiBox" hidden style="margin-top:10px;border-top:1px dashed var(--hair);padding-top:10px"></div>
-        </div>
-        </details>
         <div class="row chanrow">
           <span class="chanlbl">ช่องทางขาย</span>
           <span class="seg" id="chanSeg">
@@ -521,8 +512,8 @@ datalist{color:var(--ink)}
         <div id="simLines"></div>
         <div style="border-top:1px dashed var(--hair);margin-top:14px;padding-top:12px">
           <div class="row">
-            <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... (พิมพ์ผิดนิดหน่อยก็เจอ)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
-            <button class="btn ghost" id="addProd">+ สินค้า</button>
+            <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... · ไม่มีรหัส? พิมพ์ชื่อแล้วกด + สินค้า (ใส่ราคาเองในการ์ด)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
+            <button class="btn ghost" id="addProd" title="เลือกจากรายการ หรือพิมพ์ชื่อสินค้าที่ไม่มีรหัสแล้วกด — จะเพิ่มเป็นสินค้าพิมพ์เอง ใส่ต้นทุน/ราคาขายในการ์ด">+ สินค้า</button>
             <button class="btn ghost" id="vsubBtn" title="ของแถมจาก Vendor — ซื้อ X ชิ้นได้ฟรี Y ชิ้น → ต้นทุนต่อชิ้นจริง = ราคา × X/(X+Y) ใช้กับทุกบริการ/สินค้าที่ใช้วัสดุนั้น">🎁 Vendor แถม</button>
             <button class="btn ghost" id="prodNames" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของสินค้าบางรหัส (เช่น ปากกา Mounjaro มาเป็น '(Volume: 0.6 ml, Strength: 5 mg)') — ใส่ชื่อเองแล้วค้นหาด้วยชื่อได้ทันที">📇 ชื่อสินค้า</button>
           </div>
@@ -533,6 +524,10 @@ datalist{color:var(--ink)}
           <div class="row" style="gap:16px">
             <label class="fld">ราคาขายแพ็กเกจ (฿)<input type="number" id="pkgPrice" value="0" step="100"></label>
             <label class="fld" title="โสหุ้ย/การตลาด/wastage เป็น % ของราคาขายแพ็กเกจ">Others %<input type="number" id="othPct" value="10" step="0.5" style="width:80px"></label>
+            <span class="agcard" id="agCard" title="AG = Agent / ตัวแทนขายที่พาลูกค้ามา — ค่าคอม % ของราคาขายแพ็กเกจ (ค่าเริ่มต้นติ๊กไว้ 3% = worst case; ติ๊กออกถ้าโปรนี้ไม่ผ่าน AG)">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-weight:600"><input type="checkbox" id="agOn" checked style="width:16px;height:16px;margin:0"> 🧑‍💼 AG เสียค่าคอม</label>
+              <span class="suf" data-suf="%"><input type="number" id="agPct" value="3" step="0.5" min="0" style="width:72px"></span>
+              <span class="hint" id="agAmt" style="margin:0"></span></span>
             <span class="ttchip" id="ttChip" hidden title="กดเพื่อไปแก้อัตราค่าธรรมเนียม TikTok ด้านบน"></span>
           </div>
           <div class="row" id="partnerRow" style="gap:12px;margin-top:10px;align-items:flex-end;flex-wrap:wrap">
@@ -875,8 +870,12 @@ async function boot(){
   if(window.PURCHASE_DATA)PURCH=window.PURCHASE_DATA;
   else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=await q.json();}catch(e){PURCH=null;}}
   Object.entries(DATA.products||{}).forEach(([c,p])=>{p._code=c;});
+  loadCustomProd();
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
   else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=await q.json();}catch(e){JOSTAT=null;}}
+  if(window.COSTOVR_DATA!==undefined)COSTOVR=window.COSTOVR_DATA;
+  else{try{const q=await fetch('./cost_override.json');if(q.ok)COSTOVR=await q.json();}catch(e){COSTOVR=null;}}
+  applyCostOverrides();
   if(window.SURGERY_DATA)SURG=window.SURGERY_DATA;
   else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=await q.json();}catch(e){SURG=null;}}
   const R1=x=>Math.round(x*1000)/10;
@@ -1417,6 +1416,16 @@ function runPromoAnalysis(){const T=TR();const from=document.getElementById('dnF
 
 /* ---------- SIMULATOR ---------- */
 let simItems=[], simProds=[], basis='act', priceManual=false, lastSim=null;
+/* 🧑‍💼 AG — agent / ตัวแทนขาย commission (owner 2026-10-06: "ขอเพิ่ม Card AG ว่ามันเสียค่าคอมไหม set default ไว้ที่ 3%").
+   Package-level, % of the package price (what the customer pays), ON by default = worst case. It is a commission, so it
+   joins the "DF & Fees" bucket (df) — every total that adds cost+df+others+platform stays right — and it is also kept as
+   its own figure (ag / agp) so the breakdown, PDF and history show it. Older promos have no AG → reopen with it OFF. */
+const AG_DEF=3;
+function agRate(){const on=document.getElementById('agOn'),v=document.getElementById('agPct');if(!on||!on.checked)return 0;return Math.max(0,+(v&&v.value)||0)/100;}
+function setAG(on,pct){const a=document.getElementById('agOn'),v=document.getElementById('agPct');if(a)a.checked=!!on;if(v)v.value=pct!=null?pct:AG_DEF;syncAG();}
+function syncAG(price){const c=document.getElementById('agCard');const on=agRate()>0||((document.getElementById('agOn')||{}).checked);if(c)c.classList.toggle('off',!on);
+  const el=document.getElementById('agAmt');if(!el)return;const P=price!=null?price:(+((document.getElementById('pkgPrice')||{}).value)||0);
+  el.textContent=on?'= −฿'+F0(agRate()*P):'ไม่ผ่าน AG';}
 /* ---------- PROMO HISTORY (localStorage) ---------- */
 /* ---------- TikTok Shop platform fees (owner 2026-09-18) ----------
    Selling through TikTok Shop, the platform deducts its cut from GMV (the package price) before the
@@ -1441,9 +1450,18 @@ let ttOn=false, ttRows=[];
    TikTok defaults. All the fee maths (ttCalc, caps, solvers) is platform-agnostic — only labels change. */
 const PLATS={tiktok:{name:'TikTok Shop',short:'TikTok',icon:'🛒'},lazada:{name:'Lazada Live',short:'Lazada',icon:'🛍'},shopee:{name:'Shopee Live',short:'Shopee',icon:'🧡'}};
 let ttPlat='tiktok'; const TT_ROWS={tiktok:[],lazada:[],shopee:[]};
+/* 2026-10-06 (owner: "จะมี Worst case คือ fix ไปเลยเป็น xx% ให้เลือกได้ว่าเชื่อตามขั้นบันไดหรือใส่ % ไปเลย"): per platform
+   mode 'tier' = the itemised table (each % row, caps) · 'flat' = ONE worst-case % of GMV replaces every % row; the ticked
+   ฿ rows (Shipping ฿10/order) are still charged on top (owner's choice). flat=null → default = Σ of ALL % rows in the table. */
+const TT_MODE={tiktok:{mode:'tier',flat:null},lazada:{mode:'tier',flat:null},shopee:{mode:'tier',flat:null}};
+const ttModeOf=pl=>TT_MODE[pl||ttPlat]||(TT_MODE[pl||ttPlat]={mode:'tier',flat:null});
+const ttFlatDefault=rows=>Math.round((rows||ttRows).filter(r=>r.kind==='pct').reduce((a,r)=>a+(+r.val||0),0)*10)/10;
+const ttFlatOf=pl=>{const m=ttModeOf(pl);return m.flat!=null?+m.flat:ttFlatDefault(pl?TT_ROWS[pl]:ttRows);};
 const platName=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).name, platShort=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).short, platIcon=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).icon;
 function setPlat(pl){TT_ROWS[ttPlat]=ttRows;ttPlat=PLATS[pl]?pl:'tiktok';ttRows=TT_ROWS[ttPlat];}
-function mergeRows(saved){const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=TT_DEF.map(d=>Object.assign({},d,by[d.k]||{}));
+function mergeRows(saved){const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=TT_DEF.map(d=>{const o=Object.assign({},d,by[d.k]||{});
+    if(!o.kindUser)o.kind=d.kind;   // built-in rows keep their own kind (Shipping = ฿ fixed) unless the owner switched it on purpose
+    return o;});
   (saved||[]).forEach(r=>{if(!TT_DEF.some(d=>d.k===r.k))out.push(Object.assign({},r));});return out;}
 function loadTT(){try{const o=JSON.parse(localStorage.getItem(TT_KEY)||'null');
     ttOn=!!(o&&o.on);
@@ -1451,8 +1469,9 @@ function loadTT(){try{const o=JSON.parse(localStorage.getItem(TT_KEY)||'null');
     TT_ROWS.lazada=mergeRows((o&&o.rows_lz)||(o&&o.rows));   // Lazada = copy of TikTok until edited
     TT_ROWS.shopee=mergeRows((o&&o.rows_sp)||(o&&o.rows));   // Shopee too (owner 2026-10-01)
     ttPlat=(o&&PLATS[o.plat])?o.plat:'tiktok'; ttRows=TT_ROWS[ttPlat];
+    if(o&&o.modes)Object.keys(TT_MODE).forEach(k=>{if(o.modes[k])TT_MODE[k]={mode:o.modes[k].mode==='flat'?'flat':'tier',flat:o.modes[k].flat!=null?+o.modes[k].flat:null};});
   }catch(e){ttOn=false;TT_ROWS.tiktok=TT_DEF.map(d=>Object.assign({},d));TT_ROWS.lazada=TT_DEF.map(d=>Object.assign({},d));TT_ROWS.shopee=TT_DEF.map(d=>Object.assign({},d));ttPlat='tiktok';ttRows=TT_ROWS.tiktok;}}
-function saveTT(){TT_ROWS[ttPlat]=ttRows;try{localStorage.setItem(TT_KEY,JSON.stringify({on:ttOn,plat:ttPlat,rows:TT_ROWS.tiktok,rows_lz:TT_ROWS.lazada,rows_sp:TT_ROWS.shopee}));}catch(e){}}
+function saveTT(){TT_ROWS[ttPlat]=ttRows;try{localStorage.setItem(TT_KEY,JSON.stringify({on:ttOn,plat:ttPlat,rows:TT_ROWS.tiktok,rows_lz:TT_ROWS.lazada,rows_sp:TT_ROWS.shopee,modes:TT_MODE}));}catch(e){}}
 loadTT();
 /* Fee on a package price.
    `pct` / `baht` are the decomposition AT THIS PRICE, which is what break-even and the tornado need:
@@ -1462,8 +1481,9 @@ loadTT();
 function ttCalc(price){
   if(!ttOn)return {on:false,pct:0,baht:0,fee:0,lines:[],capped:0};
   let pct=0,baht=0,lines=[],capped=0;
-  const P=+price||0;
-  ttRows.forEach(r=>{ if(!r.on)return; const v=+r.val||0; const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
+  const P=+price||0; const flat=ttModeOf().mode==='flat';
+  if(flat){const f=ttFlatOf();pct=f/100;lines.push({label:'Worst case — Fix % รวม (แทนอัตราขั้นบันได)',txt:f+'% ของ GMV',amt:pct*P});}
+  ttRows.forEach(r=>{ if(!r.on)return; if(flat&&r.kind==='pct')return; const v=+r.val||0; const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
     if(r.kind==='pct'){
       if(!v&&!cap)return;
       const raw=v/100*P, hit=(cap!=null&&raw>cap);
@@ -1473,8 +1493,13 @@ function ttCalc(price){
       if(cap!=null&&a>cap){capped++;a=cap;lines.push({label:r.label,txt:'฿'+F0(v)+' × '+F2(+r.qty||1)+' → เพดาน ฿'+F0(cap),amt:a,cap:true});}
       else lines.push({label:r.label,txt:'฿'+F0(v)+(((+r.qty||1)!==1)?' × '+F2(+r.qty||1):''),amt:a});
       baht+=a;}});
-  return {on:true,pct,baht,fee:pct*P+baht,lines,capped};
+  return {on:true,pct,baht,fee:pct*P+baht,lines,capped,mode:flat?'flat':'tier',flat:flat?ttFlatOf():null};
 }
+/* one-line description of the fee, ฿ fixed part spelled out so it is never read as a % (owner 2026-10-06:
+   "ไอ shipping มัน Fix ที่ 10 บาท ไม่ใช่ %") */
+function ttDesc(t,P){if(!t||!t.on)return '';
+  const pp=(t.pct*100).toFixed(1)+'% ของราคา'+(P?' = ฿'+F0(t.pct*P):'');
+  return (t.mode==='flat'?'Worst case Fix ':'')+pp+(t.baht?' + ค่าคงที่ ฿'+F0(t.baht)+' (ไม่ใช่ %)':'');}
 /* exact TikTok fee at ANY price — the piecewise-safe one every price solver must use */
 const ttFeeAt=P=>ttCalc(P).fee;
 /* keep the segmented control, the one-line hint and the chip beside the price in step with ttOn */
@@ -1484,7 +1509,7 @@ function syncChan(){
   const h=document.getElementById('chanHint');
   if(h){const t=ttCalc(+((document.getElementById('pkgPrice')||{}).value)||0);
     h.innerHTML=ttOn
-      ? `${platName()} หักจาก GMV <b>${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''}</b>${t.fee?' = <b>−฿'+F0(t.fee)+'</b>':''}`
+      ? `${platName()} หักจาก GMV <b>${ttDesc(t)}</b>${t.fee?' = <b>−฿'+F0(t.fee)+'</b>':''}`
       : '';}
   const chip=document.getElementById('ttChip');
   if(chip){const t=ttCalc(+((document.getElementById('pkgPrice')||{}).value)||0);
@@ -1494,45 +1519,54 @@ function syncChan(){
 }
 /* one ฿ cell of the fee table — shows the ⛳ badge when the cap is what is actually charged */
 function ttCellHTML(r,P){
+  if(ttOn&&ttModeOf().mode==='flat'&&r.kind==='pct')return '<span class="hint" title="โหมด Worst case Fix % — แถว % ทุกแถวถูกแทนด้วย % เดียว">ใช้ Fix %</span>';
   const v=+r.val||0, cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
   const raw=r.kind==='pct'?v/100*(+P||0):v*(+r.qty||1);
   if(cap!=null&&raw>cap)return F0(cap)+' <span class="capbadge" title="ถ้าไม่มีเพดานจะเป็น ฿'+F0(raw)+'">⛳ เพดาน</span>';
   return F0(raw);
 }
 let TT_OPEN=false;try{TT_OPEN=localStorage.getItem('slc_tt_open')==='1';}catch(e){}
+function ttSumHTML(t,P){return `<span>รวมค่าธรรมเนียม ${ttDesc(t,P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย ฿'+F0(P)+')':''}</span>`;}
 function renderTT(){
   syncChan();
   const box=document.getElementById('ttBox'); if(!box)return;
   box.hidden=!ttOn; if(!ttOn){box.innerHTML='';box.dataset.sig='';return;}
   const P=+document.getElementById('pkgPrice').value||0;
-  const t=ttCalc(P);
+  const t=ttCalc(P); const M=ttModeOf(); const flat=M.mode==='flat';
   // renderSim runs on every keystroke; rebuilding the HTML would steal focus mid-number, so when the
   // set of rows has not changed only the computed ฿ cells and the total are refreshed.
-  const sig=ttPlat+'#'+ttRows.map(r=>r.k+':'+r.kind).join('|');
+  const sig=ttPlat+'#'+M.mode+'#'+ttRows.map(r=>r.k+':'+r.kind).join('|');
   if(box.dataset.sig===sig){
     ttRows.forEach((r,i)=>{const td=box.querySelector('[data-ttamt="'+i+'"]');if(!td)return;
       td.innerHTML=r.on?ttCellHTML(r,P):'—';
-      const tr=td.closest('tr');if(tr)tr.className=r.on?'':'off';});
-    const sl=box.querySelector('.ttsumline');if(sl)sl.textContent=`— รวม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} = −฿${F0(t.fee)}`;
-    const sm=box.querySelector('.ttsum');
-    if(sm)sm.innerHTML=`<span>รวมค่าธรรมเนียม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} ของราคา ฿${F0(P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย)':''}</span>`;
+      const tr=td.closest('tr');if(tr)tr.className=(r.on&&!(flat&&r.kind==='pct'))?'':'off';});
+    const sl=box.querySelector('.ttsumline');if(sl)sl.textContent=`— ${ttDesc(t)} = −฿${F0(t.fee)}`;
+    const sm=box.querySelector('.ttsum');if(sm)sm.innerHTML=ttSumHTML(t,P);
+    const fa=box.querySelector('[data-ttflatamt]');if(fa)fa.textContent='= ฿'+F0(t.pct*P);
     return;}
   box.dataset.sig=sig;
-  const rows=ttRows.map((r,i)=>`<tr class="${r.on?'':'off'}">
+  const rows=ttRows.map((r,i)=>`<tr class="${(r.on&&!(flat&&r.kind==='pct'))?'':'off'}">
     <td style="width:22px"><input type="checkbox" data-tt="${i}" data-f="on"${r.on?' checked':''} style="width:auto;margin:0" title="ติ๊กออกถ้าออเดอร์นี้ไม่ได้เข้าร่วมแคมเปญนั้น"></td>
     <td class="l">${r.custom?`<input type="text" data-tt="${i}" data-f="label" value="${esc(r.label)}">`:esc(r.label)}<div class="hint" style="margin:0">${esc(r.note||'')}</div></td>
-    <td style="text-align:right"><input type="number" data-tt="${i}" data-f="val" value="${r.val}" step="${r.kind==='pct'?0.1:1}"><span class="hint"> ${r.kind==='pct'?'%':'฿'}</span></td>
+    <td style="text-align:right;white-space:nowrap"><input type="number" data-tt="${i}" data-f="val" value="${r.val}" step="${r.kind==='pct'?0.1:1}" style="width:62px"><select data-tt="${i}" data-f="kind" title="% = คิดเป็น % ของราคาขาย · ฿ คงที่ = บาทต่อออเดอร์ (เช่น Shipping ฿10) ไม่ขึ้นกับราคา" style="padding:3px 2px;margin-left:3px;width:auto;font-size:12px"><option value="pct"${r.kind==='pct'?' selected':''}>%</option><option value="baht"${r.kind==='baht'?' selected':''}>฿ คงที่</option></select></td>
     <td style="text-align:right">${r.kind==='baht'?`<input type="number" data-tt="${i}" data-f="qty" value="${r.qty!=null?r.qty:1}" step="1" style="width:56px" title="จำนวนออเดอร์/ชิ้น">`:'<span class="hint">—</span>'}</td>
     <td style="text-align:right"><input type="number" data-tt="${i}" data-f="cap" value="${r.cap==null?'':r.cap}" step="1" style="width:66px" placeholder="—" title="เพดานสูงสุด ฿ ต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน"></td>
     <td class="tabnum b" style="text-align:right" data-ttamt="${i}">${r.on?ttCellHTML(r,P):'—'}</td>
     <td style="width:22px">${r.custom?`<button class="btn ghost mini" data-ttdel="${i}" title="ลบรายการนี้">✕</button>`:''}</td></tr>`).join('');
+  const modeHTML=`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 4px;padding:8px 10px;border:1px dashed var(--hair);border-radius:10px">
+      <b style="font-size:13px">วิธีคิด</b>
+      <span class="seg" id="ttModeSeg"><button type="button" data-ttmode="tier" class="${flat?'':'on'}" title="คิดทีละรายการตามตาราง (มีเพดาน/ติ๊กเลือกแคมเปญได้)">📶 ตามขั้นบันได (รายการ)</button><button type="button" data-ttmode="flat" class="${flat?'on':''}" title="ใช้ % เดียวของราคาขายแทนทุกแถวที่เป็น % — แถวค่าคงที่ ฿ (Shipping) ที่ติ๊กไว้ยังหักแยก">🛡 Worst case — Fix %</button></span>
+      <label class="hint" style="margin:0;display:inline-flex;align-items:center;gap:4px;${flat?'':'opacity:.45'}">Fix <input type="number" id="ttFlatPct" value="${ttFlatOf()}" step="0.5" min="0" style="width:72px"${flat?'':' disabled'}> % ของราคา <b data-ttflatamt>= ฿${F0(t.pct*P)}</b></label>
+      <button type="button" class="btn ghost mini" id="ttFlatDef" title="ตั้ง Fix % = ผลรวม % ทุกแถวในตาราง (${ttFlatDefault()}%) — กรณีเข้าทุกแคมเปญ ไม่มีเพดาน"${flat?'':' disabled'}>= รวมทุกแถว ${ttFlatDefault()}%</button>
+      <span class="hint" style="margin:0">${flat?'แถว % ด้านล่างไม่ถูกใช้ · แถว ฿ คงที่ที่ติ๊กไว้ยังหักแยก':'คิดตามแต่ละแถว · แถว ฿ คงที่ = บาทต่อออเดอร์ ไม่ใช่ %'}</span></div>`;
   box.innerHTML=`<details class="ttbox" id="ttDet"${TT_OPEN?' open':''}><summary style="cursor:pointer;list-style:revert">
-      <b>${platIcon()} ค่าธรรมเนียม ${platName()}</b> <span class="ttsumline" style="font-weight:600;color:var(--ink-2)">— รวม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} = −฿${F0(t.fee)}</span> <span class="hint" style="margin:0">(คลิกเพื่อ${TT_OPEN?'ซ่อน':'ดู/แก้'}รายละเอียด)</span></summary>
+      <b>${platIcon()} ค่าธรรมเนียม ${platName()}</b> <span class="ttsumline" style="font-weight:600;color:var(--ink-2)">— ${ttDesc(t)} = −฿${F0(t.fee)}</span> <span class="hint" style="margin:0">(คลิกเพื่อ${TT_OPEN?'ซ่อน':'ดู/แก้'}รายละเอียด)</span></summary>
     <div class="row" style="justify-content:space-between;align-items:baseline;margin-top:6px">
       <span></span>
       <span class="hint" style="margin:0">หักจาก <b>GMV (ราคาขายแพ็กเกจ)</b> ก่อนเงินเข้าร้าน · แก้ตัวเลขได้ทุกช่อง (จำไว้ให้ครั้งหน้า)</span></div>
-    <table><thead><tr><th></th><th class="l">รายการ</th><th style="text-align:right">อัตรา</th><th style="text-align:right">จำนวน</th><th style="text-align:right" title="เพดานสูงสุดต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน">เพดาน ฿</th><th style="text-align:right">฿ ที่ถูกหัก</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="ttsum"><span>รวมค่าธรรมเนียม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} ของราคา ฿${F0(P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย)':''}</span></div>
+    ${modeHTML}
+    <table><thead><tr><th></th><th class="l">รายการ</th><th style="text-align:right">อัตรา / ค่าคงที่</th><th style="text-align:right">จำนวน</th><th style="text-align:right" title="เพดานสูงสุดต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน">เพดาน ฿</th><th style="text-align:right">฿ ที่ถูกหัก</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="ttsum">${ttSumHTML(t,P)}</div>
     <div class="row" style="margin-top:6px;gap:8px">
       <button class="btn ghost mini" id="ttAdd">+ เพิ่มค่าธรรมเนียม</button>
       <button class="btn ghost mini" id="ttReset" title="กลับไปใช้อัตราตามภาพ TikTok Seller Center ที่ตั้งไว้แต่แรก">↺ ค่าเริ่มต้น</button>
@@ -1541,16 +1575,21 @@ function renderTT(){
     const hn=det.querySelector('summary .hint');if(hn)hn.textContent='(คลิกเพื่อ'+(TT_OPEN?'ซ่อน':'ดู/แก้')+'รายละเอียด)';});
   box.querySelectorAll('[data-tt]').forEach(el=>{
     const i=+el.dataset.tt,f=el.dataset.f;
-    const h=()=>{ttRows[i][f]= f==='on'?el.checked : f==='label'?el.value
+    const h=()=>{ if(f==='kind'){ttRows[i].kind=el.value==='baht'?'baht':'pct';ttRows[i].kindUser=true;if(ttRows[i].kind==='baht'&&ttRows[i].qty==null)ttRows[i].qty=1;saveTT();renderSim();return;}
+      ttRows[i][f]= f==='on'?el.checked : f==='label'?el.value
                                 : f==='cap'?(el.value.trim()===''?null:(+el.value||0))   // blank = ไม่มีเพดาน
                                 : (+el.value||0);
       saveTT(); renderSim();};
-    el.addEventListener(f==='on'?'change':'input',h);});
+    el.addEventListener((f==='on'||f==='kind')?'change':'input',h);});
+  box.querySelectorAll('[data-ttmode]').forEach(b=>b.onclick=()=>{const m=ttModeOf();m.mode=b.dataset.ttmode==='flat'?'flat':'tier';if(m.mode==='flat'&&m.flat==null)m.flat=ttFlatDefault();saveTT();renderSim();
+    toast(m.mode==='flat'?'Worst case: หัก '+ttFlatOf()+'% ของราคา + ค่าคงที่ ฿ ที่ติ๊กไว้':'คิดตามขั้นบันได (รายการในตาราง)');});
+  const fp=document.getElementById('ttFlatPct');if(fp)fp.addEventListener('input',()=>{ttModeOf().flat=Math.max(0,+fp.value||0);saveTT();renderSim();});
+  const fd=document.getElementById('ttFlatDef');if(fd)fd.onclick=()=>{ttModeOf().flat=ttFlatDefault();box.dataset.sig='';saveTT();renderSim();};
   box.querySelectorAll('[data-ttdel]').forEach(b=>b.onclick=()=>{ttRows.splice(+b.dataset.ttdel,1);saveTT();renderSim();});
   const a=document.getElementById('ttAdd');
   if(a)a.onclick=()=>{ttRows.push({k:'x'+Date.now(),label:'ค่าธรรมเนียมอื่น',kind:'pct',val:0,on:true,custom:true,note:'ใส่เอง'});saveTT();renderSim();};
   const rs=document.getElementById('ttReset');
-  if(rs)rs.onclick=()=>{ttRows=TT_DEF.map(d=>Object.assign({},d));saveTT();renderSim();toast('คืนอัตราเริ่มต้นของ '+platName()+' แล้ว');};
+  if(rs)rs.onclick=()=>{ttRows=TT_DEF.map(d=>Object.assign({},d));TT_MODE[ttPlat]={mode:'tier',flat:null};saveTT();renderSim();toast('คืนอัตราเริ่มต้นของ '+platName()+' แล้ว');};
 }
 const HIST_KEY='slc_promo_log'; let promoLog=[]; let curPromoId=null;
 /* One malformed record used to kill the whole tab (see normPromo's comment). Every record is normalised
@@ -1637,7 +1676,7 @@ function normPromo(p){
   if(!p.id)p.id='PRM-?-'+Math.random().toString(36).slice(2,7);
   p.items=Array.isArray(p.items)?p.items.filter(x=>x&&x.id):[];
   p.prods=Array.isArray(p.prods)?p.prods.filter(x=>x&&x.code):[];
-  ['price','cost','df','others','cm','ttFee','partner'].forEach(k=>{if(typeof p[k]!=='number'||!isFinite(p[k]))p[k]=+p[k]||0;});
+  ['price','cost','df','others','cm','ttFee','partner','agp','ag'].forEach(k=>{if(typeof p[k]!=='number'||!isFinite(p[k]))p[k]=+p[k]||0;});
   if(typeof p.partnerName!=='string')p.partnerName='';
   if(typeof p.cmp!=='number'||!isFinite(p.cmp))p.cmp=p.price?p.cm/p.price:0;
   if(typeof p.othp!=='number'||!isFinite(p.othp))p.othp=0.1;
@@ -1669,17 +1708,19 @@ function dedupePromoIds(){const seen=new Set();let fixed=[];
 function passTarget(){return (+((document.getElementById('beTarget')||{}).value)||40)/100;}
 function snapshotPromo(){const L=lastSim;if(!L)return null;const name=(document.getElementById('promoName').value||'').trim();
   return {name,company:simCo(),cat:simCat(),grp:simGrp(),price:L.price,cost:L.matPure,df:L.df,others:L.others,ttFee:L.ttFee||0,partner:L.partner||0,partnerName:L.partnerName||'',
-    tt:{on:ttOn,plat:ttPlat,pct:(L.tt&&L.tt.pct)||0,baht:(L.tt&&L.tt.baht)||0,rows:JSON.parse(JSON.stringify(ttRows))},
+    tt:{on:ttOn,plat:ttPlat,pct:(L.tt&&L.tt.pct)||0,baht:(L.tt&&L.tt.baht)||0,rows:JSON.parse(JSON.stringify(ttRows)),mode:ttModeOf().mode,flat:ttModeOf().mode==='flat'?ttFlatOf():null},
+    agOn:(L.agp||0)>0,agp:L.agp||0,ag:L.ag||0,
     cm:L.cm,cmp:L.cmp,othp:L.othp,basis:L.basis,lumieCost:LUMIE_COST,target:passTarget(),pass:L.cmp>=passTarget(),
     finPrice:FIN.price||null,finManual:!!FIN.manual,
     items:simItems.filter(it=>byId(it.id)).map(it=>{const s=byId(it.id);return {id:it.id,name:s.service_name,qty:it.qty,free:freeOf(it),visits:visitsOf(it),uc:effCost(it),premium:it.premium||0,feePct:it.feePct||0,comPct:it.comPct||0,feeBaht:it.feeBaht||0,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null,dfPick:it.dfPick||null,price:svcPrice(s)};}),
-    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0};})};}
+    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {code:it.code,name:p.custom?p.name:prodName(it.code,p),qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0,
+      custom:!!p.custom,sellFix:it.sellFix!=null?+it.sellFix:null};})};}
 function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if(!silent)alert('ยังไม่มีบริการในแพ็กเกจ');return null;}
   const snap=snapshotPromo(); if(!snap.name){snap.name=simItems.length?byId(simItems[0].id).service_name+(simItems.length>1?' +'+(simItems.length-1):''):'สินค้าพ่วง';document.getElementById('promoName').value=snap.name;}
   let ex=curPromoId?promoLog.find(p=>p.id===curPromoId):null;
   if(ex){const oldIds=new Set((ex.items||[]).map(i=>i.id).concat((ex.prods||[]).map(i=>'P'+i.code)));const newIds=snap.items.map(i=>i.id).concat(snap.prods.map(i=>'P'+i.code));
     if(oldIds.size&&newIds.length&&!newIds.some(i=>oldIds.has(i))){const old=ex.id;ex=null;curPromoId=null;if(!silent)toast('รายการต่างจาก '+old+' ทั้งหมด → บันทึกเป็นโปรใหม่ (ใช้ ✎ แก้ไข ถ้าตั้งใจทับ)');}}
-  const sig=JSON.stringify([snap.company,snap.cat,snap.grp,snap.name,Math.round(snap.price),Math.round(snap.cm),snap.items,snap.prods,snap.othp,Math.round(snap.ttFee||0),Math.round(snap.partner||0),snap.partnerName||'']);
+  const sig=JSON.stringify([snap.company,snap.cat,snap.grp,snap.name,Math.round(snap.price),Math.round(snap.cm),snap.items,snap.prods,snap.othp,snap.agp,Math.round(snap.ttFee||0),Math.round(snap.partner||0),snap.partnerName||'']);
   if(ex&&ex.sig===sig){showPromoId(ex.id);if(!silent)toast(ex.id+' ไม่มีอะไรเปลี่ยน');return ex;}
   snap.sig=sig;
   if(ex){Object.assign(ex,snap,{updated:new Date().toISOString(),ver:(ex.ver||1)+1});saveHist();renderHist();showPromoId(ex.id);if(!silent)toast('อัปเดต '+ex.id+' (v'+ex.ver+')');return ex;}
@@ -1688,10 +1729,10 @@ function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if
 function showPromoId(id){const el=document.getElementById('promoId');el.innerHTML=id?`✎ กำลังแก้ ${esc(id)} <span title="เลิกผูกกับรหัสนี้ (เก็บแพ็กเกจไว้ บันทึกครั้งหน้าได้รหัสใหม่)" style="cursor:pointer;margin-left:4px" data-detach="1">✕</span>`:'';el.hidden=!id;el.title=id?'บันทึกจะทับรหัสนี้เป็นเวอร์ชันใหม่ · กด ✕ เพื่อแยกเป็นโปรใหม่':'';
   const d=el.querySelector('[data-detach]');if(d)d.onclick=()=>{newPromoSession();toast('แยกจากโปรเดิมแล้ว — บันทึกครั้งหน้าจะได้รหัสใหม่');};
   const sn=document.getElementById('saveAsNew');if(sn)sn.hidden=!id;}
-function startNewPromo(){simItems=[];simProds=[];priceManual=false;FIN={price:null,manual:false};document.getElementById('promoName').value='';setSimCat('');setPartner(0,'');document.getElementById('othPct').value=10;newPromoSession();renderSimLines();renderProdLines();document.getElementById('pkgPrice').value='';renderSim();document.getElementById('simSearch').focus();toast('เริ่มโปรใหม่ — เพิ่มบริการได้เลย');}
+function startNewPromo(){simItems=[];simProds=[];priceManual=false;FIN={price:null,manual:false};document.getElementById('promoName').value='';setSimCat('');setPartner(0,'');setAG(true,AG_DEF);document.getElementById('othPct').value=10;newPromoSession();renderSimLines();renderProdLines();document.getElementById('pkgPrice').value='';renderSim();document.getElementById('simSearch').focus();toast('เริ่มโปรใหม่ — เพิ่มบริการได้เลย');}
 // 3 boxes (owner 2026-09-25): กล่อง 1 Package ใหญ่ = grp (campaign) · กล่อง 2 Service ใหญ่ = one promo record (name, price, CM)
 // · กล่อง 3 = the catalogue lines inside it. Both ➕ buttons reset the working promo; they differ only in what they keep.
-function resetWorkingPromo(){simItems=[];simProds=[];priceManual=false;FIN={price:null,manual:false};setPartner(0,'');document.getElementById('othPct').value=10;newPromoSession();
+function resetWorkingPromo(){simItems=[];simProds=[];priceManual=false;FIN={price:null,manual:false};setPartner(0,'');setAG(true,AG_DEF);document.getElementById('othPct').value=10;newPromoSession();
   renderSimLines();renderProdLines();document.getElementById('pkgPrice').value='';}
 function addPackage(){const g=simGrp();document.getElementById('promoName').value='';resetWorkingPromo();renderSim();
   toast(g?'เริ่ม Package "'+g+'" — ตั้งชื่อ Service ใหญ่ตัวแรก (กล่อง 2) แล้วเพิ่มบริการ':'ตั้งชื่อ Package ใหญ่ในกล่อง 1 ก่อน แล้วตั้งชื่อ Service ใหญ่ในกล่อง 2');document.getElementById('promoName').focus();}
@@ -1715,16 +1756,19 @@ function loadPromo(id){const p=normPromo(promoLog.find(x=>x.id===id));if(!p){toa
   p.items.forEach(it=>{if(/^CUS-/.test(it.id)&&!byId(it.id)){const c={id:it.id,name:it.name||it.id,company:coOf(p),price:+it.price||0};customSvc.push(c);SVC.push(customRec(c));saveCustomSvc();}});
   const gone=p.items.filter(it=>!byId(it.id));
   const keep=p.items.filter(it=>byId(it.id));
+  (p.prods||[]).forEach(it=>{if(/^CUSP-/.test(it.code)&&!prodOf(it.code))addCustomProd(it.name||it.code,(+it.uc||0)/(+it.pack||1),it.code);});
   const goneP=(p.prods||[]).filter(it=>!prodOf(it.code));
   simItems=keep.map(it=>({id:it.id,qty:it.qty,free:it.free||0,visits:(it.visits!=null&&it.visits!==it.qty)?it.visits:null,premium:it.premium,baseOverride:byId(it.id).custom?(+it.uc||0):null,feePct:it.feePct,comPct:it.comPct||0,feeBaht:it.feeBaht,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null}));
-  simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct}));
+  simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct,sellFix:(it.sellFix!=null?+it.sellFix:(prodOf(it.code).custom?(+it.sell||0):null))}));
   if(gone.length||goneP.length)setTimeout(()=>toast('⚠ '+(gone.length+goneP.length)+' รายการไม่มีในข้อมูลชุดนี้แล้ว ('+gone.concat(goneP).map(x=>x.id||x.code).join(', ')+') — เปิดส่วนที่เหลือให้แล้ว'),900);
   document.getElementById('promoName').value=p.name||'';setSimCo(coOf(p));setSimCat(p.cat||'');setSimGrp(p.grp||'');document.getElementById('othPct').value=Math.round(p.othp*1000)/10;
   setPartner(p.partner||0,p.partnerName||'');
+  setAG(!!p.agOn&&p.agp>0, p.agp>0?Math.round(p.agp*1000)/10:AG_DEF);   // promos saved before AG existed → OFF (numbers reload identical)
   if(p.lumieCost==='lumie'&&p.items.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';}))setTimeout(()=>toast('ℹ โปรนี้เคยบันทึกด้วยต้นทุน "ตามไฟล์ Lumie" — ตอนนี้แสดงตาม JO SLC (กดสวิตช์ 🏢 ต้นทุน Lumie ถ้าอยากเทียบ)'),1200);
   setLumieCost('slc');   // always reopen on JO SLC — the file view is only a comparison   // a promo saved before this field has none → 0, numbers reload byte-identical
   // a promo saved before TikTok existed has no `tt` → the channel goes OFF, so its numbers reload byte-identical
   ttOn=!!(p.tt&&p.tt.on); setPlat((p.tt&&p.tt.plat)||'tiktok'); if(p.tt&&p.tt.rows&&p.tt.rows.length)ttRows=JSON.parse(JSON.stringify(p.tt.rows));
+  if(p.tt)TT_MODE[ttPlat]={mode:p.tt.mode==='flat'?'flat':'tier',flat:p.tt.flat!=null?+p.tt.flat:null};   // older promos have no mode → tier (identical numbers)
   saveTT(); syncChan();
   FIN={price:p.finPrice||null,manual:!!(p.finManual&&p.finPrice)};
   priceManual=true;renderSimLines();renderProdLines();document.getElementById('pkgPrice').value=Math.round(p.price);renderSim();
@@ -1837,7 +1881,8 @@ Prepared automatically by the Finance and Demand Planning Bot \u00b7 SLC Margin 
    editable in the history bulk bar and the Finance-price card, remembered in localStorage['slc_raise_cap']. */
 const RAISE={cap:25};try{const v=+localStorage.getItem('slc_raise_cap');if(v>0)RAISE.cap=v;}catch(e){}
 const setRaiseCap=v=>{v=+v;if(!(v>0))return;RAISE.cap=v;try{localStorage.setItem('slc_raise_cap',String(v));}catch(e){}};
-function ttFeeRows(tt,P){if(!tt||!tt.on)return 0;let fee=0;(tt.rows||[]).forEach(r=>{if(!r.on)return;const v=+r.val||0;const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
+function ttFeeRows(tt,P){if(!tt||!tt.on)return 0;let fee=0;const flat=tt.mode==='flat'&&tt.flat!=null;if(flat)fee+=(+tt.flat||0)/100*P;
+  (tt.rows||[]).forEach(r=>{if(!r.on)return;if(flat&&r.kind==='pct')return;const v=+r.val||0;const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
   if(r.kind==='pct'){const raw=v/100*P;fee+=(cap!=null&&raw>cap)?cap:raw;}else{let a=v*(+r.qty||1);if(cap!=null&&a>cap)a=cap;fee+=a;}});return fee;}
 /* ---- จุดสูงสุดของเส้นโค้งราคาต้องได้ CM ≥ 30% ไม่งั้นปัดตก (owner 2026-09-21: "อันไหนที่จุดสูงสุดในกราฟพาราโบล่ามันไม่เลย 30%
    ปัดตกลงเลย เสียเวลาทำราคา เพราะนี่แค่ Cont Margin ยังไม่เจอ OPEX … ต่ำกว่า 40 ก็ไม่ค่อยสบายใจ") ----
@@ -2216,8 +2261,8 @@ ${lines}
 Key figures (per package)
 ${pad('  Selling price','THB '+F0(p.price))}
 ${pad('  Material cost (latest JO)','THB '+F0(p.cost)+'   ('+(p.cost/p.price*100).toFixed(1)+'%)')}
-${pad('  Doctor fee / other fees','THB '+F0(p.df)+'   ('+(p.df/p.price*100).toFixed(1)+'%)')}
-${pad('  Others '+(p.othp*100).toFixed(0)+'%','THB '+F0(p.others))}${p.ttFee?'\n'+pad('  '+platName(p.tt&&p.tt.plat)+' platform fees ('+((p.tt.pct||0)*100).toFixed(1)+'%'+(p.tt.baht?' + THB '+F0(p.tt.baht):'')+')','THB '+F0(p.ttFee)):''}${p.partner?'\n'+pad('  + Partner reimbursement'+(p.partnerName?' ('+p.partnerName+')':''),'THB '+F0(p.partner)+'   (added back to CM, not revenue)'):''}
+${pad('  Doctor fee / other fees'+(p.ag?' (incl. agent commission '+(p.agp*100).toFixed(1)+'%)':''),'THB '+F0(p.df)+'   ('+(p.df/p.price*100).toFixed(1)+'%)')}
+${pad('  Others '+(p.othp*100).toFixed(0)+'%','THB '+F0(p.others))}${p.ttFee?'\n'+pad('  '+platName(p.tt&&p.tt.plat)+' platform fees ('+(p.tt.mode==='flat'?'worst-case flat ':'')+((p.tt.pct||0)*100).toFixed(1)+'% of GMV'+(p.tt.baht?' + THB '+F0(p.tt.baht)+' fixed':'')+')','THB '+F0(p.ttFee)):''}${p.partner?'\n'+pad('  + Partner reimbursement'+(p.partnerName?' ('+p.partnerName+')':''),'THB '+F0(p.partner)+'   (added back to CM, not revenue)'):''}
 ${pad('  Contribution Margin','THB '+F0(p.cm)+'   ('+(p.cmp*100).toFixed(1)+'%)')}
 
 Result against the minimum CM threshold of ${tgt}%: ${p.pass?'PASS \u2713':'BELOW THRESHOLD \u2717 \u2014 we recommend revisiting the price or the package mix'}
@@ -2292,10 +2337,10 @@ function mailHTML(kind,m){const p=promoLog.find(x=>x.id===curPromoId)||snapshotP
   if(multi)L.rows.forEach((r,i)=>{brk+=sub(`Revenue allocation &minus; ${tag(i)}${esc(cut(r.s.service_name,30))} (${(r.alloc/p.price*100).toFixed(1)}%)`,F0(r.alloc));});
   brk+=line('&minus; Material cost (qty &times; latest JO cost)','&minus;'+F0(p.cost));
   L.rows.forEach((r,i)=>{brk+=sub(`${tag(i)}${esc(cut(r.s.service_name,30))} (${F2(r.qty)} &times; ${F2(r.uc)})`,F0(r.linePure));});
-  brk+=line('&minus; Doctor fee / other fees','&minus;'+F0(p.df));
+  brk+=line('&minus; Doctor fee / other fees'+(p.ag?' (incl. agent commission '+(p.agp*100).toFixed(1)+'% = THB '+F0(p.ag)+')':''),'&minus;'+F0(p.df));
   L.rows.forEach((r,i)=>{brk+=sub(`${tag(i)}${esc(cut(r.s.service_name,30))} (${r.feePct?r.feePct+'% &times; '+F0(r.alloc):''}${r.feePct&&r.feeBaht?' + ':''}${r.feeBaht?'THB '+F0(r.feeBaht)+' &times; '+F2(r.qty):''}${!r.feePct&&!r.feeBaht?'no fee':''})`,F0(r.lineDF));});
   brk+=line(`&minus; Others (${(p.othp*100).toFixed(1)}%)`,'&minus;'+F0(p.others));
-  if(p.ttFee){brk+=line(`&minus; ${platName(p.tt&&p.tt.plat)} platform fees (${((p.tt.pct||0)*100).toFixed(1)}% of GMV${p.tt.baht?' + THB '+F0(p.tt.baht):''})`,'&minus;'+F0(p.ttFee));
+  if(p.ttFee){brk+=line(`&minus; ${platName(p.tt&&p.tt.plat)} platform fees (${p.tt.mode==='flat'?'worst-case flat ':''}${((p.tt.pct||0)*100).toFixed(1)}% of GMV${p.tt.baht?' + THB '+F0(p.tt.baht)+' fixed':''})`,'&minus;'+F0(p.ttFee));
     (L.tt&&L.tt.lines||[]).forEach(l=>{brk+=sub(`${esc(l.label)} (${esc(l.txt)})`,F0(l.amt));});}
   if(p.partner){brk+=line(`+ Partner reimbursement${p.partnerName?' ('+esc(p.partnerName)+')':''} &mdash; added back to CM; fees and Others are charged on the customer price only`,'+'+F0(p.partner));}
   brk+=`<tr><td style="padding:10px;font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:${INK};border-top:2px solid #e3edf2"><b>= Contribution Margin</b></td><td style="padding:10px;font-family:Segoe UI,Arial,sans-serif;font-size:14px;text-align:right;border-top:2px solid #e3edf2;color:${p.cm>=0?'#0d7a5a':'#b03a5c'}"><b>${F0(p.cm)}</b> &nbsp;(${(p.cmp*100).toFixed(1)}%)</td></tr></table>`;
@@ -2437,10 +2482,23 @@ const prodHay=(code,p)=>{p=p||prodOf(code)||{};return [prodSubName(code,p),...(p
 const prodNameless=code=>{const p=prodOf(code)||{};return !(prodAlias[code]||p.alias)&&/^\s*[([]|^\s*$/.test(String(p.name||''));};
 const PROD_FEE_DEFAULT=15;   // Q2 "Product Sale": DF (ค่าแนะนำ) 5% + commission 10%
 const prodOf=code=>(DATA.products||{})[code];
-const prodCost=p=>{if(!p)return 0;if(p._code&&!['act','avg','std'].includes(basis)){const x=priceOfBasis(p._code,basis);if(x)return x;}let v=basis==='avg'?p.avg:(p.latest!=null?p.latest:p.avg);if(v==null)v=p.std_cost;return v==null?0:v;};
+/* ✎ สินค้าที่ไม่มีรหัส (owner 2026-10-06: "ตรง optional มันจะมีสินค้าบางตัวยังไม่มี code ให้สามารถพิมพ์ชื่อเองและกด Add ราคาเองได้")
+   A typed product becomes a synthetic DATA.products entry CUSP-… {custom:true, cost} — cost/ชิ้น and selling price/ชิ้น
+   are typed on the card (it.sellFix). Kept in localStorage; a saved promo also carries name/cost/sell so loadPromo can
+   rebuild it on another browser. Same idea as the ✎ typed services (CUS-…). */
+const CUSP_KEY='slc_custom_prod'; let customProd=[];
+function cuspRec(c){return {name:c.name,alias:c.name,name_src:'พิมพ์เองในแอป',uom:'ชิ้น',custom:true,cost:+c.cost||0,latest:null,avg:null,n_jo:0,qty:0,monthly:[],latest_jos:[],_code:c.code};}
+function loadCustomProd(){try{customProd=JSON.parse(localStorage.getItem(CUSP_KEY)||'[]')||[];}catch(e){customProd=[];}
+  DATA.products=DATA.products||{};customProd.forEach(c=>{if(!DATA.products[c.code])DATA.products[c.code]=cuspRec(c);});}
+function saveCustomProd(){try{localStorage.setItem(CUSP_KEY,JSON.stringify(customProd));}catch(e){}}
+function addCustomProd(name,cost,code){code=code||('CUSP-'+Date.now().toString(36).toUpperCase());const c={code,name:String(name||'').trim()||'สินค้าพิมพ์เอง',cost:+cost||0};
+  if(!customProd.some(x=>x.code===code)){customProd.push(c);saveCustomProd();}
+  DATA.products=DATA.products||{};if(!DATA.products[code])DATA.products[code]=cuspRec(c);return code;}
+function setCustomProdCost(code,v){const p=prodOf(code);if(!p||!p.custom)return;p.cost=Math.max(0,+v||0);const c=customProd.find(x=>x.code===code);if(c){c.cost=p.cost;saveCustomProd();}}
+const prodCost=p=>{if(!p)return 0;if(p.custom)return +p.cost||0;if(p._code&&!['act','avg','std'].includes(basis)){const x=priceOfBasis(p._code,basis);if(x)return x;}let v=basis==='avg'?p.avg:(p.latest!=null?p.latest:p.avg);if(v==null)v=p.std_cost;return v==null?0:v;};
 const prodCostSrc=p=>{if(!p)return '';if(basis==='avg'&&p.avg!=null)return 'JO เฉลี่ยปี';if(basis!=='avg'&&p.latest!=null)return 'JO ล่าสุด';if(p.avg!=null)return 'JO เฉลี่ยปี';if(p.std_cost!=null)return 'Odoo std cost';return 'ไม่มีต้นทุน';};
 const prodUnitCost=it=>prodCost(prodOf(it.code))*(+it.pack||1)*vsubFactor(it.code);   // JO cost × pack size (หน่วย JO ต่อ 1 ชิ้นที่ขาย)
-const prodSell=it=>{const c=prodUnitCost(it);return c*(1+(+it.mkPct||0)/100)+(+it.mkBaht||0);};
+const prodSell=it=>{if(it.sellFix!=null&&isFinite(+it.sellFix))return +it.sellFix;const c=prodUnitCost(it);return c*(1+(+it.mkPct||0)/100)+(+it.mkBaht||0);};
 function exportPDF(){
   if(!buildPrintSheet())return;
   document.getElementById('printSheet').hidden=false;
@@ -2452,7 +2510,7 @@ function buildPrintSheet(){
   const logo=document.querySelector('.logo-img'); const now=new Date();
   const dt=now.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const ttShare=r=>L.price?(L.ttFee||0)*(r.alloc/L.price):0;
-  const rowsHTML=L.rows.map(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-L.othp*r.alloc-ttShare(r);const fd=r.kind==='prod'?{src:'Q2:Product Sale (ค่าแนะนำ+comm)'}:feeDefaults(r.s);
+  const rowsHTML=L.rows.map(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-(L.othp+(L.agp||0))*r.alloc-ttShare(r);const fd=r.kind==='prod'?{src:'Q2:Product Sale (ค่าแนะนำ+comm)'}:feeDefaults(r.s);
     return `<tr><td class="l">${esc(r.s.service_name)}<br><span style="color:#889;font-size:9.5px">${esc(r.s.service_id)} · fee: ${esc(fd.src)}${r.kind==='prod'?' · ขาย ฿'+F2(r.sell)+'/หน่วย (markup '+(r.mkPct?'+'+r.mkPct+'%':'')+(r.mkBaht?' +฿'+F0(r.mkBaht):'')+')':''}</span></td>
     <td>${F2(r.qty)}</td><td>${F2(r.uc)}</td>
     <td>${F0(r.linePure)}</td><td>${r.feePct?'DF '+r.feePct+'%'+(r.dfNet?' (หัก Inv)':''):'—'}${r.comPct?' + แนะนำ '+r.comPct+'%':''}${r.feeBaht?' + ฿'+F0(r.feeBaht):''}${r.nurse?' + พยาบาล ฿'+F0(r.nurse):''}${r.therapist?' + ค่ามือ ฿'+F0(r.therapist):''}</td>
@@ -2480,10 +2538,11 @@ function buildPrintSheet(){
      <tr><td class="l">ราคาขายแพ็กเกจ</td><td>฿${F0(L.price)}</td><td>100%</td></tr>
      <tr><td class="l">− ต้นทุนวัสดุ (จำนวน × ต้นทุน/หน่วย จาก JO)</td><td>−฿${F0(L.matPure)}</td><td>${pct(L.matPure)}</td></tr>
      ${L.rows.length>1?L.rows.map((r,i)=>`<tr><td class="l" style="padding-left:18px;color:#567">· ต้นทุน − ${String.fromCharCode(65+i)} ${esc(cut(r.s.service_name,30))} (${(r.sess>0&&r.visits!==r.qty)?F2(r.qty)+'×'+F2(r.unitC)+' + ของใช้ '+F2(r.sess)+'×'+F2(r.visits)+' ครั้ง':F2(r.qty)+'×'+F2(r.uc)})</td><td>−฿${F0(r.linePure)}</td><td>${pct(r.linePure)}</td></tr>`).join(''):''}
-     <tr><td class="l">− Doctor Fee (ราย service)</td><td>−฿${F0(L.df)}</td><td>${pct(L.df)}</td></tr>
+     <tr><td class="l">− Doctor Fee (ราย service)${L.ag?' + AG':''}</td><td>−฿${F0(L.df)}</td><td>${pct(L.df)}</td></tr>
+     ${L.ag?`<tr><td class="l" style="padding-left:18px;color:#567">· 🧑‍💼 AG ค่าคอมตัวแทนขาย ${((L.agp||0)*100).toFixed(1)}% × ฿${F0(L.price)}</td><td>−฿${F0(L.ag)}</td><td>${pct(L.ag)}</td></tr>`:''}
      ${L.rows.length>1?L.rows.map((r,i)=>`<tr><td class="l" style="padding-left:18px;color:#567">· DF − ${String.fromCharCode(65+i)} ${esc(cut(r.s.service_name,30))}${r.dfNet?' (หัก Inv ก่อน)':''}</td><td>−฿${F0(r.lineDF)}</td><td>${pct(r.lineDF)}</td></tr>`).join(''):''}
      <tr><td class="l">− Others (${(L.othp*100).toFixed(0)}% รวม wastage/overhead)</td><td>−฿${F0(L.others)}</td><td>${pct(L.others)}</td></tr>
-     ${L.ttFee?`<tr><td class="l">− ค่าธรรมเนียม ${platName()} (${(L.tt.pct*100).toFixed(1)}%${L.tt.baht?' + ฿'+F0(L.tt.baht):''} ของ GMV)</td><td>−฿${F0(L.ttFee)}</td><td>${pct(L.ttFee)}</td></tr>`+L.tt.lines.map(l=>`<tr><td class="l" style="padding-left:18px;color:#567">· ${esc(l.label)} (${esc(l.txt)})</td><td>−฿${F0(l.amt)}</td><td>${pct(l.amt)}</td></tr>`).join(''):''}
+     ${L.ttFee?`<tr><td class="l">− ค่าธรรมเนียม ${platName()} (${ttDesc(L.tt)} · หักจาก GMV)</td><td>−฿${F0(L.ttFee)}</td><td>${pct(L.ttFee)}</td></tr>`+L.tt.lines.map(l=>`<tr><td class="l" style="padding-left:18px;color:#567">· ${esc(l.label)} (${esc(l.txt)})</td><td>−฿${F0(l.amt)}</td><td>${pct(l.amt)}</td></tr>`).join(''):''}
      ${L.partner?`<tr><td class="l">+ พันธมิตรจ่ายคืน${L.partnerName?' ('+esc(L.partnerName)+')':''} — บวกกลับ CM ไม่ใช่รายได้ (DF/Others คิดจากราคาที่ลูกค้าจ่ายเท่านั้น)</td><td>+฿${F0(L.partner)}</td><td>${pct(L.partner)}</td></tr>`:''}
      <tr><td class="l"><b>= Contribution Margin</b></td><td><b>฿${F0(L.cm)}</b></td><td><b>${(L.cmp*100).toFixed(1)}%</b></td></tr>
    </tbody></table></div>
@@ -2598,6 +2657,48 @@ const joOf=code=>{const p=(DATA.products||{})[code];return p&&p.latest>0?p.lates
 /* 2026-10-01 (owner: "ได้ของแถม ของฟรีมา ไม่ relate กับความจริง — ให้เลือก Max, Min, Mode, Average จาก JO หรือ Odoo"):
    JOSTAT = build_jo_stats.py → jo_price_stats.json {code:{min,max,mode,med,avgp,n,nfree}} (paid lines only, value > 0). */
 let JOSTAT=null;
+/* 📌 Owner-decided unit cost per material code — cost_override.csv → build_cost_override.py → cost_override.json
+   (owner 2026-10-06: "Oligio X ต้นทุนประมาณ 5.18 บาท … ต้องใช้ PO2511-0122 ราคา 10,593,000.57 / 2,046,000"). The PO line says
+   ฿3.50/shot and is not wrong, but that PO also carries the 10 Oligio X machines + pad/fluid/gas, so the real cost per shot
+   is the whole PO ÷ shots. Applied ONCE at boot, before the year/outlier snapshot (_o), to every layer that carries a
+   price for the code: DATA.products (JO latest/avg/min/max → add-on products and the ratio bases), DATA.materials (ที่มา
+   panel), JOSTAT (mode/max/min/avg excl. free), PURCH (Odoo basis, incl/ex VAT) — so EVERY cost basis shows the override
+   (owner's choice). Each BOM line that uses the code is rescaled by override ÷ old price, the service's act/avg/std cost
+   moves by the same ฿ delta (years too) and b_* is re-derived with feeBreak — the overview, groups and services tabs agree
+   with the simulator. Originals are kept (cost_ovr.old / b.cost_pre_ovr) for the provenance note. */
+let COSTOVR=null;
+const costOvrOf=code=>(COSTOVR&&COSTOVR.rows&&COSTOVR.rows[code])||null;
+function applyCostOverrides(){
+  const rows=(COSTOVR&&COSTOVR.rows)||{};const codes=Object.keys(rows).filter(c=>+rows[c].unit>0);if(!codes.length)return;
+  codes.forEach(code=>{const o=rows[code],u=+o.unit,ex=+o.ex>0?+o.ex:u/1.07;
+    const p=(DATA.products||{})[code];o.old={latest:p&&p.latest>0?p.latest:null,avg:p&&p.avg>0?p.avg:null};
+    if(p){p.cost_ovr=o;p.latest=u;p.avg=u;p.min=u;p.max=u;p.std_cost=u;}
+    // DATA.materials stays the JO FACT (its "฿value ÷ qty" arithmetic must stay true) — only tagged; the ที่มา banner explains
+    const m=(DATA.materials||{})[code];if(m)m.cost_ovr=o;
+    if(JOSTAT&&JOSTAT[code])['min','max','mode','med','avgp'].forEach(k=>JOSTAT[code][k]=u);
+    const r=PURCH&&PURCH.prices&&PURCH.prices[code];
+    if(r){r.cost_ovr=o;['ex','ex_avg','ex_max','ex_mode'].forEach(k=>r[k]=ex);['incl','incl_avg','incl_max','incl_mode'].forEach(k=>r[k]=u);}});
+  const ratio=(c,k)=>{const o=rows[c];if(!o||!(+o.unit>0))return 1;const old=o.old&&(o.old[k]||o.old.latest);return old>0?(+o.unit)/old:1;};
+  let n=0;
+  SVC.forEach(s=>{if(!Array.isArray(s.bom_detail))return;let dA=0,dV=0;const hit=[];
+    s.bom_detail.forEach(b=>{const cs=b.codes||[];if(!cs.some(c=>rows[c]))return;
+      const rA=cs.reduce((a,c)=>a+ratio(c,'latest'),0)/cs.length, rV=cs.reduce((a,c)=>a+ratio(c,'avg'),0)/cs.length;
+      const oA=+b.cost||0, oV=b.cost_avg!=null?+b.cost_avg:oA;
+      b.cost_pre_ovr=oA;b.cost=oA*rA;b.cost_avg=oV*rV;b.cost_ovr=true;if(b.cost_per_session!=null)b.cost_per_session=+b.cost_per_session*rA;
+      dA+=b.cost-oA;dV+=b.cost_avg-oV;cs.forEach(c=>{if(rows[c]&&!hit.includes(c))hit.push(c);});});
+    if(!hit.length)return;n++;
+    s.cost_ovr={codes:hit,dA,dV,old:{act:s.act_material_cost,avg:s.avg_material_cost,std:s.std_material_cost}};
+    if(s.act_material_cost!=null)s.act_material_cost=+s.act_material_cost+dA;
+    if(s.avg_material_cost!=null)s.avg_material_cost=+s.avg_material_cost+dV;
+    if(s.std_material_cost!=null)s.std_material_cost=+s.std_material_cost+dA;
+    Object.values(s.years||{}).forEach(y=>{if(y.act_material_cost!=null)y.act_material_cost=+y.act_material_cost+dA;if(y.avg_material_cost!=null)y.avg_material_cost=+y.avg_material_cost+dV;});
+    if(s.b_cm_pct!=null&&s.price){Object.assign(s,feeBreak(s,s.price));s.cost_ratio=s.price?Math.round(s.act_material_cost/s.price*1000)/1000:s.cost_ratio;}});
+  COSTOVR.n_services=n;}
+function costOvrNoteHTML(code){const o=costOvrOf(code);if(!o)return '';
+  return `<div style="margin:6px 0;padding:8px 10px;border:1px solid #f0c36d;background:#fff8e6;border-radius:10px;font-size:12.5px">📌 <b>ต้นทุนกำหนดเอง ฿${F2(o.unit)}/${esc(o.uom||'หน่วย')}</b>${o.ref?' จาก <a href="#" data-po="'+esc(o.ref)+'" data-pocode="'+esc(code)+'">'+esc(o.ref)+'</a>':''} — ${esc(o.formula||'')}
+    ${o.old&&o.old.latest?'<br><span class="hint" style="margin:0">เดิม JO ล่าสุด ฿'+F2(o.old.latest)+(o.old.avg&&o.old.avg!==o.old.latest?' · เฉลี่ย ฿'+F2(o.old.avg):'')+' — ใช้ค่านี้แทนทุกฐานต้นทุน (JO / Standard / Odoo) · ก่อน VAT ฿'+F2(o.ex)+' เมื่อฐาน Odoo ไม่ติ๊ก VAT</span>':''}
+    ${o.note?'<br><span class="hint" style="margin:0">'+esc(o.note)+'</span>':''}<br><span class="hint" style="margin:0">ตัวเลข JO ด้านล่าง = ราคาเบิกจริงในคลัง (ไม่ได้แก้) · ต้นทุนที่ใช้คำนวณ = ฿${F2(o.unit)} · ระวัง: วัสดุอื่นใน PO เดียวกัน (เช่น Pad/Fluid/Gas) รวมอยู่ในราคานี้แล้ว อย่าบันทึกเป็น BOM เสริมซ้ำ · แก้/ยกเลิก: <code>cost_override.csv</code> (apply=N) แล้ว <code>.\\RUN.bat</code></span></div>`;}
+function svcCostOvrHTML(s){return s&&s.cost_ovr?(s.cost_ovr.codes||[]).map(costOvrNoteHTML).join(''):'';}
 function priceOfBasis(code,b){const p=(DATA.products||{})[code]||{};const j=(JOSTAT&&JOSTAT[code])||{};
   switch(b){case 'act':return p.latest>0?p.latest:null;case 'avg':return p.avg>0?p.avg:null;case 'avgp':return j.avgp>0?j.avgp:(p.avg>0?p.avg:null);
     case 'mode':return j.mode>0?j.mode:null;case 'med':return j.med>0?j.med:null;case 'max':return (j.max>0?j.max:(p.max>0?p.max:null));
@@ -2776,144 +2877,7 @@ function toggleLineBasis(sid,key,to){const s=byId(sid);const auto=lineBasisInfo(
   if(auto&&auto.basis===to)delete lineBasisLocal[sid][key];else lineBasisLocal[sid][key]=to;
   if(!Object.keys(lineBasisLocal[sid]).length)delete lineBasisLocal[sid];saveLineBasis();}
 
-// ============ 🤖 AI command promo builder (2026-09-24) ============
-// Not a generative model — a rule-based text parser + the same fuzzy name matcher attachSuggest uses
-// (hay = name+alt+code, exact substring first, then edit-distance). Reads one free-text command, pulls
-// out service names / qty / free units / price / company / group / category, matches each service name
-// against the live catalogue, and lets the owner confirm or fix each match before it becomes a package.
-const AI_UNIT_WORDS=['ขวด','หน่วย','units','unit','ครั้ง','cc','ml','จุด','เข็ม','shots','shot','ชิ้น','หลอด','กล่อง','แอมพูล','ampoule','ampule','โดส','dose','doses','เม็ด','แผง','syringe','syringes'];
-const AI_UNIT_RE=new RegExp('\\b(?:'+AI_UNIT_WORDS.join('|')+')\\b','i');
-const AI_QTY_RE=new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:'+AI_UNIT_WORDS.join('|')+')?','i');
-let AI_PARSE=null;
-function aiHay(it){if(it._h==null)it._h=(it.name+' '+(it.alt||'')+' '+it.code+' '+it.code.replace(/[-\s]/g,'')).toLowerCase();return it._h;}
-function aiBestMatch(q,pool){
-  q=(q||'').trim().toLowerCase(); if(!q)return null;
-  const terms=q.split(/\s+/).filter(Boolean); if(!terms.length)return null;
-  const hits=pool.filter(it=>terms.every(tm=>aiHay(it).includes(tm)));
-  if(hits.length){hits.sort((a,b)=>{const an=a.name.toLowerCase().startsWith(q)?0:1,bn=b.name.toLowerCase().startsWith(q)?0:1;return an-bn||b.w-a.w;});return {item:hits[0],conf:'exact'};}
-  const scored=[];
-  for(const it of pool){
-    const nm=it.name.toLowerCase(), all=aiHay(it);
-    let dist=0, ok=true;
-    for(const tm of terms){
-      const tol=fuzzTol(tm); if(!tol){ok=false;break;}
-      let d=nearDist(nm,tm); if(d>tol){const d2=nearDist(all,tm); if(d2>tol){ok=false;break;} d=d2;}
-      dist+=d;}
-    if(ok)scored.push([dist,-it.w,it]);}
-  scored.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  return scored.length?{item:scored[0][2],conf:'fuzzy'}:null;
-}
-// Parses one comma/กับ/และ-separated chunk into 1-2 items. "ซื้อ 2 แถม 1" (a bare number right after แถม) is the
-// SAME item bought at a buy-N-get-M-free rate; "…แถม Dressing Set 1" (a name after แถม) means a DIFFERENT item
-// is the free gift, so the chunk is split in two at that word — otherwise the whole chunk (both names) collapsed
-// into one bogus free item, e.g. "Skinvive 1 ขวด แถม Dressing Set 1" became one item named "Skinvive Dressing Set 1".
-function aiParseSegment(seg0){
-  let seg=' '+seg0+' ';
-  const bm=seg.match(/(?:ซื้อ\s*)?(\d+(?:\.\d+)?)\s*(?:[ก-๙]*)?\s*แถม\s*(\d+(?:\.\d+)?)\b/);
-  if(bm){
-    const paid=+bm[1],freeN=+bm[2],qty=paid+freeN;
-    seg=seg.replace(bm[0],' ').replace(/ซื้อ/g,' ').replace(AI_UNIT_RE,' ').replace(/\s+/g,' ').trim();
-    return seg&&qty>0?[{query:seg,qty,free:freeN}]:[];
-  }
-  const fi=seg.search(/แถม|ฟรี|รับฟรี|free/i);
-  if(fi>=0){
-    const out=[];
-    let before=seg.slice(0,fi).trim();
-    if(before){const qm=before.match(AI_QTY_RE);const paid=qm?+qm[1]:1;before=(qm?before.replace(qm[0],' '):before).replace(AI_UNIT_RE,' ').replace(/\s+/g,' ').trim();
-      if(before&&paid>0)out.push({query:before,qty:paid,free:0});}
-    let after=seg.slice(fi).replace(/แถม|ฟรี|รับฟรี|free/gi,' ');
-    const qm2=after.match(AI_QTY_RE);const freeQ=qm2?+qm2[1]:1;after=(qm2?after.replace(qm2[0],' '):after).replace(AI_UNIT_RE,' ').replace(/\s+/g,' ').trim();
-    if(after&&freeQ>0)out.push({query:after,qty:freeQ,free:freeQ});
-    return out;
-  }
-  const qm=seg.match(AI_QTY_RE);const paid=qm?+qm[1]:1;
-  seg=(qm?seg.replace(qm[0],' '):seg).replace(AI_UNIT_RE,' ').replace(/\s+/g,' ').trim();
-  return seg&&paid>0?[{query:seg,qty:paid,free:0}]:[];
-}
-function aiParseCommand(text){
-  let t=' '+(text||'').trim()+' '; const out={name:null,co:null,grp:null,cat:null,price:null,items:[]};
-  let m=t.match(/(?:ราคา|ขาย|ตั้งราคา)\s*(?:ที่|ขาย)?\s*[:\-]?\s*฿?\s*([\d][\d,]*(?:\.\d+)?)/);
-  if(m){out.price=+m[1].replace(/,/g,'');t=t.replace(m[0],' ');}
-  m=t.match(/บริษัท\s*[:\-]?\s*(SLC|Lumie)/i);
-  if(m){out.co=/lumie/i.test(m[1])?'Lumie':'SLC';t=t.replace(m[0],' ');}
-  // partner subsidy: "CardX จ่ายคืน 5000", "พันธมิตรคืน 3,000", "ธนาคารออกค่าของแถม 2000"
-  m=t.match(/([A-Za-z][A-Za-z0-9&. ]{1,30}|พันธมิตร|ธนาคาร|บัตรเครดิต|partner)\s*(?:จ่ายคืน|จ่าย|คืน|ออก|สนับสนุน|ซับ|subsid\w*|reimburse\w*)\s*(?:ให้|เรา|ค่าของแถม|ส่วนลด)?\s*฿?\s*([\d][\d,]*(?:\.\d+)?)/i);
-  if(m){out.partner=+m[2].replace(/,/g,'');const nm=m[1].trim();out.partnerName=/^(พันธมิตร|ธนาคาร|บัตรเครดิต|partner)$/i.test(nm)?'':nm;t=t.replace(m[0],' ');}
-  m=t.match(/กลุ่ม(?:โปร)?\s*[:\-]?\s*([^\n,]+?)(?=\s(?:ราคา|บริษัท|ประเภท|ชื่อโปร|ชื่อ)\b|$)/);
-  if(m&&m[1].trim()){out.grp=m[1].trim();t=t.replace(m[0],' ');}
-  m=t.match(/ประเภท\s*[:\-]?\s*([^\n,]+?)(?=\s(?:ราคา|บริษัท|กลุ่ม|ชื่อโปร|ชื่อ)\b|$)/);
-  if(m&&m[1].trim()){out.cat=m[1].trim();t=t.replace(m[0],' ');}
-  m=t.match(/ชื่อ(?:โปร)?\s*[:\-]?\s*([^\n,]+?)(?=\s(?:ราคา|บริษัท|กลุ่ม|ประเภท)\b|$)/);
-  if(m&&m[1].trim()){out.name=m[1].trim();t=t.replace(m[0],' ');}
-  t=t.replace(/อยาก(จะ)?ได้|ต้องการ|ทำโปร|สร้างโปร|ขอโปร|โปรโมชั่น|โปร(?!ฟ)|แพ็กเกจ/g,' ');
-  const segs=t.split(/,|\n|\+| กับ | และ | รวมกับ | พร้อม | บวก /).map(s=>s.trim()).filter(Boolean);
-  for(const seg0 of segs)out.items.push(...aiParseSegment(seg0));
-  return out;
-}
-function aiRunCommand(){
-  const ta=document.getElementById('aiCmdInput'); if(!ta||!ta.value.trim()){toast('พิมพ์คำสั่งก่อนนะ เช่น "Sculptra 2 ขวด ราคา 20000"');return;}
-  const parsed=aiParseCommand(ta.value);
-  const co=parsed.co||simCo();
-  const pool=SVC.filter(s=>s.has_bom||s.price>0).map(s=>({key:s.service_id,name:s.service_name,code:s.service_id,
-    alt:(s.machine||'')+' '+coOfSvc(s),w:(s.revenue||0)+(coOfSvc(s)===co?1e12:0),_svc:s}));
-  parsed.results=parsed.items.map(it=>{const m=aiBestMatch(it.query,pool);return {...it,match:m?m.item._svc:null,conf:m?m.conf:'none'};});
-  AI_PARSE=parsed; renderAiBox();
-}
-function renderAiBox(){
-  const box=document.getElementById('aiBox'); if(!box)return;
-  if(!AI_PARSE){box.hidden=true;return;}
-  const p=AI_PARSE; box.hidden=false;
-  const badge=c=>c==='exact'?'<span class="tag" style="background:var(--mint,#d7f5e6)">✓ ตรง</span>'
-    :c==='fuzzy'?'<span class="tag" style="background:var(--peach,#ffe6cf)">🔍 ใกล้เคียง — เช็คก่อนใช้</span>'
-    :c==='manual'?'<span class="tag" style="background:var(--sky,#dff0ff)">✎ เลือกเอง</span>'
-    :'<span class="tag" style="background:#ffd9d9">✕ ไม่พบ — พิมพ์ค้นหาเอง</span>';
-  const rows=p.results.map((r,i)=>`<div class="aiRow" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair);flex-wrap:wrap">
-      <div style="flex:1;min-width:160px"><b>${esc(r.query)}</b>${r.free?' 🎁 แถม '+F2(r.free):''} <span class="hint">× ${F2(r.qty)}</span></div>
-      <div style="flex:2;min-width:220px">${badge(r.conf)} ${r.match?esc(r.match.service_name)+' <span class="hint">'+esc(r.match.service_id)+' · ฿'+F0(r.match.price||0)+'</span>':'<input type="text" class="aiFix" data-i="'+i+'" placeholder="พิมพ์ชื่อ/รหัสบริการที่ถูกต้อง แล้วกด Enter" style="width:100%;padding:4px 6px">'}</div>
-      <button class="btn mini" data-aidrop="${i}" title="ตัดรายการนี้ออก">✕</button>
-    </div>`).join('')||'<div class="hint">ไม่พบชื่อบริการในคำสั่งนี้เลย ลองพิมพ์ชื่อบริการให้ชัดขึ้น</div>';
-  box.innerHTML=`<div style="margin-bottom:8px">🤖 อ่านคำสั่งได้ดังนี้: ${p.name?'ชื่อโปร <b>'+esc(p.name)+'</b> · ':''}${p.co?'บริษัท <b>'+p.co+'</b> · ':''}${p.grp?'กลุ่ม <b>'+esc(p.grp)+'</b> · ':''}${p.cat?'ประเภท <b>'+esc(p.cat)+'</b> · ':''}${p.price?'ราคา <b>฿'+F0(p.price)+'</b>':''}${p.partner?' · 🤝 '+(p.partnerName?esc(p.partnerName)+' ':'พันธมิตร')+'จ่ายคืน <b>฿'+F0(p.partner)+'</b>':''}</div>
-    <div>${rows}</div>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="aiUseReplace">✅ ใช้ (แทนที่แพ็กเกจปัจจุบัน)</button>
-      <button class="btn ghost" id="aiUseAppend">➕ เพิ่มเข้าแพ็กเกจปัจจุบัน</button>
-      <button class="btn ghost" id="aiClear">✕ ล้าง</button>
-    </div>`;
-  box.querySelectorAll('.aiFix').forEach(inp=>{
-    const i=+inp.dataset.i;
-    const pick=()=>{const q=inp.value.trim().toLowerCase(); if(!q)return;
-      const hit=SVC.find(s=>s.service_id.toLowerCase()===q)||aiBestMatch(q,SVC.filter(s=>s.has_bom||s.price>0).map(s=>({key:s.service_id,name:s.service_name,code:s.service_id,alt:s.machine||'',w:s.revenue||0,_svc:s})))?.item;
-      const s=hit&&hit._svc?hit._svc:hit;
-      if(s){AI_PARSE.results[i].match=s;AI_PARSE.results[i].conf='manual';renderAiBox();}else toast('ไม่พบบริการนี้');};
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pick();}});
-    inp.addEventListener('blur',pick);
-  });
-  box.querySelectorAll('[data-aidrop]').forEach(b=>b.onclick=()=>{AI_PARSE.results.splice(+b.dataset.aidrop,1);renderAiBox();});
-  document.getElementById('aiUseReplace').onclick=()=>aiApply(true);
-  document.getElementById('aiUseAppend').onclick=()=>aiApply(false);
-  document.getElementById('aiClear').onclick=()=>{AI_PARSE=null;document.getElementById('aiCmdInput').value='';renderAiBox();};
-}
-function aiApply(replace){
-  const p=AI_PARSE; if(!p)return;
-  const ok=p.results.filter(r=>r.match);
-  if(!ok.length){toast('ยังไม่มีบริการที่จับคู่ได้ ลองแก้คำค้นหาก่อน');return;}
-  if(replace){simItems=[];simProds=[];priceManual=false;setPartner(0,'');}
-  ok.forEach(r=>{const s=r.match; const fd=feeDefaults(s);
-    simItems.push({id:s.service_id,qty:r.qty,visits:null,free:r.free||0,premium:0,baseOverride:null,
-      feePct:fd.dfPct,comPct:fd.comPct,feeBaht:fd.baht,nurse:fd.nurse||0,therapist:fd.therapist||0,dfNet:!!fd.dfNet});});
-  if(p.name)document.getElementById('promoName').value=p.name;
-  if(p.co)setSimCo(p.co);
-  if(p.grp)setSimGrp(p.grp);
-  if(p.cat){const el=document.getElementById('promoCat'); if(el)el.value=p.cat;}
-  renderSimLines();
-  if(p.price){priceManual=true;const el=document.getElementById('pkgPrice'); if(el)el.value=p.price;}
-  if(p.partner)setPartner(p.partner,p.partnerName||'');
-  renderSim();
-  const skipped=p.results.length-ok.length;
-  AI_PARSE=null;document.getElementById('aiCmdInput').value='';renderAiBox();
-  toast('🤖 สร้างโปรจากคำสั่งแล้ว ('+ok.length+' บริการ'+(skipped?', ข้าม '+skipped+' รายการที่ยังไม่จับคู่':'')+') — ตรวจ CM ด้านล่างได้เลย');
-}
-// ==================================================================
+// 🤖 AI one-sentence promo builder REMOVED 2026-10-06 (owner: "เอา Feature สั่งโปรด้วยประโยคเดียวออกไป มันไม่ได้ใช้")
 
 function initSim(){
   // live suggestion dropdowns (substring match on name OR code, any position — e.g. "6D" finds "SLC 6D Spiral…")
@@ -2928,13 +2892,14 @@ function initSim(){
   attachSuggest('simSearch','simSug',svcPool,key=>{const s=byId(key);const fd=feeDefaults(s);
     simItems.push({id:s.service_id,qty:1,premium:0,baseOverride:null,feePct:fd.dfPct,comPct:fd.comPct,feeBaht:fd.baht,nurse:fd.nurse||0,therapist:fd.therapist||0,dfNet:!!fd.dfNet});renderSimLines();});
   attachSuggest('prodSearch','prodSug',prodPool,key=>{simProds.push(newProd(key));renderProdLines();},
-    {empty:q=>` — สินค้าบางรหัสไม่มีชื่อยี่ห้อในไฟล์ JO <button class="btn mini" id="sugAddName" style="margin-left:6px">📇 ใส่ชื่อสินค้า</button>`,
-     emptyWire:(box,q)=>{const b=box.querySelector('#sugAddName');if(b)b.onmousedown=e=>{e.preventDefault();openNameBox(q);};}});
+    {empty:q=>` <button class="btn mini" id="sugAddCus" style="margin-left:6px" title="สินค้าที่ยังไม่มีรหัสในระบบ — ใช้ชื่อที่พิมพ์ ใส่ต้นทุน/ราคาขายเองในการ์ด">✎ เพิ่มเป็นสินค้าไม่มีรหัส</button> หรือ รหัสที่ไม่มีชื่อยี่ห้อในไฟล์ JO <button class="btn mini ghost" id="sugAddName" style="margin-left:4px">📇 ใส่ชื่อสินค้า</button>`,
+     emptyWire:(box,q)=>{const b=box.querySelector('#sugAddName');if(b)b.onmousedown=e=>{e.preventDefault();openNameBox(q);};
+       const c=box.querySelector('#sugAddCus');if(c)c.onmousedown=e=>{e.preventDefault();const code=addCustomProd(q,0);const it=newProd(code);it.sellFix=0;simProds.push(it);
+         const inp=document.getElementById('prodSearch');if(inp)inp.value='';box.hidden=true;renderProdLines();toast('✎ เพิ่ม "'+q+'" — ใส่ต้นทุน/ชิ้น และราคาขาย/ชิ้น ในการ์ด');};}});
   document.getElementById('addProd').onclick=addProd;
   document.getElementById('prodNames').onclick=()=>openNameBox('');
   document.getElementById('vsubBtn').onclick=openVSub;
   document.getElementById('addSvc').onclick=addSim;
-  document.getElementById('aiRunBtn').onclick=aiRunCommand;
   // 📦 package picker — every saved promo (PRM-… + the imported Lumie LUM-… packages) by name / id / company / cat / grp
   const pkgPool=()=>promoLog.map(p=>({key:p.id,name:p.name||p.id,code:p.id,alt:[coOf(p),p.cat||'',p.grp||'',(p.items||[]).map(i=>i.name).join(' ')].join(' '),
     meta:`${p.grp?'📦 '+cut(p.grp,18)+' · ':''}${coOf(p)}${p.cat?' · '+cut(p.cat,16):''} · ฿${F0(p.price)} · CM ${(p.cmp*100).toFixed(0)}% · ${p.status||''}`,w:(Date.parse(p.updated||p.created||0)||0)+(p.grp&&p.grp===simGrp()?1e13:0)}));
@@ -2944,7 +2909,8 @@ function initSim(){
   document.getElementById('promoGrp').addEventListener('input',renderPkgChips);
   initPartner();
 
-  ['othPct'].forEach(id=>document.getElementById(id).addEventListener('input',renderSim));
+  ['othPct','agPct'].forEach(id=>document.getElementById(id).addEventListener('input',renderSim));
+  document.getElementById('agOn').addEventListener('change',()=>{syncAG();renderSim();});
   const pg=document.getElementById('promoGrp');if(pg){pg.addEventListener('input',renderGrpBox);pg.addEventListener('change',renderGrpBox);}
   const pn=document.getElementById('promoName');if(pn)pn.addEventListener('input',renderGrpBox);
   const cs=document.getElementById('chanSeg');
@@ -3079,7 +3045,7 @@ function renderSimLines(){
       : `<div class="cost" title="ฐาน ${BASIS_LBL[basis]} · JO ล่าสุด ${F2(s.act_material_cost)} · เฉลี่ยปี ${F2(s.avg_material_cost)} · Standard ${F2(s.std_material_cost)}${sp.sess>0?' · ต่อหน่วย ฿'+F2(sp.unitC)+' + ของใช้ต่อครั้ง ฿'+F2(sp.sess):''}">${C2(sp.uc)}${visitsOf(it)!==it.qty&&sp.sess>0?' <span class="hint" title="เฉลี่ยหลังคิดของใช้ต่อครั้ง">avg</span>':''}</div>`;
     return `<div class="svcard">
       <div class="top"><div class="nm" title="${esc(s.service_name)}">${esc(s.service_name)}${noData?' ⚠️':''}
-        <span class="tag" style="font-weight:400">· ${esc(s.service_id)}</span>${poBadge(s)}${vsubSave(s)?'<span class="tag" style="color:#0d7a5a;font-weight:600" title="มีวัสดุที่ Vendor แถม — ต้นทุนลดลง '+(vsubSave(s)*100).toFixed(1)+'% (ตั้งค่าที่ปุ่ม 🎁 Vendor แถม)">🎁 Vendor −'+(vsubSave(s)*100).toFixed(0)+'%</span>':''}${s.custom?'<span class="tag" style="color:var(--teal);font-weight:600" title="บริการที่พิมพ์เอง — ไม่มีในแคตตาล็อก ราคา/ต้นทุนใส่เอง">✎ กำหนดเอง</span>':''}${s.company==='Lumie'?'<span class="tag" style="color:var(--teal);font-weight:600" title="แคตตาล็อก Lumie — ต้นทุน '+esc((s.lumie||{}).cost_src_note||'')+'">🏢 Lumie</span>':''}${fd.src&&fd.src!=='default'?'<span class="feesrc">'+esc(fd.src)+'</span>':''}${ovrFor(s.service_id).length?'<span class="tag" style="color:var(--teal)" title="BOM เสริมที่บันทึกในเครื่องนี้ (ยังไม่รัน RUN.bat)">📝 +฿'+F2(localOvrCost(s.service_id))+' BOM เสริม</span>':''}${s.bom_source==='overrides'?'<span class="tag">BOM จาก overrides</span>':''}${s.unit_adj?'<span class="tag" title="'+esc(s.unit_adj.reason||'')+'">🔧 '+(s.unit_adj.mode==='divide'?'÷'+F0(s.unit_adj.divisor):s.unit_adj.mode==='per_session'?'ต่อครั้ง÷'+F0(s.unit_adj.units_per_line):s.unit_adj.mode)+'</span>':''}${uw?'<span class="tag" style="color:var(--crit);border-color:var(--crit)" title="'+uw.msg+'">⚠ หน่วย BOM = '+F2(uw.bomQty)+' '+esc(uw.unit)+'</span>':''}</div>
+        <span class="tag" style="font-weight:400">· ${esc(s.service_id)}</span>${poBadge(s)}${vsubSave(s)?'<span class="tag" style="color:#0d7a5a;font-weight:600" title="มีวัสดุที่ Vendor แถม — ต้นทุนลดลง '+(vsubSave(s)*100).toFixed(1)+'% (ตั้งค่าที่ปุ่ม 🎁 Vendor แถม)">🎁 Vendor −'+(vsubSave(s)*100).toFixed(0)+'%</span>':''}${s.cost_ovr?'<span class="tag" style="color:#a46a00;border-color:#f0c36d;font-weight:600" title="ต้นทุนวัสดุกำหนดเองจาก cost_override.csv — '+esc((s.cost_ovr.codes||[]).map(c=>{const o=costOvrOf(c)||{};return c+' ฿'+F2(o.unit)+' ('+(o.ref||'')+')';}).join(', '))+' · กด ที่มา ดูสูตร">📌 ต้นทุน '+esc((costOvrOf(s.cost_ovr.codes[0])||{}).ref||'กำหนดเอง')+'</span>':''}${s.custom?'<span class="tag" style="color:var(--teal);font-weight:600" title="บริการที่พิมพ์เอง — ไม่มีในแคตตาล็อก ราคา/ต้นทุนใส่เอง">✎ กำหนดเอง</span>':''}${s.company==='Lumie'?'<span class="tag" style="color:var(--teal);font-weight:600" title="แคตตาล็อก Lumie — ต้นทุน '+esc((s.lumie||{}).cost_src_note||'')+'">🏢 Lumie</span>':''}${fd.src&&fd.src!=='default'?'<span class="feesrc">'+esc(fd.src)+'</span>':''}${ovrFor(s.service_id).length?'<span class="tag" style="color:var(--teal)" title="BOM เสริมที่บันทึกในเครื่องนี้ (ยังไม่รัน RUN.bat)">📝 +฿'+F2(localOvrCost(s.service_id))+' BOM เสริม</span>':''}${s.bom_source==='overrides'?'<span class="tag">BOM จาก overrides</span>':''}${s.unit_adj?'<span class="tag" title="'+esc(s.unit_adj.reason||'')+'">🔧 '+(s.unit_adj.mode==='divide'?'÷'+F0(s.unit_adj.divisor):s.unit_adj.mode==='per_session'?'ต่อครั้ง÷'+F0(s.unit_adj.units_per_line):s.unit_adj.mode)+'</span>':''}${uw?'<span class="tag" style="color:var(--crit);border-color:var(--crit)" title="'+uw.msg+'">⚠ หน่วย BOM = '+F2(uw.bomQty)+' '+esc(uw.unit)+'</span>':''}</div>
         <div class="acts">${s.custom?'':`<button class="btn ghost mini" data-prov="${i}" title="ดูที่มาต้นทุนจาก JO">ที่มา</button>`}<button class="btn ghost mini" data-del="${i}">✕</button></div></div>
       <div class="fields">
         ${s.custom?`<div class="fld2"><label title="ราคาขายปกติต่อหน่วยของบริการที่พิมพ์เอง — ใช้ปันส่วนรายได้และตั้งราคาแพ็กเกจอัตโนมัติ">ราคาขาย/หน่วย ฿</label><input type="number" value="${s.price||0}" data-i="${i}" data-f="cprice" step="10" min="0"></div>`:''}
@@ -3089,7 +3055,6 @@ function renderSimLines(){
         <div class="fld2"><label>ต้นทุน/หน่วย (${BASIS_LBL[basis]})</label>${costCell}</div>
         <div class="fld2"><label title="ค่าแพทย์อย่างเดียว — ${esc(fd.note)}">DF %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??0}" data-i="${i}" data-f="feePct" step="0.5" title="${esc(fd.note)} · ที่มา ${esc(fd.src)}"></span></div>
         <div class="fld2"><label title="ค่าแนะนำ (referral) + ค่าเปิดคอส + commission/agency/ค่าดูแล รวมกัน — คิดจากรายได้ปันส่วนเต็ม ไม่หัก Inv แม้จะติ๊ก 'หัก Inv' เพราะค่าแนะนำเป็นส่วนแบ่งจากเงินที่ลูกค้าจ่าย">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.comPct??0}" data-i="${i}" data-f="comPct" step="0.5" title="${esc(fd.note)} · ที่มา ${esc(fd.src)}"></span></div>
-        <div class="fld2" title="ขายใน JO กี่ครั้ง — ใช้ดูว่าบริการนี้ขายได้จริงไหมก่อนตัดสินใจให้โปร"><label>ขายใน JO (ครั้ง)</label><div class="cost">${F0(joCounts(s).cur.n)}<span class="hint" style="font-weight:400"> JO · ${F0(joCounts(s).cur.u)} หน่วย${yearMode!=='all'?' · ทุกปี '+F0(joCounts(s).all.n):''}</span></div></div>
         ${(+it.feeBaht||0)>0?`<div class="fld2" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:6px"><span class="hint" style="margin:0;color:var(--crit)" title="${esc(fd.note)}">⚠ master มีค่าคงที่ ฿${F2(it.feeBaht)}/หน่วย (ค่ามือ/TF) ถูกคิดอยู่ — แพทย์ใช้ DF % อย่างเดียว</span><button class="btn ghost mini" data-clrbaht="${i}">ล้างเป็น 0</button></div>`:''}
         <div class="fld2"><label title="ค่าพยาบาล ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 ใส่เองเมื่อแพ็กเกจนี้มีจริง${fd.hasNurse?' ⚠ master ใส่ค่าพยาบาลไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.nurseNote)+') ระวังคิดซ้ำ':''}">Nurse ฿/หน่วย${fd.hasNurse?' <span class="hint" style="color:var(--crit)" title="master รวมไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.nurse??0}" data-i="${i}" data-f="nurse" step="10" min="0"></span></div>
         <div class="fld2"><label title="ค่ามือ therapist ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 (ชีต ค่ามือTX ในไฟล์ DF master แยกตามชื่อหัตถการ ยังไม่ได้ผูกกับรหัสบริการ จึงต้องใส่เอง)${fd.hasTx?' ⚠ master ใส่ Tx ไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.txNote)+') ระวังคิดซ้ำ':''}">Therapist ฿/หน่วย${fd.hasTx?' <span class="hint" style="color:var(--crit)" title="master รวม Tx ไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.therapist??0}" data-i="${i}" data-f="therapist" step="10" min="0"></span></div>
@@ -3133,19 +3098,32 @@ function addProd(){
   let code=v.split('·')[0].trim(); let p=prodOf(code);
   if(!p){const q=code.toLowerCase(); const P=Object.entries(DATA.products||{});
     const hay=([c,x])=>(prodName(c,x)+' '+prodHay(c,x)+' '+c+' '+c.replace(/[-\s]/g,'')).toLowerCase();
-    const hit=P.find(([c])=>c.toLowerCase()===q)||P.find(([c])=>c.toLowerCase().startsWith(q))||P.find(e=>hay(e).includes(q))
-      ||(fuzzTol(q)?P.map(e=>[nearDist(hay(e),q),e]).filter(x=>x[0]<=fuzzTol(q)).sort((a,b)=>a[0]-b[0]).map(x=>x[1])[0]:null);
+    // no fuzzy guess here (2026-10-06): typed text that matches nothing exactly becomes a ✎ no-code product instead of a
+    // silently picked look-alike — the dropdown still shows the fuzzy suggestions to click.
+    const hit=P.find(([c])=>c.toLowerCase()===q)||P.find(([c])=>c.toLowerCase().startsWith(q))||P.find(e=>hay(e).includes(q));
     if(hit){code=hit[0];p=hit[1];}}
-  if(!p){openNameBox(v);return;}
+  if(!p){code=addCustomProd(v,0);const it=newProd(code);it.sellFix=0;simProds.push(it);document.getElementById('prodSearch').value='';renderProdLines();
+    toast('✎ เพิ่ม "'+v+'" เป็นสินค้าที่ไม่มีรหัส — ใส่ต้นทุน/ชิ้น และราคาขาย/ชิ้น ในการ์ดได้เลย');return;}
   simProds.push(newProd(code));
   document.getElementById('prodSearch').value='';renderProdLines();
 }
 function renderProdLines(){
   const box=document.getElementById('prodLines');
   box.innerHTML=simProds.map((it,i)=>{const p=prodOf(it.code);const c0=prodCost(p);const c=prodUnitCost(it);const sell=prodSell(it);const mk=c?((sell/c-1)*100):0;
+    if(p&&p.custom)return `<div class="svcard" style="border-left:3px solid var(--s-oth)">
+      <div class="top"><div class="nm" title="สินค้าที่ไม่มีรหัสในระบบ — พิมพ์ชื่อเอง ราคาใส่เอง">🛍 ${esc(cut(p.name,44))} <span class="tag" style="color:var(--teal);font-weight:600">✎ ไม่มีรหัส · ใส่ราคาเอง</span></div>
+        <div class="acts"><button class="btn ghost mini" data-pdel="${i}">✕</button></div></div>
+      <div class="fields">
+        <div class="fld2" style="grid-column:span 2"><label>ชื่อสินค้า</label><input type="text" value="${esc(p.name)}" data-i="${i}" data-f="cname"></div>
+        <div class="fld2"><label>จำนวน</label><input type="number" value="${it.qty}" data-i="${i}" data-f="qty" step="1"></div>
+        <div class="fld2"><label title="ต้นทุนต่อชิ้น (บาท) — ใส่เอง">ต้นทุน/ชิ้น ฿</label><input type="number" value="${+p.cost||0}" data-i="${i}" data-f="ccost" step="any" min="0"></div>
+        <div class="fld2"><label title="ราคาที่ขายลูกค้าต่อชิ้น (บาท) — ใส่เอง ใช้ปันส่วนรายได้ในแพ็กเกจ">ราคาขาย/ชิ้น ฿</label><input type="number" value="${it.sellFix!=null?it.sellFix:F2(sell).replace(/,/g,'')}" data-i="${i}" data-f="csell" step="any" min="0"></div>
+        <div class="fld2"><label>Markup</label><div class="cost" style="color:var(--teal);font-weight:700">${c?(mk>=0?'+':'')+mk.toFixed(1)+'%':'—'}</div></div>
+        <div class="fld2"><label title="ค่าแนะนำ (DF) + commission เป็น % ของรายได้ปันส่วน — Q2 Product Sale ใช้ 5% + 10%">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??PROD_FEE_DEFAULT}" data-i="${i}" data-f="feePct" step="0.5"></span></div>
+      </div></div>`;
     return `<div class="svcard" style="border-left:3px solid var(--s-oth)">
       <div class="top"><div class="nm" title="${esc(prodName(it.code,p))}${prodSubName(it.code,p)?' · '+esc(prodSubName(it.code,p)):''}">🛍 ${esc(cut(prodName(it.code,p),44))}${prodSubName(it.code,p)?' <span class="hint" style="font-weight:400">'+esc(cut(prodSubName(it.code,p),32))+'</span>':''}${prodNameless(it.code)?' <button class="btn ghost mini" data-pname="'+i+'" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของรหัสนี้ — ใส่ชื่อเองเพื่อให้ค้นหาเจอ">📇 ใส่ชื่อ</button>':''}
-        <span class="tag" style="font-weight:400">· ${esc(it.code)}</span> <span class="tag" title="หน่วยนับใน JO/Odoo">หน่วย: ${esc(p.uom||'—')}</span> ${p.latest_date?'<span class="tag" title="วันที่ JO ล่าสุด">JO ล่าสุด '+esc(p.latest_date)+'</span>':'<span class="tag" title="ยังไม่เคยเบิกผ่าน JO ปีนี้ — ต้นทุนจาก Odoo standard cost">ไม่มี JO</span>'} ${p.list_price>0?'<span class="tag" style="color:var(--teal)" title="ราคาขายตั้งใน Odoo (list price) — ระบบตั้ง Markup ฿ ให้ราคาขายเท่านี้ก่อน แก้ได้">ราคา Odoo ฿'+F0(p.list_price)+'</span>':''}${p.categ?' <span class="tag">'+esc(cut(p.categ,24))+'</span>':''}</div>
+        <span class="tag" style="font-weight:400">· ${esc(it.code)}</span> <span class="tag" title="หน่วยนับใน JO/Odoo">หน่วย: ${esc(p.uom||'—')}</span> ${p.latest_date?'<span class="tag" title="วันที่ JO ล่าสุด">JO ล่าสุด '+esc(p.latest_date)+'</span>':'<span class="tag" title="ยังไม่เคยเบิกผ่าน JO ปีนี้ — ต้นทุนจาก Odoo standard cost">ไม่มี JO</span>'} ${p.cost_ovr?'<span class="tag" style="color:#a46a00;border-color:#f0c36d;font-weight:600" title="'+esc(p.cost_ovr.formula||'')+'">📌 ต้นทุน '+esc(p.cost_ovr.ref||'กำหนดเอง')+' ฿'+F2(p.cost_ovr.unit)+'</span> ':''}${p.list_price>0?'<span class="tag" style="color:var(--teal)" title="ราคาขายตั้งใน Odoo (list price) — ระบบตั้ง Markup ฿ ให้ราคาขายเท่านี้ก่อน แก้ได้">ราคา Odoo ฿'+F0(p.list_price)+'</span>':''}${p.categ?' <span class="tag">'+esc(cut(p.categ,24))+'</span>':''}</div>
         <div class="acts"><button class="btn ghost mini" data-pprov="${i}" title="ดูราคาเบิกจาก JO">ที่มา</button><button class="btn ghost mini" data-pdel="${i}">✕</button></div></div>
       <div class="fields">
         <div class="fld2"><label>จำนวน</label><input type="number" value="${it.qty}" data-i="${i}" data-f="qty" step="1"></div>
@@ -3156,7 +3134,12 @@ function renderProdLines(){
         <div class="fld2"><label>ราคาขาย/ชิ้น</label><div class="cost" style="color:var(--teal);font-weight:700" title="ต้นทุน × (1+Markup%) + Markup฿ · markup รวม ${mk.toFixed(1)}%">${F2(sell)}</div></div>
         <div class="fld2"><label title="ค่าแนะนำ (DF) + commission เป็น % ของรายได้ปันส่วน — Q2 Product Sale ใช้ 5% + 10%">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??PROD_FEE_DEFAULT}" data-i="${i}" data-f="feePct" step="0.5"></span></div>
       </div></div>`;}).join('');
-  box.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{simProds[+inp.dataset.i][inp.dataset.f]=+inp.value;renderProdLines();});
+  box.querySelectorAll('input').forEach(inp=>{const f=inp.dataset.f;const it=simProds[+inp.dataset.i];
+    if(f==='cname'){inp.onchange=()=>{const p=prodOf(it.code);const v=inp.value.trim();if(!p||!v)return;p.name=p.alias=v;const c=customProd.find(x=>x.code===it.code);if(c){c.name=v;saveCustomProd();}renderProdLines();};return;}
+    // re-render on CHANGE for the typed-price fields (re-rendering on every keystroke steals focus mid-number); live CM via renderSim
+    if(f==='ccost'){inp.oninput=()=>{setCustomProdCost(it.code,inp.value);if(!priceManual)fillAutoPrice();renderSim();};inp.onchange=()=>renderProdLines();return;}
+    if(f==='csell'){inp.oninput=()=>{it.sellFix=Math.max(0,+inp.value||0);if(!priceManual)fillAutoPrice();renderSim();};inp.onchange=()=>renderProdLines();return;}
+    inp.oninput=()=>{it[f]=+inp.value;renderProdLines();};});
   box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{simProds.splice(+b.dataset.pdel,1);renderProdLines();});
   box.querySelectorAll('[data-pname]').forEach(b=>b.onclick=()=>openNameBox(simProds[+b.dataset.pname].code));
   box.querySelectorAll('[data-pprov]').forEach(b=>b.onclick=()=>openProdProv(simProds[+b.dataset.pprov].code));
@@ -3165,10 +3148,11 @@ function renderProdLines(){
 }
 function prodProvInner(code){
   const p=prodOf(code); if(!p)return '<p class="muted">ไม่มีข้อมูล</p>';
+  if(p.custom)return '<p class="muted" style="margin:8px 0">✎ สินค้าพิมพ์เอง — ต้นทุนและราคาขายใส่เองในการ์ด ไม่มีที่มาจาก JO/Odoo</p>';
   const mo=p.monthly||[]; const vals=mo.map(x=>x[1]||0); const mx=Math.max(...vals,1), mn=Math.min(...vals.filter(v=>v>0),mx);
   const spark=mo.length?`<div class="row" style="gap:4px;align-items:flex-end;margin-top:6px;flex-wrap:wrap">${mo.map((x,i)=>{const hgt=mx>mn?8+32*((x[1]-mn)/(mx-mn)):24;const last=i===mo.length-1;return `<div title="${x[0]}: ฿${F2(x[1])}/หน่วย" style="text-align:center;font-size:10px;color:var(--ink-3)"><div style="width:34px;height:${hgt.toFixed(0)}px;border-radius:4px 4px 0 0;background:${last?'var(--teal)':'var(--s-inv)'};opacity:${last?1:.55}"></div><div style="font-family:var(--mono);font-size:10px;color:var(--ink-2)">${x[1]<100?F2(x[1]):F0(x[1])}</div><div>${x[0].slice(2).replace('-','/')}</div></div>`;}).join('')}</div>`:'';
   const jos=(p.latest_jos||[]).map(j=>`<div class="jorow" data-jo="${esc(j[0])}" data-hi="${esc(code)}" style="cursor:${(DATA.jo_lines||{})[j[0]]?'pointer':'default'}"><span class="l"><span class="caret">${(DATA.jo_lines||{})[j[0]]?'▸':'·'}</span> ${esc(j[0])} <span class="hint">${esc(j[1]||'')}</span></span><span class="tabnum">${F2(j[2])}</span><span class="tabnum">${j[3]==null?'—':F2(j[3])}/หน่วย</span></div><div class="jodetail" hidden></div>`).join('');
-  return `<div style="margin:8px 0;padding:10px 12px;background:var(--surface-2);border:1px solid var(--hair);border-radius:12px">
+  return costOvrNoteHTML(code)+`<div style="margin:8px 0;padding:10px 12px;background:var(--surface-2);border:1px solid var(--hair);border-radius:12px">
     <div class="row" style="justify-content:space-between"><b>${esc(prodName(code,p))}</b><span class="tag">${esc(code)} · ${esc(p.uom||'')}</span></div>
     ${prodSubName(code,p)||prodNameSrc(code,p)?`<div class="hint" style="margin-top:2px">${prodSubName(code,p)?'ชื่อในไฟล์ JO: '+esc(prodSubName(code,p)):''}${prodNameSrc(code,p)?' · ชื่อยี่ห้อจาก '+esc(prodNameSrc(code,p)):''}</div>`:''}
     <div class="hint" style="margin-top:4px">${p.latest!=null?`<b style="color:var(--ink)">JO ล่าสุด ฿${F2(p.latest)}</b> (วันที่ ${esc(p.latest_date||'—')}) &nbsp;·&nbsp; <b style="color:var(--ink)">เฉลี่ยปี ฿${F2(p.avg)}</b> จากการเบิก ${F0(p.qty)} หน่วย ใน ${p.n_jo} JO &nbsp;·&nbsp; ช่วงราคา ${F2(p.min)}–${F2(p.max)}`:'ยังไม่เคยเบิกผ่าน JO ปี 2026'}</div>
@@ -3452,6 +3436,7 @@ function renderSim(){
     const r={kind:'prod',s:{service_name:'🛍 '+p.name,service_id:it.code},code:it.code,qty:it.qty,base:uc,prem:0,uc,sell,mkPct:+it.mkPct||0,mkBaht:+it.mkBaht||0,linePure,alloc,lineDF,feePct:+it.feePct||0,feeBaht:0};
     rows.push(r);prows.push(r);});
   const inv=matPure;
+  const agp=agRate(), ag=agp*price; df+=ag;   // 🧑‍💼 AG commission sits in the DF & Fees bucket
   const others=othp*price;
   // TikTok Shop takes its cut out of GMV before the money arrives, so it is a variable cost like DF
   const tt=ttCalc(price); const ttFee=tt.fee;
@@ -3460,7 +3445,8 @@ function renderSim(){
   // CUSTOMER paid — so it is added straight back to CM as a ฿ constant, after every %-based line.
   const partner=partnerBaht(); const partnerName=partnerNameOf();
   const cm=price-inv-df-others-ttFee+partner;const cmp=price?cm/price:0;
-  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis};
+  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis,agp,ag};
+  syncAG(price);
   renderPartnerHint(price,partner);
   document.getElementById('simCM').textContent='฿'+F0(cm);
   const pctEl=document.getElementById('simCMpct');pctEl.textContent=(cmp*100).toFixed(1)+'%';
@@ -3484,10 +3470,10 @@ function renderSim(){
     +revSub
     +rowHTML('− ต้นทุนวัสดุ (จำนวน×ต้นทุน/หน่วย)',-matPure,'var(--s-inv)')
     +invSub
-    +rowHTML(simProds.length?'− Doctor Fee / ค่าแนะนำ+Comm (ราย service)':'− Doctor Fee (ราย service)',-df,'var(--s-df)')
-    +dfSub
+    +rowHTML((simProds.length?'− Doctor Fee / ค่าแนะนำ+Comm (ราย service)':'− Doctor Fee (ราย service)')+(ag?' + AG':''),-df,'var(--s-df)')
+    +dfSub+(ag?sub(`🧑‍💼 AG ค่าคอมตัวแทนขาย (${(agp*100).toFixed(1)}% × ฿${F0(price)})`,ag):'')
     +rowHTML(`− Others (${(othp*100).toFixed(1)}%)`,-others,'var(--s-oth)')
-    +(ttFee?rowHTML(`− ค่าธรรมเนียม ${platName()} (${(tt.pct*100).toFixed(1)}%${tt.baht?' + ฿'+F0(tt.baht):''})`,-ttFee,'var(--s-tt)')
+    +(ttFee?rowHTML(`− ค่าธรรมเนียม ${platName()} (${ttDesc(tt)})`,-ttFee,'var(--s-tt)')
         +tt.lines.map(l=>sub(`${esc(l.label)} (${esc(l.txt)})`,l.amt)).join(''):'')
     +(partner?rowHTML(`+ พันธมิตรจ่ายคืน${partnerName?' ('+esc(partnerName)+')':''} — บวกกลับ CM ไม่คิด DF/Others`,partner,'var(--s-partner,#3aa0c9)'):'')
     +rowHTML('= Contribution Margin',cm,'var(--s-cm)',true);
@@ -3499,7 +3485,7 @@ function renderSim(){
   // per-service detail table (click a row to expand its cost → JO breakdown)
   let h='<thead><tr><th class="l">บริการ</th><th>จำนวน</th><th>ต้นทุน/หน่วย</th><th>วัสดุรวม</th><th>รายได้ปันส่วน</th><th>DF %</th><th>DF ฿/หน่วย</th><th>Doctor Fee</th><th>Others</th><th title="ค่าธรรมเนียมแพลตฟอร์มออนไลน์ (TikTok / Lazada) ปันตามรายได้ของแต่ละบริการ">'+(ttOn?platShort()+' fee':'Platform fee')+'</th><th>CM ต่อบริการ</th><th>CM%</th></tr></thead><tbody>';
   const ttOf=r=>price?ttFee*(r.alloc/price):0;      // platform fee shared out the same way revenue is
-  rows.filter(r=>r.kind==='svc').forEach((r,i)=>{const lineCM=r.alloc-r.linePure-r.lineDF-othp*r.alloc-ttOf(r);const lcmp=r.alloc?lineCM/r.alloc:0;
+  rows.filter(r=>r.kind==='svc').forEach((r,i)=>{const lineCM=r.alloc-r.linePure-r.lineDF-(othp+agp)*r.alloc-ttOf(r);const lcmp=r.alloc?lineCM/r.alloc:0;
     h+=`<tr class="exprow" data-sid="${r.s.service_id}" style="cursor:pointer"><td class="l"><span class="caret">▸</span> ${esc(cut(r.s.service_name,34))}</td><td class="tabnum">${F2(r.qty)}</td>
     <td class="tabnum b" title="${r.sess>0?'ตัวหลัก '+C2(r.unitC)+' + ของใช้ต่อครั้ง '+F2(r.sess)+' × '+F2(r.visits)+' ครั้ง':''}">${C2(r.uc)}${r.sess>0&&r.visits!==r.qty?'<div class="hint" style="font-weight:400">'+C2(r.unitC)+' + ของใช้ ×'+F2(r.visits)+' ครั้ง</div>':''}</td>
     <td class="tabnum">${F0(r.linePure)}</td>
@@ -3508,7 +3494,7 @@ function renderSim(){
     <td class="tabnum b">${F0(lineCM)}</td><td class="tabnum ${cmClass(lcmp)}">${(lcmp*100).toFixed(1)}%</td></tr>
     <tr class="expbody" hidden><td colspan="12" style="background:var(--surface-2)"></td></tr>`;});
   if(rows.some(r=>r.kind==='svc')){const sv=rows.filter(r=>r.kind==='svc');const S=k=>sv.reduce((a,r)=>a+(typeof k==='function'?k(r):r[k]),0);
-    const cmT=S(r=>r.alloc-r.linePure-r.lineDF-othp*r.alloc-ttOf(r));const alT=S('alloc');
+    const cmT=S(r=>r.alloc-r.linePure-r.lineDF-(othp+agp)*r.alloc-ttOf(r));const alT=S('alloc');
     h+=`<tr style="font-weight:700;border-top:2px solid var(--hair)"><td class="l">รวม</td><td></td><td></td><td class="tabnum">${F0(S('linePure'))}</td><td class="tabnum">${F0(alT)}</td><td></td><td></td><td class="tabnum">${F0(S('lineDF'))}</td><td class="tabnum">${F0(othp*alT)}</td><td class="tabnum">${ttOn?F0(S(ttOf)):'—'}</td><td class="tabnum">${F0(cmT)}</td><td class="tabnum ${cmClass(alT?cmT/alT:0)}">${alT?(cmT/alT*100).toFixed(1)+'%':'—'}</td></tr>`;}
   const dt=document.getElementById('simDetail');dt.innerHTML=h+'</tbody>';
   dt.querySelectorAll('.exprow').forEach(tr=>tr.onclick=()=>{
@@ -3520,7 +3506,7 @@ function renderSim(){
   const pw=document.getElementById('simProdWrap'); pw.hidden=!prows.length;
   if(prows.length){
     let ph='<thead><tr><th class="l">สินค้า</th><th>จำนวน</th><th>ต้นทุน/ชิ้น (JO×แพ็ก)</th><th>Markup</th><th>ราคาขาย/ชิ้น</th><th>ต้นทุนรวม</th><th>รายได้ปันส่วน</th><th>ค่าแนะนำ+Comm</th><th>CM ต่อสินค้า</th><th>CM%</th></tr></thead><tbody>';
-    prows.forEach(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-othp*r.alloc;const lcmp=r.alloc?lineCM/r.alloc:0;const mk=r.uc?((r.sell/r.uc-1)*100).toFixed(1)+'%':'—';
+    prows.forEach(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-(othp+agp)*r.alloc;const lcmp=r.alloc?lineCM/r.alloc:0;const mk=r.uc?((r.sell/r.uc-1)*100).toFixed(1)+'%':'—';
       ph+=`<tr class="exprow" data-code="${esc(r.code)}" style="cursor:pointer"><td class="l"><span class="caret">▸</span> ${esc(cut(r.s.service_name,40))} <span class="tag">${esc(r.code)}</span></td><td class="tabnum">${F2(r.qty)}</td><td class="tabnum">${C2(r.uc)}</td><td class="tabnum">${r.mkPct?'+'+r.mkPct+'%':''}${r.mkPct&&r.mkBaht?' ':''}${r.mkBaht?'+฿'+F0(r.mkBaht):''}${!r.mkPct&&!r.mkBaht?'—':''} <span class="hint">(${mk})</span></td><td class="tabnum b">${C2(r.sell)}</td><td class="tabnum">${F0(r.linePure)}</td><td class="tabnum">${F0(r.alloc)}</td><td class="tabnum">${r.feePct?r.feePct+'% = ':''}${F0(r.lineDF)}</td><td class="tabnum b">${F0(lineCM)}</td><td class="tabnum ${cmClass(lcmp)}">${(lcmp*100).toFixed(1)}%</td></tr>
       <tr class="expbody" hidden><td colspan="10" style="background:var(--surface-2)"></td></tr>`;});
     const pt=document.getElementById('simProdDetail'); pt.innerHTML=ph+'</tbody>';
@@ -3572,7 +3558,7 @@ function provInner(s){
   if(s.company==='Lumie')return lumieProvHTML(s);
   const mats=DATA.materials||{};let h='';
   const codes=[];(s.bom_detail||[]).forEach(b=>(b.codes||[]).forEach(c=>codes.push([c,b])));
-  const obs=observedHTML(s);
+  const obs=svcCostOvrHTML(s)+observedHTML(s);
   if(!codes.length)return obs+'<p class="muted" style="margin:8px 0">ไม่มีวัสดุสิ้นเปลืองใน BOM'+(s.observed?' — แต่ JO เบิกจริงตามตารางด้านบน กด "บันทึก" เพื่อสร้าง BOM เสริมได้':'')+'</p>';
   h+=obs;
   // --- cost build-up summary: how the per-unit cost was assembled from BOM blocks ---
@@ -3643,6 +3629,7 @@ function simParams(){
     if(it.dfNet)Cmat-=r*mat;   // DF = r × (alloc − mat) → the −r×mat part is a constant, not price-linked
   });
   simProds.forEach(it=>{Cmat+=prodUnitCost(it)*it.qty;f+=((prodSell(it)*it.qty)/wTot)*((+it.feePct||0)/100);});
+  f+=agRate();   // 🧑‍💼 AG commission = % of package price
   // TikTok is NOT folded into f/Cflat: a capped row makes the fee piecewise in price, so cmAt() calls
   // ttFeeAt(P) and recomputes it exactly at whatever price is being tested. ttPct/ttBaht below are the
   // decomposition at the CURRENT price — for the notes only.
