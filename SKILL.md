@@ -375,6 +375,12 @@ row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it
   text) + "— by name"; "—" if none. Plain-text version: "Status: … · Finance proposes THB … · Comment: …". Group header colspan 5, total row 5 cells.
 - `promoResult()` still exists (used for colours / conditional detection). Single boss mail untouched. No cost/CM in the mail (owner rule).
 
+## History status auto-save (2026-10-09, owner: "เปลี่ยนจากไม่อนุมัติเป็นอนุมัติ ให้ auto save เลย")
+Changing the สถานะ dropdown in a history row now saves immediately (no button): sets `status`, `statusAt`, `statusBy` (name from `slc_cmt_by`), appends
+`statusLog[]` `{at,by,from,to}`, bumps `updated`, clears `sig`, writes localStorage, shows toast "✓ บันทึกอัตโนมัติ · id: from → to · time · by name", re-renders (footer
+summary / filter counts refresh, scroll kept) and flashes the row green. A small "✓ date · name" line sits under the dropdown. Before this, the status was saved
+silently with no feedback and no refresh. Other inline edits (name, cat, group, company, Finance ฿, comment) already save on change/blur — the comment still needs 💾.
+
 ## จุดที่ต้องระวัง / งานค้าง
 - **review_unit flag** (เหลือ 15 service หลังใช้ unit_map + cond fix): ต้นทุน ≥70% ของราคา — มัก BOM คิดต่อขวด/คอร์ส แต่ Revones คิดต่อยูนิต แก้โดยเพิ่มแถวใน `unit_map.csv` (ไม่ต้องแก้โค้ด) แล้ว `.\RUN.bat` · 15 แถว apply=N รอเจ้าของตัดสิน (EMFACE, EndoliftX, Cool Sculpting 10 หนีบ, Nac-C)
 - **ฐานต้นทุน 2 แบบ** (ยังไม่ได้เลือก): (ก) ต่อ shot จริง (material WAC — แอปใช้อยู่) vs (ข) เงินเบิกจริง ÷ ServedSessionConvert (ต่ำกว่าเพราะ Revones นับ convert/โปรมากกว่ายิงจริง). ราคาก็คิดต่อหน่วยขาย → แบบ (ข) อาจ match revenue กว่า

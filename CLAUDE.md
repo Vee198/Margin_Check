@@ -1783,6 +1783,12 @@ row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it
   text) + "— by name"; "—" if none. Plain-text version: "Status: … · Finance proposes THB … · Comment: …". Group header colspan 5, total row 5 cells.
 - `promoResult()` still exists (used for colours / conditional detection). Single boss mail untouched. No cost/CM in the mail (owner rule).
 
+## History status auto-save (2026-10-09, owner: "เปลี่ยนจากไม่อนุมัติเป็นอนุมัติ ให้ auto save เลย")
+Changing the สถานะ dropdown in a history row now saves immediately (no button): sets `status`, `statusAt`, `statusBy` (name from `slc_cmt_by`), appends
+`statusLog[]` `{at,by,from,to}`, bumps `updated`, clears `sig`, writes localStorage, shows toast "✓ บันทึกอัตโนมัติ · id: from → to · time · by name", re-renders (footer
+summary / filter counts refresh, scroll kept) and flashes the row green. A small "✓ date · name" line sits under the dropdown. Before this, the status was saved
+silently with no feedback and no refresh. Other inline edits (name, cat, group, company, Finance ฿, comment) already save on change/blur — the comment still needs 💾.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
