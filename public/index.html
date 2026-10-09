@@ -1929,10 +1929,13 @@ function promoReprice(p){
 function mailNegoBulk(){
   const sel=histSelected(); if(!sel.length)return;
   const R=sel.map(p=>({p,r:promoReprice(p)})).filter(x=>x.r);
-  const low=R.filter(x=>!x.r.pass), tgt=Math.round(((R[0]&&R[0].r.t)||0.4)*100);
-  const rej=R.filter(x=>x.r.reject), adj=R.filter(x=>!x.r.pass&&!x.r.reject), ok=R.filter(x=>x.r.pass), cap=RAISE.cap;
+  // 2026-10-09 owner: the mail must follow the STATUS he set in History (อนุมัติ/ใช้งานจริง = ผ่าน), not only the computed verdict.
+  const isAppr=p=>p.status==='อนุมัติ'||p.status==='ใช้งานจริง';
+  const ok=R.filter(x=>isAppr(x.p)||x.r.pass), okSet=new Set(ok);
+  const low=R.filter(x=>!okSet.has(x)), tgt=Math.round(((R[0]&&R[0].r.t)||0.4)*100);
+  const rej=R.filter(x=>!okSet.has(x)&&x.r.reject), adj=R.filter(x=>!okSet.has(x)&&!x.r.reject), cap=RAISE.cap;
   // what Burger may key now: promos that pass the CM target, plus any the owner has set to "อนุมัติ" himself
-  const keyList=R.filter(x=>x.r.pass||x.p.status==='อนุมัติ');
+  const keyList=R.filter(x=>x.r.pass||isAppr(x.p));
   const keyTxt=keyList.length
     ? `เรียน ${KEYER.name}\nรายการที่ผ่านมี ${keyList.length} รายการ สามารถคีย์รหัสขายได้เลยครับ\n`+keyList.map((x,i)=>`   ${i+1}. ${x.p.id} ${x.p.name||''} — ราคา ${F0(x.r.P)} บาท`).join('\n')
     : `เรียน ${KEYER.name}\nรอบนี้ยังไม่มีรายการที่ผ่าน ยังไม่ต้องคีย์รหัสขายครับ`;
@@ -1947,11 +1950,14 @@ function mailNegoBulk(){
       +(ttLow.length>=Math.ceil(low.length/2)?` สาเหตุหลักคือค่าธรรมเนียม TikTok ซึ่งหักไปราว ${(avgTT*100).toFixed(0)}% ของราคาขาย`:'')
       +(adj.length?` ส่วนโปรที่ปรับราคาได้ ขอเสนอราคาใหม่ตามรายการด้านล่างครับ`:` รายละเอียดตามรายการด้านล่างครับ`)
     : `ฝ่ายการเงินตรวจโปรโมชั่น ${R.length} รายการแล้ว ทุกรายการได้ CM ตามเป้า ${tgt}% ใช้ราคาเดิมได้ครับ`;
-  const line=(x,i)=>{const r=x.r,p=x.p;
-    return `${i+1}. ${p.name||p.id} (${p.id} · ${coOf(p)})\n   `+(r.pass?`ราคาเดิม ${F0(r.P)} บาท — CM ${(r.cmpP*100).toFixed(0)}% ผ่านเป้า ใช้ราคาเดิมได้`
+  const fo=x=>x.p.finOffer>0?x.p.finOffer:(!okSet.has(x)&&!x.r.reject&&!x.r.pass&&x.r.F?x.r.F:0);   // Finance proposal: typed offer, else computed adjust price; blank when passed/approved/rejected
+  const stOf=x=>promoStatusTag(x.p), lcOf=x=>lastCmtText(x.p);
+  const line=(x,i)=>{const r=x.r,p=x.p,lc=lcOf(x);
+    if(isAppr(p))return `${i+1}. ${p.name||p.id} (${p.id} · ${coOf(p)})\n   สถานะ: ${stOf(x).txt} — ราคา ${F0(r.P)} บาท`+(lc?`\n   ความเห็น: ${lc.t.replace(/\s*\n\s*/g,' ')}`:'');
+    return `${i+1}. ${p.name||p.id} (${p.id} · ${coOf(p)}) · สถานะ: ${stOf(x).txt}\n   `+(p.finOffer>0?`ราคาเดิม ${F0(r.P)} → Finance เสนอ ${F0(p.finOffer)} บาท\n   เหตุผล: ${r.reject?r.rejWhy+' · '+r.why:r.why}`:r.pass?`ราคาเดิม ${F0(r.P)} บาท — CM ${(r.cmpP*100).toFixed(0)}% ผ่านเป้า ใช้ราคาเดิมได้`
       :r.reject?`❌ ไม่ผ่าน — ราคาเดิม ${F0(r.P)} บาท CM ${(r.cmpP*100).toFixed(0)}% · ${r.rejWhy} ไม่คุ้มที่จะทำโปรนี้\n   สาเหตุ: ${r.why}`
       :r.F?`ราคาเดิม ${F0(r.P)} → Finance เสนอ ${F0(r.F)} บาท (CM ${(r.cmpP*100).toFixed(0)}% → ${(r.cmpF*100).toFixed(0)}%)\n   เหตุผล: ${r.why}`
-      :`ราคาเดิม ${F0(r.P)} บาท — CM ${(r.cmpP*100).toFixed(0)}%\n   เหตุผล: ${r.why}`);};
+      :`ราคาเดิม ${F0(r.P)} บาท — CM ${(r.cmpP*100).toFixed(0)}%\n   เหตุผล: ${r.why}`)+(lc?`\n   ความเห็น: ${lc.t.replace(/\s*\n\s*/g,' ')}`:'');};
   const order=[...rej,...adj,...ok];
   const subject=`[Finance] ผลตรวจราคาโปรโมชั่น ${R.length} รายการ — ไม่ผ่าน ${rej.length} · ปรับราคา ${adj.length} · ผ่าน ${ok.length} (${new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short'})})`;
   const body=`เรียน ทีม Head of Sales และ${KEYER.name}
@@ -1969,26 +1975,31 @@ ${keyTxt}
   const td=`style="padding:7px 9px;border-bottom:1px solid #edf3f6;font-family:${FNT};font-size:13px;color:${INK};text-align:left;vertical-align:top;white-space:normal;word-break:break-word;overflow-wrap:anywhere"`;
   const tdr=`style="padding:7px 9px;border-bottom:1px solid #edf3f6;font-family:${FNT};font-size:13px;color:${INK};text-align:right;white-space:nowrap;vertical-align:top"`;
   const th=`style="padding:7px 9px;border-bottom:2px solid #e3edf2;font-family:${FNT};font-size:12px;color:${MUTE};text-align:left"`, thr=th.replace('text-align:left','text-align:right');
-  const rows=order.map(x=>{const r=x.r,p=x.p,b=cmBand(r.cmpP),bf=r.cmpF!=null?cmBand(r.cmpF):null;
+  const rows=order.map(x=>{const r=x.r,p=x.p,b=cmBand(r.cmpP),st=stOf(x),lc=lcOf(x),F=fo(x),bf=F&&r.cmpF!=null&&F===r.F?cmBand(r.cmpF):null;
+    const reason=isAppr(p)?'<b style="color:'+st.fg+'">'+esc(st.txt)+'</b>'+(lc?' — '+esc(lc.t).replace(/\n/g,'<br>'):'')
+      :(r.pass?'ผ่านเป้า':r.reject?'<b style="color:#b03a5c">ไม่คุ้มที่จะทำ</b> — '+esc(r.rejWhy)+'<div style="font-size:12px;color:'+MUTE+'">สาเหตุ: '+esc(r.why)+'</div>':esc(r.why))
+       +(lc?'<div style="margin-top:4px;font-size:12px;color:'+TD+'">&#128172; '+esc(lc.t).replace(/\n/g,'<br>')+(lc.by?' <span style="color:'+MUTE+'">&mdash; '+esc(lc.by)+'</span>':'')+'</div>':'');
     return `<tr><td ${td}><b>${esc(cut(p.name||p.id,40))}</b><div style="color:${MUTE};font-size:11px">${esc(p.id)} · ${esc(coOf(p))}${p.tt&&p.tt.on?' · TikTok':''}</div></td>
+      <td ${td} bgcolor="${st.bg}"><b style="color:${st.fg}">${esc(st.txt)}</b></td>
       <td ${tdr}>${F0(r.P)}<div style="font-size:11px"><b style="color:${b.fg}">CM ${(r.cmpP*100).toFixed(0)}%</b></div></td>
-      <td ${tdr}>${r.pass?'<span style="color:#0d7a5a">ใช้ราคาเดิม</span>':r.reject?'<b style="color:#b03a5c">❌ ไม่ผ่าน</b><div style="font-size:11px;color:#b03a5c">'+(r.peakLow?'จุดดีสุด CM '+(r.peak.cmp==null?'—':(r.peak.cmp*100).toFixed(0)+'%'):r.F?'ต้อง +'+(r.up*100).toFixed(0)+'%':'ไปไม่ถึงเป้า')+'</div>':r.F?'<b>'+F0(r.F)+'</b><div style="font-size:11px"><b style="color:'+bf.fg+'">CM '+(r.cmpF*100).toFixed(0)+'%</b></div>':'&mdash;'}</td>
-      <td ${td}>${r.pass?'ผ่านเป้า':r.reject?'<b style="color:#b03a5c">ไม่คุ้มที่จะทำ</b> — '+esc(r.rejWhy)+'<div style="font-size:12px;color:'+MUTE+'">สาเหตุ: '+esc(r.why)+'</div>':esc(r.why)}</td></tr>`;}).join('');
+      <td ${tdr}>${F?'<b style="color:'+TD+'">'+F0(F)+'</b>'+(bf?'<div style="font-size:11px"><b style="color:'+bf.fg+'">CM '+(r.cmpF*100).toFixed(0)+'%</b></div>':''):''}</td>
+      <td ${td}>${reason}</td></tr>`;}).join('');
   const html=`<table cellpadding="0" cellspacing="0" style="width:720px;max-width:100%;border-collapse:collapse"><tr><td style="padding:12px 16px;background:${T};background-image:linear-gradient(135deg,${T},${TD});border-radius:12px 12px 0 0;color:#fff;font-family:${FNT};text-align:left"><div style="font-size:11px;letter-spacing:.08em;opacity:.9">SLC MARGIN STUDIO · FINANCE</div><div style="font-size:17px;font-weight:700;margin-top:2px">ผลตรวจราคาโปรโมชั่น ${R.length} รายการ — ไม่ผ่าน ${rej.length} · ปรับราคา ${adj.length} · ผ่าน ${ok.length}</div></td></tr></table>
 <table cellpadding="0" cellspacing="0" width="720" style="width:720px;max-width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid #e3edf2;border-top:none"><tr><td style="padding:14px 16px;background:#fff;font-family:${FNT};font-size:13px;color:${INK};text-align:left;white-space:normal;word-break:break-word;overflow-wrap:anywhere">
 <p style="margin:0 0 10px">เรียน ทีม Head of Sales และ${esc(KEYER.name)}<br><br>${esc(head)}</p>
-<table cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse"><colgroup><col style="width:30%"><col style="width:14%"><col style="width:16%"><col style="width:40%"></colgroup><tr><th ${th}>โปรโมชั่น</th><th ${thr}>ราคาเดิม</th><th ${thr}>Finance เสนอ</th><th ${th}>เหตุผล</th></tr>${rows}</table>
+<table cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse"><colgroup><col style="width:27%"><col style="width:13%"><col style="width:12%"><col style="width:14%"><col style="width:34%"></colgroup><tr><th ${th}>โปรโมชั่น</th><th ${th}>สถานะ</th><th ${thr}>ราคาเดิม</th><th ${thr}>ราคา Finance เสนอ</th><th ${th}>เหตุผล</th></tr>${rows}</table>
 <p style="margin:12px 0 0">${rej.length?'โปรที่ไม่ผ่าน ขอให้ทบทวนใหม่ เช่น ลดของแถม เปลี่ยนช่องทางขาย หรือเลือกบริการที่กำไรดีกว่า ':''}หากโปรไหนจำเป็นต้องทำต่อ รบกวนแจ้งกลับ ฝ่ายการเงินยินดีช่วยหาทางเลือก ขอบคุณครับ</p>
 ${keyHTML}
 <p style="margin:14px 0 0;padding-top:10px;border-top:1px solid #e3edf2;color:${MUTE};font-size:11px">CM สี: เขียว ≥40% · เหลือง 31–39% · แดง &lt;31% · ราคาเสนอ = ราคาที่ทำกำไรรวมได้มากที่สุดตามเส้นโค้งราคา (ความไวต่อราคา ${CV.e}) ปัดเป็นราคาสวย · DF, Others, TikTok ตามที่บันทึกในโปร · ไม่ผ่าน = จุดราคาดีที่สุด CM < ${PEAK.floor}% หรือต้องขึ้นราคาเกิน ${cap}%<br>จัดทำโดยอัตโนมัติจาก <b style="color:${TD}">Finance and Demand Planning Bot</b> · SLC Margin Studio · ${today}</p>
 </td></tr></table>`;
   const to=MAIL.sales.to.join(','), cc=MAIL.sales.cc.join(',');
   copyRich(html,body).then(ok=>{
-    R.forEach(x=>{if(x.r.reject){x.p.reject={at:new Date().toISOString(),needPct:x.r.up,finPrice:x.r.F,cap:RAISE.cap,peakCmp:x.r.peak&&x.r.peak.cmp,floor:PEAK.floor,why:x.r.rejWhy};x.p.status='ไม่อนุมัติ';x.p.updated=new Date().toISOString();}
+    let flipped=0;
+    R.forEach(x=>{if(okSet.has(x))return;if(x.r.reject){x.p.reject={at:new Date().toISOString(),needPct:x.r.up,finPrice:x.r.F,cap:RAISE.cap,peakCmp:x.r.peak&&x.r.peak.cmp,floor:PEAK.floor,why:x.r.rejWhy};if(!x.p.status||x.p.status==='ร่าง'||x.p.status==='ส่งหัวหน้าแล้ว'){const now=new Date().toISOString();(x.p.statusLog=x.p.statusLog||[]).push({at:now,by:'auto (mail)',from:x.p.status||'',to:'ไม่อนุมัติ'});x.p.status='ไม่อนุมัติ';x.p.statusAt=now;x.p.statusBy='auto (mail)';flipped++;}x.p.updated=new Date().toISOString();}
       else if(!x.r.pass&&x.r.F){x.p.nego={to:MAIL.sales.to,finPrice:x.r.F,salesPrice:x.r.P,at:new Date().toISOString(),bulk:true};}});saveHist();renderHist();
     toast(ok?'เปิด Outlook แล้ว + คัดลอกฉบับตารางไว้ — Ctrl+A, Ctrl+V ทับได้':'เปิด Outlook แล้ว');
     document.getElementById('modalBox').innerHTML=`<div class="row" style="justify-content:space-between"><div><h3>🤝 ${esc(subject)}</h3>
-        <div class="hint">ถึง ${esc(MAIL.sales.to.join(', '))} · CC ${esc(MAIL.sales.cc.join(', '))} · ${R.length} โปร: ไม่ผ่าน ${rej.length} (สถานะเปลี่ยนเป็น "ไม่อนุมัติ" ให้แล้ว) · ปรับราคา ${adj.length} · ผ่าน ${R.filter(x=>x.r.pass).length} · เพดานขึ้นราคา ${cap}% · จุดดีสุดต้องได้ CM ≥ ${PEAK.floor}%</div></div>
+        <div class="hint">ถึง ${esc(MAIL.sales.to.join(', '))} · CC ${esc(MAIL.sales.cc.join(', '))} · ${R.length} โปร: ไม่ผ่าน ${rej.length} (${flipped?'สถานะที่ยังเป็นร่าง/ส่งหัวหน้า '+flipped+' โปร เปลี่ยนเป็น "ไม่อนุมัติ" ให้แล้ว · ':''}โปรที่คุณตั้งสถานะเองไม่ถูกแตะ) · ปรับราคา ${adj.length} · ผ่าน/อนุมัติ ${okSet.size} · เพดานขึ้นราคา ${cap}% · จุดดีสุดต้องได้ CM ≥ ${PEAK.floor}%</div></div>
       <button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
       <div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap"><button class="btn mini" id="nbSend">🚀 ส่งเลยผ่าน Outlook (.ps1)</button>
         <button class="btn ghost mini" id="nbRich">📋 คัดลอกฉบับตาราง</button><button class="btn ghost mini" id="nbPlain">📋 คัดลอกข้อความ</button></div>

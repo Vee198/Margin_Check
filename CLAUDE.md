@@ -1789,6 +1789,16 @@ Changing the สถานะ dropdown in a history row now saves immediately (no
 summary / filter counts refresh, scroll kept) and flashes the row green. A small "✓ date · name" line sits under the dropdown. Before this, the status was saved
 silently with no feedback and no refresh. Other inline edits (name, cat, group, company, Finance ฿, comment) already save on change/blur — the comment still needs 💾.
 
+## Head-of-Sales price-check mail follows History status (2026-10-09, owner: "ทำไม Body mail ยังเป็นไม่ผ่าน ทั้งๆที่ฉันใส่อนุมัติแล้ว")
+`mailNegoBulk()` (the 🤝 "ส่งเมลหน้า…/ผลตรวจราคาโปรโมชั่น" mail to Head of Sales + Burger) used to take the verdict ONLY from `promoReprice()` and, on send, force every
+rejected promo to status ไม่อนุมัติ — overwriting the owner's own อนุมัติ. Now:
+- Classification: `isAppr(p)` (status อนุมัติ / ใช้งานจริง) counts as ผ่าน even if the computed CM fails; subject/head counts (ไม่ผ่าน · ปรับราคา · ผ่าน) follow that.
+- Columns (HTML, `<colgroup>` 27/13/12/14/34): **โปรโมชั่น · สถานะ · ราคาเดิม · ราคา Finance เสนอ · เหตุผล**. สถานะ = history status via `promoStatusTag` (coloured cell).
+  ราคา Finance เสนอ = typed `p.finOffer`, else the computed adjust price (`r.F`) only for non-approved, non-rejected, non-pass promos; blank when passed/approved/rejected.
+  เหตุผล = computed reason (+ 💬 latest comment); for approved promos = status + latest comment (the conditions). Plain text mirrors it (สถานะ / Finance เสนอ / เหตุผล / ความเห็น).
+- On send, only promos still ร่าง/ส่งหัวหน้าแล้ว that are rejected flip to ไม่อนุมัติ (logged in `statusLog` by "auto (mail)"); any status the owner set is never touched.
+- Burger's "key the sales code" list = pass OR อนุมัติ/ใช้งานจริง.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
