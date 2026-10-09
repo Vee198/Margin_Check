@@ -360,6 +360,14 @@ Status list is now ร่าง → ส่งหัวหน้าแล้ว �
 row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it as "Finance negotiating" (blue tag). It does not change approval counts
 (not อนุมัติ/ไม่อนุมัติ). Existing promos are unaffected.
 
+## History: Finance-proposed price column + summary mail column (2026-10-09, owner: "ไม่ผ่าน แต่ Finance เสนอ xxx บาท เป็นอีก column")
+- New history column **"Finance เสนอ ฿"** (after ราคาขาย; `p.finOffer`, `finOfferAt`, `finOfferBy`): numeric input per row, Enter/blur saves, empty clears.
+  Placeholder = simulator's suggested Finance price `p.finPrice` when present (NOT used in the mail unless typed). Sortable (`hsVal` key `fin`),
+  part of the resizable `HCOLS` (18 columns now — keep header/row/colgroup counts equal; error-row colspan 11, empty-row colspan 18).
+- Summary mail (`mailBulkHTML`/`mailBulkText`): extra right-aligned column **"Finance proposal"** (price in teal, "—" when none); plain text adds
+  " · Finance proposes THB x". Group header colspan 4. Result colour unchanged (e.g. red "Not approved" + proposal column beside it).
+- Single boss mail (`MAIL.boss`) not changed.
+
 ## จุดที่ต้องระวัง / งานค้าง
 - **review_unit flag** (เหลือ 15 service หลังใช้ unit_map + cond fix): ต้นทุน ≥70% ของราคา — มัก BOM คิดต่อขวด/คอร์ส แต่ Revones คิดต่อยูนิต แก้โดยเพิ่มแถวใน `unit_map.csv` (ไม่ต้องแก้โค้ด) แล้ว `.\RUN.bat` · 15 แถว apply=N รอเจ้าของตัดสิน (EMFACE, EndoliftX, Cool Sculpting 10 หนีบ, Nac-C)
 - **ฐานต้นทุน 2 แบบ** (ยังไม่ได้เลือก): (ก) ต่อ shot จริง (material WAC — แอปใช้อยู่) vs (ข) เงินเบิกจริง ÷ ServedSessionConvert (ต่ำกว่าเพราะ Revones นับ convert/โปรมากกว่ายิงจริง). ราคาก็คิดต่อหน่วยขาย → แบบ (ข) อาจ match revenue กว่า
