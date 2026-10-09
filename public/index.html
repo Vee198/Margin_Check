@@ -360,15 +360,15 @@ datalist{color:var(--ink)}
 
 <div class="wrap">
   <div class="tabs">
-    <button class="tab active" data-v="overview">ภาพรวมราย Type</button>
+    <!-- tab ภาพรวมราย Type removed 2026-10-09 (owner) — section #overview + renderOverview() kept, hidden; restore this button (class "tab active") + drop `hidden` from the section to bring it back -->
     <button class="tab" data-v="groups">กลุ่ม Product</button>
     <button class="tab" data-v="services">รายบริการ</button>
-    <button class="tab" data-v="sim">จำลองโปรโมชั่น</button>
+    <button class="tab active" data-v="sim">จำลองโปรโมชั่น</button>
     <!-- tab สาขา × บริการ removed 2026-09-25 (owner: "ไม่น่าได้ใช้") — section #branch and renderBranch() kept, hidden; restore this button to bring it back -->
     <button class="tab" data-v="surgery">🏥 ศัลยกรรม / รพ.</button>
     <button class="tab" data-v="history">📚 ประวัติโปร</button>
     <button class="tab" data-v="fees">💼 ค่าธรรมเนียม (DF)</button>
-    <button class="tab" data-v="traffic">👥 ลูกค้า & Density</button>
+    <!-- tab ลูกค้า & Density removed 2026-10-09 (owner) — section #traffic + initTraffic() kept, hidden -->
     <div class="cogsseg" id="yearSeg" style="margin-left:auto" title="เลือกปีของข้อมูล: รายได้/ราคา/หน่วยขาย จาก Revones ของปีนั้น และต้นทุน/หน่วยจาก JO_Inventory ของปีนั้น (ถ้ามีไฟล์ JO ของปีนั้นในโฟลเดอร์ ไม่งั้นใช้ต้นทุนรวมทุกปี) · รวม = เหมือนเดิม">
       <span class="chip">📅 ปี:</span><div class="seg" id="yearBtns"></div><span class="chip" id="yearNote"></span>
     </div>
@@ -383,7 +383,7 @@ datalist{color:var(--ink)}
   </div>
 
   <!-- OVERVIEW -->
-  <section class="view active" id="overview">
+  <section class="view" id="overview" hidden style="display:none">
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2>Margin ราย Type — Type ไหนดี / ไม่ดี</h2>
@@ -477,7 +477,7 @@ datalist{color:var(--ink)}
   </section>
 
   <!-- SIMULATOR -->
-  <section class="view" id="sim">
+  <section class="view active" id="sim">
     <div class="grid2">
       <div class="simleft"><div class="card">
         <h2>สร้างโปรโมชั่น / แพ็กเกจ</h2>
@@ -665,7 +665,7 @@ datalist{color:var(--ink)}
 
   <!-- FEES -->
   <!-- TRAFFIC: customer volume + visit density -->
-  <section class="view" id="traffic">
+  <section class="view" id="traffic" hidden style="display:none">
     <div class="card">
       <div class="row" style="justify-content:space-between;flex-wrap:wrap">
         <div><h2>👥 ปริมาณลูกค้า — ใครใช้บริการอะไรเยอะ (จาก JO master ของ Revones)</h2>
@@ -1325,7 +1325,7 @@ function trCols(dim){const T=TR();if(dim==='all')return null;const [k,name]=dim.
 function dnSeries(dim,metric){const T=TR();const c=trCols(dim);
   if(!c){const M=T.by_branch[metric];if(!M)return null;return M.map(row=>row.reduce((a,v)=>a+v,0));}
   const src=c.k==='b'?T.by_branch:c.k==='m'?T.by_machine:T.by_group;const M=src[metric];if(!M||c.idx<0)return null;return M.map(row=>row[c.idx]);}
-function initTraffic(){const T=TR();if(!T){document.querySelector('.tab[data-v="traffic"]').hidden=true;return;}
+function initTraffic(){const T=TR();if(!T){const tb=document.querySelector('.tab[data-v="traffic"]');if(tb)tb.hidden=true;return;}
   document.querySelectorAll('#trMetric button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#trMetric button').forEach(x=>x.classList.remove('on'));b.classList.add('on');trMetric=b.dataset.m;renderTraffic();});
   document.getElementById('trTopN').onchange=renderTraffic;
   // density controls
@@ -2219,7 +2219,7 @@ function openHistDetail(pid){{const p=promoLog.find(x=>x.id===pid);if(!p)return;
     const n=document.querySelector('[data-note]');n.onchange=()=>{p.note=n.value;saveHist();};
     const ho=document.querySelector('[data-hopen]');if(ho)ho.onclick=()=>loadPromo(p.id);
     const pf=document.querySelector('[data-pfrom]'),pt=document.querySelector('[data-pto]');pf.onchange=()=>{p.from=pf.value;saveHist();if(typeof fillPromoSel==='function')fillPromoSel();};pt.onchange=()=>{p.to=pt.value;saveHist();if(typeof fillPromoSel==='function')fillPromoSel();};
-    const gd=document.querySelector('[data-godens]');if(gd)gd.onclick=()=>{document.querySelector('.tab[data-v="traffic"]').click();document.getElementById('dnPromo').value=p.id;document.getElementById('dnPromo').dispatchEvent(new Event('change'));document.getElementById('dnRun').click();};
+    const gd=document.querySelector('[data-godens]');if(gd&&!document.querySelector('.tab[data-v="traffic"]'))gd.hidden=true;else if(gd)gd.onclick=()=>{document.querySelector('.tab[data-v="traffic"]').click();document.getElementById('dnPromo').value=p.id;document.getElementById('dnPromo').dispatchEvent(new Event('change'));document.getElementById('dnRun').click();};
     wireComments(p);}}
 function histExport(kind){if(kind==='json'){const blob=new Blob([JSON.stringify(promoLog,null,1)],{type:'application/json'});dl(blob,'promo_history.json');return;}
   const cols=['id','name','company','cat','grp','status','created','updated','price','cost','df','others','tiktok_fee','partner','partner_name','cm','cmp','target','pass','basis','items','note','comments'];

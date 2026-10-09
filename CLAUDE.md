@@ -1719,6 +1719,10 @@ dist > 20 MB ส่งผ่านสะพานไม่ได้ จึง bu
 - **ปุ่ม 🆕 บริการใหม่ / 🆕 สินค้าใหม่ (ใส่ต้นทุนเอง)** → `openNewItemBox(kind)` ฟอร์ม ชื่อ/ต้นทุน/ราคาขาย/จำนวน. บริการ → `addCustomSvc` (เดิม). สินค้า → `regCustomProd` สร้างเรคอร์ดใน `DATA.products['CUSP-…']` (`custom:true`, latest=avg=std=ต้นทุน) เก็บ localStorage `slc_custom_prod`. การ์ดสินค้าแสดงช่อง "ต้นทุน/ชิ้น (ใส่เอง 🆕)" แก้ได้ — แก้แล้วราคาขายคงเดิม (ปรับ Markup ฿ ชดเชย). โปรที่บันทึกพก `custom:{name,cost}` ใน `p.prods[]` เปิดได้ในทุกเครื่อง (loadPromo ลงทะเบียนให้ใหม่).
 - ค้าง: สินค้าใหม่ไม่ถูกรวมใน export "ชื่อสินค้า"/PO; ถ้าจะถาวรต้องเพิ่มเข้า master (bom_overrides / Odoo).
 
+## Tabs ภาพรวมราย Type + ลูกค้า & Density removed from the tab bar (2026-10-09, owner)
+เอาปุ่ม tab ทั้งสองออก (เหลือ 6 tab: กลุ่ม Product · รายบริการ · **จำลองโปรโมชั่น (เปิดเป็นหน้าแรก)** · 🏥 ศัลยกรรม/รพ. · 📚 ประวัติโปร · 💼 ค่าธรรมเนียม (DF)). `<section id="overview">` และ `#traffic` ยังอยู่แต่ `hidden style="display:none"`; `renderOverview()`/`initTraffic()` ยังรันเข้า section ที่ซ่อน (ไม่มี error). ลิงก์ "ไป Density" ในรายละเอียดโปรถูกซ่อนเมื่อไม่มี tab. คืนค่า: ใส่ปุ่มเดิม (overview ให้ class `tab active` และถอด `active` ออกจาก sim/#sim) + ลบ `hidden`. ปีที่เลือก/KPI หัวหน้ายังอยู่เหนือ tab ตามเดิม.
+**บทเรียน deploy:** ห้ามสั่ง `cp` ไฟล์เข้า staging พร้อมกับ `device_commit_files` ใน block เดียวกัน (race → ไฟล์เก่าถูกเขียน, เจอ 2026-10-09) — ส่งทีละขั้น แล้ว stage กลับมาเทียบขนาด.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
