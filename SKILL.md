@@ -421,3 +421,8 @@ wrangler pages deploy public --project-name slc-margin-studio
 
 ## 🧹 ตัดรายการ chip ✓/✗ ใต้ช่อง Service ใหญ่ (2026-10-09)
 - เจ้าของ: รายการ ✓/✗ ชื่อ·ราคา·CM% ของ Service ใหญ่ในแพ็กเกจ "เกะกะ" → `renderPkgChips()` ตอนนี้ซ่อน `#pkgChips` และคืนค่าทันที (ไม่วาดอะไร). ดูภาพรวมได้ที่แท็บประวัติโปร. ฟังก์ชันยังถูกเรียกอยู่ (no-op) จึงไม่กระทบ flow อื่น.
+
+## 🛍 สินค้าพ่วง: ช่อง DF % + DF คงที่ ฿/ชิ้น เหมือน Service (2026-10-09)
+- `simProds[]` เพิ่มฟิลด์ `dfPct` (Doctor Fee % ของรายได้ปันส่วน) และ `dfBaht` (฿/ชิ้น), ค่าเริ่มต้น 0; แยกจาก `feePct` เดิม (= "ค่าแนะนำ+Comm %"). โปรเก่าที่ไม่มีฟิลด์ = 0 (ไม่พัง).
+- สูตร: `lineDF = (feePct+dfPct)/100 × alloc + dfBaht × qty` (renderSim); `simParams()` → f += (feePct+dfPct)/100 สัดส่วนน้ำหนัก, `Cflat += dfBaht×qty`. แถวตาราง/พิมพ์แสดง % รวม และ ฿ คงที่.
+- บันทึก/โหลดโปร (`snapshotPromo`/`loadPromo`) เก็บ `dfPct`,`dfBaht` ใน `prods[]`. ทดสอบ: DF 10%+฿5×2 ชิ้น → CM ลดตามที่คาด, snapshot เก็บค่า.

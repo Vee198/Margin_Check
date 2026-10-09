@@ -1706,7 +1706,7 @@ function snapshotPromo(){const L=lastSim;if(!L)return null;const name=(document.
     cm:L.cm,cmp:L.cmp,othp:L.othp,basis:L.basis,lumieCost:LUMIE_COST,target:passTarget(),pass:L.cmp>=passTarget(),
     finPrice:FIN.price||null,finManual:!!FIN.manual,
     items:simItems.filter(it=>byId(it.id)).map(it=>{const s=byId(it.id);return {id:it.id,name:s.service_name,qty:it.qty,free:freeOf(it),visits:visitsOf(it),uc:effCost(it),premium:it.premium||0,feePct:it.feePct||0,comPct:it.comPct||0,feeBaht:it.feeBaht||0,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null,dfPick:it.dfPick||null,price:svcPrice(s)};}),
-    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {custom:p.custom?{name:p.name,cost:p.latest}:undefined,code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0};})};}
+    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {custom:p.custom?{name:p.name,cost:p.latest}:undefined,code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0,dfPct:it.dfPct||0,dfBaht:it.dfBaht||0};})};}
 function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if(!silent)alert('ยังไม่มีบริการในแพ็กเกจ');return null;}
   const snap=snapshotPromo(); if(!snap.name){snap.name=simItems.length?byId(simItems[0].id).service_name+(simItems.length>1?' +'+(simItems.length-1):''):'สินค้าพ่วง';document.getElementById('promoName').value=snap.name;}
   let ex=curPromoId?promoLog.find(p=>p.id===curPromoId):null;
@@ -1752,7 +1752,7 @@ function loadPromo(id){const p=normPromo(promoLog.find(x=>x.id===id));if(!p){toa
   (p.prods||[]).forEach(it=>{if(it.custom&&!prodOf(it.code)){const c={code:it.code,name:it.custom.name,cost:it.custom.cost};customProd.push(c);saveCustomProd();regCustomProd(c);}});
   const goneP=(p.prods||[]).filter(it=>!prodOf(it.code));
   simItems=keep.map(it=>({id:it.id,qty:it.qty,free:it.free||0,visits:(it.visits!=null&&it.visits!==it.qty)?it.visits:null,premium:it.premium,baseOverride:byId(it.id).custom?(+it.uc||0):null,feePct:it.feePct,comPct:it.comPct||0,feeBaht:it.feeBaht,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null}));
-  simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct}));
+  simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct,dfPct:it.dfPct||0,dfBaht:it.dfBaht||0}));
   if(gone.length||goneP.length)setTimeout(()=>toast('⚠ '+(gone.length+goneP.length)+' รายการไม่มีในข้อมูลชุดนี้แล้ว ('+gone.concat(goneP).map(x=>x.id||x.code).join(', ')+') — เปิดส่วนที่เหลือให้แล้ว'),900);
   document.getElementById('promoName').value=p.name||'';setSimCo(coOf(p));setSimCat(p.cat||'');setSimGrp(p.grp||'');document.getElementById('othPct').value=Math.round(p.othp*1000)/10;
   setRevModel(p.model==='split'?'split':'single',p.lumiePct||45);
@@ -3356,6 +3356,8 @@ function renderProdLines(){
         <div class="fld2"><label title="บวกเป็นบาทต่อหน่วย (ใช้ร่วมกับ % ได้)">Markup +฿</label><span class="suf" data-suf="฿"><input type="number" value="${it.mkBaht||0}" data-i="${i}" data-f="mkBaht" step="1"></span></div>
         <div class="fld2"><label>ราคาขาย/ชิ้น</label><div class="cost" style="color:var(--teal);font-weight:700" title="ต้นทุน × (1+Markup%) + Markup฿ · markup รวม ${mk.toFixed(1)}%">${F2(sell)}</div></div>
         <div class="fld2"><label title="ค่าแนะนำ (DF) + commission เป็น % ของรายได้ปันส่วน — Q2 Product Sale ใช้ 5% + 10%">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??PROD_FEE_DEFAULT}" data-i="${i}" data-f="feePct" step="0.5"></span></div>
+        <div class="fld2"><label title="ค่าแพทย์ (Doctor Fee) % ของรายได้ปันส่วนของสินค้านี้ — เหมือนช่อง DF % ของ Service · ค่าเริ่มต้น 0">DF %</label><span class="suf" data-suf="%"><input type="number" value="${it.dfPct||0}" data-i="${i}" data-f="dfPct" step="0.5" min="0"></span></div>
+        <div class="fld2"><label title="ค่าแพทย์คงที่ ฿ ต่อชิ้น (ใช้ร่วมกับ DF % ได้) · ค่าเริ่มต้น 0">DF คงที่ ฿/ชิ้น</label><span class="suf" data-suf="฿"><input type="number" value="${it.dfBaht||0}" data-i="${i}" data-f="dfBaht" step="1" min="0"></span></div>
       </div></div>`;}).join('');
   box.querySelectorAll('input[data-pc]').forEach(inp=>inp.oninput=()=>{{const it=simProds[+inp.dataset.pc],s0=prodSell(it);setCustomProdCost(it.code,inp.value);it.mkBaht=Math.round(((+it.mkBaht||0)+s0-prodSell(it))*100)/100;}clearTimeout(renderProdLines.t);renderProdLines.t=setTimeout(()=>{const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.pc:null;renderProdLines();if(k!=null){const el=document.querySelector('#prodLines input[data-pc="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(x){}}}},300);});
   box.querySelectorAll('input[data-pm]').forEach(inp=>inp.onchange=()=>{const it=simProds[+inp.dataset.pm],s0=prodSell(it);setManCost(it.code,inp.value);if(+inp.value>0&&!(+it.mkPct)&&!(+it.mkBaht))it.mkBaht=0;toast('บันทึกต้นทุน '+it.code+' = '+F2(+inp.value||0)+' (เก็บไว้ในเบราว์เซอร์นี้)');renderProdLines();renderSim();});
@@ -3650,9 +3652,9 @@ function renderSim(){
     matPure+=linePure;df+=lineDF;
     rows.push({kind:'svc',s,qty:it.qty,base,prem,uc,linePure,alloc,lineDF,lineNT,lineCom,comPct:+it.comPct||0,nurse:+it.nurse||0,therapist:+it.therapist||0,feePct:+it.feePct||0,feeBaht:+it.feeBaht||0,visits:visitsOf(it),unitC:sp.unitC,sess:sp.sess,free:freeOf(it),dfNet:!!it.dfNet,dfBase});});
   simProds.forEach(it=>{const p=prodOf(it.code);const uc=prodUnitCost(it);const sell=prodSell(it);
-    const linePure=uc*it.qty; const alloc=price*(sell*it.qty)/wTot; const lineDF=(+it.feePct||0)/100*alloc;
+    const linePure=uc*it.qty; const alloc=price*(sell*it.qty)/wTot; const lineDF=((+it.feePct||0)+(+it.dfPct||0))/100*alloc+(+it.dfBaht||0)*it.qty;
     matPure+=linePure;df+=lineDF;
-    const r={kind:'prod',s:{service_name:'🛍 '+p.name,service_id:it.code},code:it.code,qty:it.qty,base:uc,prem:0,uc,sell,mkPct:+it.mkPct||0,mkBaht:+it.mkBaht||0,linePure,alloc,lineDF,feePct:+it.feePct||0,feeBaht:0};
+    const r={kind:'prod',s:{service_name:'🛍 '+p.name,service_id:it.code},code:it.code,qty:it.qty,base:uc,prem:0,uc,sell,mkPct:+it.mkPct||0,mkBaht:+it.mkBaht||0,linePure,alloc,lineDF,feePct:(+it.feePct||0)+(+it.dfPct||0),feeBaht:+it.dfBaht||0};
     rows.push(r);prows.push(r);});
   const inv=matPure;
   const others=othp*price;
@@ -3854,7 +3856,7 @@ function simParams(){
     f+=(wOf(it)/wTot)*(r+(+it.comPct||0)/100);
     if(it.dfNet)Cmat-=r*mat;   // DF = r × (alloc − mat) → the −r×mat part is a constant, not price-linked
   });
-  simProds.forEach(it=>{Cmat+=prodUnitCost(it)*it.qty;f+=((prodSell(it)*it.qty)/wTot)*((+it.feePct||0)/100);});
+  simProds.forEach(it=>{Cmat+=prodUnitCost(it)*it.qty;Cflat+=(+it.dfBaht||0)*it.qty;f+=((prodSell(it)*it.qty)/wTot)*(((+it.feePct||0)+(+it.dfPct||0))/100);});
   // TikTok is NOT folded into f/Cflat: a capped row makes the fee piecewise in price, so cmAt() calls
   // ttFeeAt(P) and recomputes it exactly at whatever price is being tested. ttPct/ttBaht below are the
   // decomposition at the CURRENT price — for the notes only.
