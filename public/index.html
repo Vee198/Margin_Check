@@ -152,6 +152,17 @@ input[type=number]{width:110px;text-align:right}
 .histbulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border-radius:12px;
   background:var(--teal-wash);border:1px solid var(--teal)}
 .histbulk b{color:var(--teal-d)}
+#histTable{table-layout:fixed;width:max-content;min-width:100%}
+#histTable th,#histTable td{overflow:hidden;text-overflow:ellipsis}
+#histTable th{position:relative}
+#histTable .rz{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;user-select:none;touch-action:none}
+#histTable .rz:hover,#histTable .rz.on{background:var(--teal);opacity:.55}
+#histTable col.cc{} #histTable th.cc,#histTable td.cc{padding-left:2px;padding-right:2px;font-size:0}
+#histTable td.cc *,#histTable th.cc .hs-ar{visibility:hidden}
+#histTable .cmtbox{width:100%;box-sizing:border-box;min-height:34px;padding:3px 6px;resize:none;overflow:hidden;white-space:normal;line-height:1.35;font:inherit;font-size:12px;border:1px solid var(--hair);background:#fff;border-radius:6px}
+#histTable td.cc .cmtbox,#histTable td.cc .cmtmeta{display:none}
+#histTable .cmtmeta{font-size:10.5px;color:var(--muted);white-space:normal;margin-top:2px}
+#histTable #dummy{}
 #histTable td.selcell,#histTable th.selcell{width:26px;padding-left:6px;padding-right:0}
 #histTable input[type=checkbox]{accent-color:var(--teal);width:auto;margin:0;cursor:pointer}
 #histTable tr.selrow>td{background:var(--teal-wash)}
@@ -654,7 +665,7 @@ datalist{color:var(--ink)}
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
         <div><h2>📚 ประวัติโปรโมชั่นที่ตั้งไว้</h2><div class="hint">ทุกครั้งที่กด "บันทึกโปร" หรือส่งเมลจากตัวจำลอง ระบบออกรหัส <b>PRM-ปีเดือน-ลำดับ</b> (เช่น PRM-2609-001) และเก็บสแนปช็อตครบทุกตัวเลข · เก็บในเบราว์เซอร์เครื่องนี้ — กด ⬇ สำรองเป็นไฟล์ได้</div></div>
-        <div class="row" style="gap:6px"><input type="search" id="histQ" placeholder="🔎 ค้นหา: ชื่อโปร / รหัส / บริการในโปร (เช่น PN, Botox)" title="ค้นในชื่อโปร รหัส บริษัท ประเภท กลุ่ม ชื่อบริการ/สินค้าในโปร สถานะ โน้ต และความเห็น" style="width:320px;font-weight:500"><select id="histPass" title="กรองตามเกณฑ์ CM" style="padding:5px 6px"><option value="">ทุกเกณฑ์</option><option value="pass">✓ ผ่านเกณฑ์</option><option value="fail">✗ ต่ำกว่าเกณฑ์</option></select><select id="histSt" title="กรองตามสถานะ" style="padding:5px 6px"><option value="">ทุกสถานะ</option></select><select id="histCo" title="กรองตามบริษัท" style="padding:5px 6px;font-weight:600"><option value="">🏢 ทุกบริษัท</option></select><select id="histCat" title="กรองตามประเภท (ตามที่เคยแยกในไฟล์)" style="padding:5px 6px"><option value="">ทุกประเภท</option></select><select id="histGrp" title="กรองตามกลุ่มโปร (ตั้งในตัวจำลอง)" style="padding:5px 6px;font-weight:600"><option value="">👥 ทุกกลุ่ม</option></select><select id="histDBasis" title="กรองตามวันที่ไหน" style="padding:5px 6px"><option value="updated">📅 บันทึกล่าสุด</option><option value="created">📅 สร้างครั้งแรก</option></select><select id="histMonth" title="เลือกเดือน" style="padding:5px 6px"><option value="">ทุกเดือน</option></select><input type="date" id="histFrom" title="ตั้งแต่วันที่" style="padding:4px 6px"><span class="hint" style="margin:0">–</span><input type="date" id="histTo" title="ถึงวันที่" style="padding:4px 6px"><button class="btn ghost mini" id="histToday" title="เฉพาะที่บันทึกวันนี้">วันนี้</button><button class="btn ghost mini" id="histDClr" title="ล้างตัวกรองวันที่">✕ วันที่</button><span class="hint" id="histDNote" style="margin:0"></span><button class="btn ghost mini" id="histExport">⬇ JSON</button><button class="btn ghost mini" id="histCsv">⬇ CSV</button><label class="btn ghost mini" style="cursor:pointer">⬆ นำเข้า JSON<input type="file" id="histImport" accept=".json" hidden></label><button class="btn ghost mini" id="histLumie" title="นำเข้าแพ็กเกจ Lumie จาก lumie.json ที่ยังไม่เคยนำเข้าในเครื่องนี้ (build_lumie.py)" hidden>📥 Lumie</button></div>
+        <div class="row" style="gap:6px"><input type="search" id="histQ" placeholder="🔎 ค้นหา: ชื่อโปร / รหัส / บริการในโปร (เช่น PN, Botox)" title="ค้นในชื่อโปร รหัส บริษัท ประเภท กลุ่ม ชื่อบริการ/สินค้าในโปร สถานะ โน้ต และความเห็น" style="width:320px;font-weight:500"><select id="histPass" title="กรองตามเกณฑ์ CM" style="padding:5px 6px"><option value="">ทุกเกณฑ์</option><option value="pass">✓ ผ่านเกณฑ์</option><option value="fail">✗ ต่ำกว่าเกณฑ์</option></select><select id="histSt" title="กรองตามสถานะ" style="padding:5px 6px"><option value="">ทุกสถานะ</option></select><select id="histCo" title="กรองตามบริษัท" style="padding:5px 6px;font-weight:600"><option value="">🏢 ทุกบริษัท</option></select><select id="histCat" title="กรองตามประเภท (ตามที่เคยแยกในไฟล์)" style="padding:5px 6px"><option value="">ทุกประเภท</option></select><select id="histGrp" title="กรองตามกลุ่มโปร (ตั้งในตัวจำลอง)" style="padding:5px 6px;font-weight:600"><option value="">👥 ทุกกลุ่ม</option></select><select id="histDBasis" title="กรองตามวันที่ไหน" style="padding:5px 6px"><option value="updated">📅 บันทึกล่าสุด</option><option value="created">📅 สร้างครั้งแรก</option></select><select id="histMonth" title="เลือกเดือน" style="padding:5px 6px"><option value="">ทุกเดือน</option></select><input type="date" id="histFrom" title="ตั้งแต่วันที่" style="padding:4px 6px"><span class="hint" style="margin:0">–</span><input type="date" id="histTo" title="ถึงวันที่" style="padding:4px 6px"><button class="btn ghost mini" id="histToday" title="เฉพาะที่บันทึกวันนี้">วันนี้</button><button class="btn ghost mini" id="histDClr" title="ล้างตัวกรองวันที่">✕ วันที่</button><span class="hint" id="histDNote" style="margin:0"></span> <button class="btn ghost mini" id="histCwReset" title="คืนความกว้างคอลัมน์เป็นค่าเริ่มต้น">↔ รีเซ็ตความกว้างคอลัมน์</button><button class="btn ghost mini" id="histExport">⬇ JSON</button><button class="btn ghost mini" id="histCsv">⬇ CSV</button><label class="btn ghost mini" style="cursor:pointer">⬆ นำเข้า JSON<input type="file" id="histImport" accept=".json" hidden></label><button class="btn ghost mini" id="histLumie" title="นำเข้าแพ็กเกจ Lumie จาก lumie.json ที่ยังไม่เคยนำเข้าในเครื่องนี้ (build_lumie.py)" hidden>📥 Lumie</button></div>
       </div>
       <div class="subcard" id="histGrpSum" hidden style="margin-bottom:8px"></div>
       <div class="histbulk" id="histBulk" hidden></div>
@@ -1790,6 +1801,7 @@ function promoResult(p){
   const last=(p.comments||[]).filter(c=>/อนุมัติ/.test(c.kind||'')).slice(-1)[0];
   if(p.status==='ไม่อนุมัติ')return {en:'Not approved',bg:'#fdecf1',fg:'#b03a5c'};
   if(p.status==='อนุมัติ'||p.status==='ใช้งานจริง')return last&&last.kind==='อนุมัติแบบมีเงื่อนไข'?{en:'Approved with conditions',bg:'#fff4d9',fg:'#b86e00'}:{en:'Approved',bg:'#e6f6ef',fg:'#0d7a5a'};
+  if(p.status==='Finance ขอเจรจา')return {en:'Finance negotiating',bg:'#e3f3f8',fg:'#1B7F99'};
   if(p.status==='ยกเลิก')return {en:'Cancelled',bg:'#eef2f5',fg:'#5b6b78'};
   return {en:'Pending',bg:'#eef2f5',fg:'#5b6b78'};
 }
@@ -2042,10 +2054,20 @@ const cmtKind=k=>CMT_KINDS.find(x=>x.k===k)||CMT_KINDS[4];
 const cmtTag=k=>{const x=cmtKind(k);return `<span class="tag" style="color:${x.c};background:${x.bg};border-color:${x.c}55;font-weight:600">${esc(x.k)}</span>`;};
 function lastCommentHTML(p){const c=(p.comments||[])[(p.comments||[]).length-1];if(!c)return '<span class="hint">—</span>';
   return `${cmtTag(c.kind)} <span style="font-size:12px">${esc(cut(c.text||'',70))}</span>${p.comments.length>1?' <span class="hint">(+'+(p.comments.length-1)+')</span>':''}`;}
+function lastCommentEditHTML(p){const cs=p.comments||[],c=cs[cs.length-1];
+  const meta=c?(c.editedAt?'✏️ แก้ล่าสุด '+fmtDT(c.editedAt)+' · by '+esc(c.editedBy||''):'บันทึก '+fmtDT(c.at)+' · by '+esc(c.by||'')):'ยังไม่มีความเห็น — พิมพ์แล้วกดบันทึก';
+  return `${c?cmtTag(c.kind)+(cs.length>1?' <span class="hint">(+'+(cs.length-1)+')</span>':''):''}<textarea class="cmtbox" rows="1" data-cmtedit="${esc(p.id)}" placeholder="พิมพ์ความเห็น…" title="แก้ไขความเห็นล่าสุดได้เลย แล้วกด 💾 บันทึก">${esc(c?c.text||'':'')}</textarea>
+    <div class="row" style="gap:4px;margin-top:3px;flex-wrap:nowrap"><input type="text" data-cmtby="${esc(p.id)}" value="${esc(localStorage.getItem('slc_cmt_by')||'Veerachai')}" title="ชื่อผู้บันทึก" style="width:84px;padding:2px 6px;font-size:11px"><button class="btn mini" data-cmtsave="${esc(p.id)}" hidden>💾 บันทึก</button></div>
+    <div class="cmtmeta">${meta}</div>`;}
+function saveLastComment(p,text,by){by=(by||'').trim()||'Veerachai';try{localStorage.setItem('slc_cmt_by',by);}catch(e){}
+  const now=new Date().toISOString();p.comments=p.comments||[];const c=p.comments[p.comments.length-1];
+  if(c){if((c.text||'')===text)return false;(c.rev=c.rev||[]).push({text:c.text||'',at:c.editedAt||c.at,by:c.editedBy||c.by||''});c.text=text;c.editedAt=now;c.editedBy=by;}
+  else{if(!text)return false;p.comments.push({at:now,by,kind:'หมายเหตุ',text});}
+  p.updated=now;delete p.sig;saveHist();return true;}
 function commentsHTML(p){const cs=p.comments||[];
   return `<div class="subcard" style="margin-top:10px"><b>💬 ความเห็น / เงื่อนไขอนุมัติ</b>
     <table style="margin-top:6px"><thead><tr><th class="l" style="width:150px">วันที่</th><th class="l" style="width:120px">โดย</th><th class="l" style="width:170px">ผล</th><th class="l">ความเห็น / เงื่อนไข</th><th></th></tr></thead><tbody>
-    ${cs.length?cs.map((c,i)=>`<tr><td class="l hint">${fmtDT(c.at)}</td><td class="l">${esc(c.by||'')}</td><td class="l">${cmtTag(c.kind)}</td><td class="l" style="white-space:normal">${esc(c.text||'')}</td><td><button class="btn ghost mini" data-cmdel="${i}" title="ลบความเห็นนี้">✕</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">ยังไม่มีความเห็น</td></tr>'}
+    ${cs.length?cs.map((c,i)=>`<tr><td class="l hint">${fmtDT(c.at)}</td><td class="l">${esc(c.by||'')}</td><td class="l">${cmtTag(c.kind)}</td><td class="l" style="white-space:normal">${esc(c.text||'')}${c.editedAt?' <span class="hint">(✏️ แก้ '+fmtDT(c.editedAt)+' · by '+esc(c.editedBy||'')+')</span>':''}</td><td><button class="btn ghost mini" data-cmdel="${i}" title="ลบความเห็นนี้">✕</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">ยังไม่มีความเห็น</td></tr>'}
     <tr><td class="l hint">ใหม่</td><td><input type="text" id="cmBy" value="${esc(localStorage.getItem('slc_cmt_by')||'Veerachai')}" style="width:110px"></td>
       <td><select id="cmKind" style="padding:4px 6px">${CMT_KINDS.map(x=>`<option>${x.k}</option>`).join('')}</select></td>
       <td><input type="text" id="cmText" placeholder="เช่น อนุมัติ ด้วยเงื่อนไข ขายเฉพาะสาขา TLC ไม่เกิน 50 เคส / ห้ามแถมเพิ่ม" style="width:100%"></td>
@@ -2089,7 +2111,7 @@ function initHistDate(){if(!document.getElementById('histMonth')||initHistDate.d
    collator so "1.9 …" comes before "1.10 …" and "PRM-2609-9" before "PRM-2609-10". Remembered in slc_hist_sort. ---- */
 const HS={key:'date',dir:-1};try{Object.assign(HS,JSON.parse(localStorage.getItem('slc_hist_sort')||'{}'));}catch(e){}
 const HS_COLL=new Intl.Collator('th',{numeric:true,sensitivity:'base'});
-const HS_STATUS=['ร่าง','ส่งหัวหน้าแล้ว','อนุมัติ','ใช้งานจริง','ไม่อนุมัติ','ยกเลิก'];
+const HS_STATUS=['ร่าง','ส่งหัวหน้าแล้ว','Finance ขอเจรจา','อนุมัติ','ใช้งานจริง','ไม่อนุมัติ','ยกเลิก'];
 let HPASS='',HST='';try{HPASS=localStorage.getItem('slc_hist_pass')||'';HST=localStorage.getItem('slc_hist_st')||'';}catch(e){}
 function syncHistPassStUI(){const a=document.getElementById('histPass'),b=document.getElementById('histSt');
   if(a){const np=promoLog.filter(p=>p.pass).length;a.innerHTML=`<option value="">ทุกเกณฑ์</option><option value="pass">✓ ผ่านเกณฑ์ (${np})</option><option value="fail">✗ ต่ำกว่าเกณฑ์ (${promoLog.length-np})</option>`;a.value=HPASS;
@@ -2183,13 +2205,13 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
   if(!rows.length)h+=promoLog.length?'<tr><td colspan="17" class="muted" style="padding:14px">ไม่มีโปรที่ตรงกับตัวกรอง (ชื่อ/บริษัท/วันที่) — เลือก 🏢 ทุกบริษัท หรือกด ✕ วันที่ เพื่อดูทั้งหมด</td></tr>':'<tr><td colspan="17" class="muted" style="padding:14px">ยังไม่มีประวัติ — ไปที่ "จำลองโปรโมชั่น" แล้วกด 💾 บันทึกโปร</td></tr>';
   rows.forEach(p=>{ try{
     const svc=(p.items||[]).map(it=>cut(it.name||it.id,22)+' ×'+it.qty).concat((p.prods||[]).map(it=>'🛍 '+cut(it.name||it.code,18)+' ×'+it.qty)).join(' · ');
-    h+=`<tr data-pid="${esc(p.id)}" style="cursor:pointer" class="${histSel.has(p.id)?'selrow':''}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id)}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id)}</b>${p.ver>1?' <span class="tag">v'+p.ver+'</span>':''}</td><td class="l"><textarea rows="${Math.max(1,Math.ceil(String(p.name||'').length/36))}" class="hname" data-rename="${esc(p.id)}" title="แก้ชื่อได้เลย (Enter/คลิกที่อื่นเพื่อบันทึก)" style="width:320px;min-width:240px;padding:3px 6px;resize:none;overflow:hidden;white-space:normal;line-height:1.35;display:block;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">${esc(p.name)}</textarea></td>
+    h+=`<tr data-pid="${esc(p.id)}" style="cursor:pointer" class="${histSel.has(p.id)?'selrow':''}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id)}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id)}</b>${p.ver>1?' <span class="tag">v'+p.ver+'</span>':''}</td><td class="l"><textarea rows="${Math.max(1,Math.ceil(String(p.name||'').length/36))}" class="hname" data-rename="${esc(p.id)}" title="แก้ชื่อได้เลย (Enter/คลิกที่อื่นเพื่อบันทึก)" style="width:100%;box-sizing:border-box;padding:3px 6px;resize:none;overflow:hidden;white-space:normal;line-height:1.35;display:block;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">${esc(p.name)}</textarea></td>
       <td class="l"><select data-co="${esc(p.id)}" title="เปลี่ยนบริษัทของโปรนี้" style="padding:4px 6px">${COMPANIES.map(c=>`<option${coOf(p)===c?' selected':''}>${c}</option>`).join('')}</select></td>
-      <td class="l"><input type="text" list="promoCatList" value="${esc(p.cat||'')}" data-cat="${esc(p.id)}" placeholder="—" title="ประเภท (แก้ได้)" style="width:150px;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
-      <td class="l"><input type="text" list="promoGrpList" value="${esc(p.grp||'')}" data-grp="${esc(p.id)}" placeholder="—" title="กลุ่มโปร / Package (แก้ได้ · กรองด้านบน)" style="width:200px;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
+      <td class="l"><input type="text" list="promoCatList" value="${esc(p.cat||'')}" data-cat="${esc(p.id)}" placeholder="—" title="ประเภท (แก้ได้)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
+      <td class="l"><input type="text" list="promoGrpList" value="${esc(p.grp||'')}" data-grp="${esc(p.id)}" placeholder="—" title="กลุ่มโปร / Package (แก้ได้ · กรองด้านบน)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
       <td style="white-space:nowrap"><button class="btn ghost mini" data-open="${esc(p.id)}" title="เปิดในตัวจำลอง แก้ตัวเลข แล้วกด 💾 บันทึกโปร → ทับรหัสเดิม (v+1)">✎ แก้ไข</button> <button class="btn ghost mini" data-dup="${esc(p.id)}" title="ทำสำเนาเป็นรหัสใหม่">⧉</button> <button class="btn ghost mini" data-del="${esc(p.id)}" title="ลบ (กด 2 ครั้ง)">✕</button></td>
       <td class="l hint">${esc(cut(svc,60))}</td><td class="tabnum">${F0(p.price)}</td><td class="tabnum">${F0(p.cost)}</td><td class="tabnum">${F0(p.df)}</td><td class="tabnum b">${F0(p.cm)}</td><td class="tabnum ${cmClass(p.cmp)}">${(p.cmp*100).toFixed(1)}%</td><td>${p.pass?'<span class="st st-in">✓ ผ่าน ≥'+Math.round(p.target*100)+'%</span>':'<span class="st st-miss">✗ ต่ำกว่า '+Math.round(p.target*100)+'%</span>'}</td>
-      <td class="l"><select data-st="${esc(p.id)}" style="padding:4px 6px">${['ร่าง','ส่งหัวหน้าแล้ว','อนุมัติ','ไม่อนุมัติ','ใช้งานจริง','ยกเลิก'].map(s=>`<option${p.status===s?' selected':''}>${s}</option>`).join('')}</select></td><td class="l" style="max-width:260px;white-space:normal">${lastCommentHTML(p)}</td><td class="l hint">${fmtDT(p.updated||p.created)}</td></tr>`;
+      <td class="l"><select data-st="${esc(p.id)}" style="padding:4px 6px">${['ร่าง','ส่งหัวหน้าแล้ว','Finance ขอเจรจา','อนุมัติ','ไม่อนุมัติ','ใช้งานจริง','ยกเลิก'].map(s=>`<option${p.status===s?' selected':''}>${s}</option>`).join('')}</select></td><td class="l" style="white-space:normal" data-cmtcell="${esc(p.id)}">${lastCommentEditHTML(p)}</td><td class="l hint">${fmtDT(p.updated||p.created)}</td></tr>`;
     }catch(err){   // one broken record must never take the rest of the table (and its buttons) down with it
       h+=`<tr data-pid="${esc(p.id||'?')}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id||'?')}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id||'?')}</b></td><td class="l">—</td><td class="l">—</td><td class="l">—</td><td class="l">—</td>
         <td style="white-space:nowrap"><button class="btn ghost mini" data-del="${esc(p.id||'?')}" title="ลบ (กด 2 ครั้ง)">✕</button></td>
@@ -2220,7 +2242,40 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
     inp.onchange=()=>{const p=promoLog.find(x=>x.id===inp.dataset.cat);if(!p)return;p.cat=inp.value.trim();p.updated=new Date().toISOString();delete p.sig;saveHist();if(curPromoId===p.id)setSimCat(p.cat);renderHist();};});
   tb.querySelectorAll('[data-co]').forEach(s=>{s.onclick=e=>e.stopPropagation();s.onchange=()=>{const p=promoLog.find(x=>x.id===s.dataset.co);if(!p)return;p.company=s.value;p.updated=new Date().toISOString();delete p.sig;saveHist();if(curPromoId===p.id)setSimCo(p.company);toast(p.id+' → บริษัท '+p.company);renderHist();};});
   tb.querySelectorAll('[data-st]').forEach(s=>{s.onclick=e=>e.stopPropagation();s.onchange=()=>{const p=promoLog.find(x=>x.id===s.dataset.st);if(p){p.status=s.value;saveHist();}};});
+  tb.querySelectorAll('[data-cmtedit]').forEach(ta=>{const id=ta.dataset.cmtedit,p=promoLog.find(x=>x.id===id),td=ta.closest('td');
+    const sv=td.querySelector('[data-cmtsave]'),by=td.querySelector('[data-cmtby]'),orig=ta.value;
+    [ta,by,sv].forEach(e=>e.onclick=ev=>ev.stopPropagation());
+    const dirty=()=>{sv.hidden=ta.value===orig;};
+    ta.oninput=()=>{fitH(ta);dirty();};
+    const go=()=>{if(!p)return;if(saveLastComment(p,ta.value.trim(),by.value)){toast('บันทึกความเห็น '+p.id+' แล้ว · '+fmtDT(new Date().toISOString())+' · by '+(by.value.trim()||'Veerachai'));renderHist();}else sv.hidden=true;};
+    sv.onclick=go;ta.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go();}};});
+  tb.querySelectorAll('textarea.cmtbox,textarea.hname').forEach(fitH);
+  histCols(tb);
   tb.querySelectorAll('tr[data-pid]').forEach(tr=>tr.onclick=()=>openHistDetail(tr.dataset.pid));}
+/* ---- ↔ column width / collapse for the history table (owner 2026-10-09) ----
+   Drag the right edge of a header to resize; double-click the edge to collapse/expand. Saved in localStorage `slc_hist_cw`. */
+const HCOLS=[['sel',26],['id',120],['name',280],['co',110],['cat',130],['grp',170],['act',140],['svc',240],['price',90],['cost',90],['df',80],['cm',80],['cmp',80],['pass',130],['status',130],['cmt',320],['date',140]];
+const HCOL_MIN=60,HCOL_COLLAPSED=26;
+function hcLoad(){try{return JSON.parse(localStorage.getItem('slc_hist_cw')||'{}')||{};}catch(e){return {};}}
+function hcSave(o){try{localStorage.setItem('slc_hist_cw',JSON.stringify(o));}catch(e){}}
+function hcApply(tb){const o=hcLoad();let tot=0;const cols=tb.querySelectorAll('colgroup col');
+  HCOLS.forEach(([k,d],i)=>{const v=o[k],col=v===-1?HCOL_COLLAPSED:Math.max(HCOL_MIN,+v||d),w=k==='sel'?d:col;tot+=w;if(cols[i])cols[i].style.width=w+'px';
+    const cc=v===-1;tb.querySelectorAll('tr').forEach(tr=>{const c=tr.children[i];if(c&&tr.children.length===HCOLS.length)c.classList.toggle('cc',cc);});});
+  tb.style.width=tot+'px';tb.querySelectorAll('textarea.cmtbox,textarea.hname').forEach(el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px';});}
+function histCols(tb){
+  tb.insertAdjacentHTML('afterbegin','<colgroup>'+HCOLS.map(()=>'<col>').join('')+'</colgroup>');
+  const ths=tb.querySelectorAll('thead th');
+  ths.forEach((th,i)=>{if(!HCOLS[i])return;const k=HCOLS[i][0];if(k==='sel')return;th.insertAdjacentHTML('beforeend','<span class="rz" data-rz="'+k+'" title="ลากเพื่อยืด/หด · ดับเบิลคลิก = หุบ/กางคอลัมน์"></span>');});
+  tb.querySelectorAll('.rz').forEach(h=>{const k=h.dataset.rz,i=HCOLS.findIndex(x=>x[0]===k);
+    h.onclick=e=>e.stopPropagation();
+    h.ondblclick=e=>{e.stopPropagation();const o=hcLoad();if(o[k]===-1)delete o[k];else o[k]=-1;hcSave(o);hcApply(tb);};
+    h.onpointerdown=e=>{e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);h.classList.add('on');
+      const o0=hcLoad(),th=h.parentElement,x0=e.clientX,w0=th.getBoundingClientRect().width;
+      const mv=ev=>{const o=hcLoad();o[k]=Math.max(HCOL_MIN,Math.round(w0+ev.clientX-x0));hcSave(o);hcApply(tb);};
+      const up=()=>{h.classList.remove('on');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);};
+      h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);};});
+  hcApply(tb);}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='histCwReset'){hcSave({});const tb=document.getElementById('histTable');if(tb&&tb.querySelector('colgroup'))hcApply(tb);toast('รีเซ็ตความกว้างคอลัมน์แล้ว');}});
 function openHistDetail(pid){{const p=promoLog.find(x=>x.id===pid);if(!p)return;
     document.getElementById('histDetail').innerHTML=`<div class="subcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(p.id)} · ${esc(p.name)} <span class="tag">🏢 ${esc(coOf(p))}</span>${p.cat?' <span class="tag">'+esc(p.cat)+'</span>':''}${p.grp?' <span class="tag">👥 '+esc(p.grp)+'</span>':''}${p.partner?' <span class="tag" title="เงินพันธมิตรจ่ายคืน บวกกลับ CM (ไม่ใช่รายได้)">🤝 '+esc(p.partnerName||'พันธมิตร')+' +฿'+F0(p.partner)+'</span>':''}${p.src==='lumie_packages.csv'?' <span class="tag" title="นำเข้าจาก lumie.json · '+esc(p.source||'')+'">📥 จากไฟล์ Lumie</span>':''}</b><span class="hint">ฐานต้นทุน ${BASIS_LBL[p.basis]||p.basis} · Others ${(p.othp*100).toFixed(1)}% · เป้า CM ${Math.round(p.target*100)}% · v${p.ver||1}</span>
       <span class="row" style="gap:6px"><button class="btn mini" data-hopen="${esc(p.id)}">✎ แก้ไขตัวเลขในตัวจำลอง</button></span></div>

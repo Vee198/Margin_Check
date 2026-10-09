@@ -1754,6 +1754,20 @@ Not changed: pipeline margin_data (b_cm / overview KPIs / history CM) still comp
 - Simulate tab: removed the "Service ใหญ่ใน Package นี้" caption + "ดูภาพรวม Package ในประวัติโปร" link (chips only) and the whole `#grpBox`
   overview (`renderGrpBox` returns early; group overview = History tab).
 
+## History: editable last comment + resizable columns (2026-10-09, owner: "ช่องความเห็นล่าสุด พิมพ์แก้ไขได้ … save ล่าสุดกี่โมง by ใคร / ยืด หุบ column")
+- **Last comment cell** (`lastCommentEditHTML`, `saveLastComment`): textarea with the latest `comments[]` text + "โดย" input (`slc_cmt_by`) + 💾 button
+  (appears only when changed; Ctrl+Enter also saves). Saving edits the last comment in place: `editedAt`, `editedBy`, old text pushed to `rev[]`
+  (history kept). No comment yet → creates kind "หมายเหตุ". Meta line under the box: "✏️ แก้ล่าสุด <date time> · by <name>" or "บันทึก … · by …".
+  Detail panel comment table shows the same ✏️ marker. `p.updated` bumps and `sig` is cleared.
+- **Columns** (`HCOLS`, `histCols`, `hcApply`, key `slc_hist_cw`): table is `table-layout:fixed` with a `<colgroup>`; drag the right edge of any header
+  to resize (min 60 px), double-click the edge to collapse (26 px, content hidden) / expand; "↔ รีเซ็ตความกว้างคอลัมน์" button resets. Inline inputs in
+  cells are now `width:100%` (were fixed px). Widths are per-browser (localStorage).
+
+## History status "Finance ขอเจรจา" (2026-10-09, owner request)
+Status list is now ร่าง → ส่งหัวหน้าแล้ว → **Finance ขอเจรจา** → อนุมัติ → (ไม่อนุมัติ) → ใช้งานจริง → ยกเลิก. Edit in `HS_STATUS` (filter + sort order) and the
+row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it as "Finance negotiating" (blue tag). It does not change approval counts
+(not อนุมัติ/ไม่อนุมัติ). Existing promos are unaffected.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
