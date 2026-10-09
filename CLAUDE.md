@@ -271,7 +271,6 @@ Per-service base→net→CM breakdown table whose rows are **click-to-expand inl
   codes (034-LS0 / 037-LS0) keep the full code in the header.
 - **Export PDF** (simulator): `exportPDF()` builds a hidden `#printSheet` (logo, promo name, 4 KPIs, services table with per-service fee source, price-structure table + donut SVG clone, assumptions/sources footer) and calls `window.print()`; `@media print` hides everything else and sets A4. No external library — works offline in the standalone. User types a promo name in `#promoName`, clicks 📄 Export PDF, then "Save as PDF" in the browser dialog.
 - `docs/คู่มือ_SLC_Margin_Studio.md` + `.docx` (pandoc) — the boss-facing manual: data sources, joins, calculation, limitations, update cadence, Q&A. Regenerate: `pandoc docs/คู่มือ_SLC_Margin_Studio.md -o docs/คู่มือ_SLC_Margin_Studio.docx --toc --toc-depth=2`.
-- Concept primer for new Finance staff (Claude Doc, not a file in this folder): https://claude.ai/code/artifact/3b7f9256-f5fd-4806-92e9-2611c3e66ff0 — owner asked 2026-10-06.
 - `docs/คู่มือ_อัปเดตข้อมูล.md` + `.docx` — the operator's runbook (what to do when new Revones days / JO_Inventory / BOM / fee_master arrive; cheat-sheet of commands; troubleshooting). Keep it in sync when RUN.bat or input discovery changes.
 - `backtest.py` / `backtest_recon.py` / `backtest_full.py` — prove a service's cost end-to-end to real JO numbers.
 - `backtest_detail.py` → `dist/Backtest_Detail.xlsx` — **block-by-block reconciliation vs the Q2 model**, read directly from the workbook with a per-block self-check (rev−Σcost=stated CM). Sheets: 1_UnitCost (Q2 unit vs engine unit per entity, with unit-basis notes), 2_Fees (Q2 rate vs fee_master), 3_BlockCM (delta bps + driver), 5_Blocks_raw. Finding (after the cond fix): Sculptra −4.8%, Collaju +1.4%, Profhilo +3.3%, HArmonyCa +5.6%, Radiesse −7.9%, CS Elite +8.6%, Ulthera −9.7%, Dysport −12.7%, MPT −17% (JO actual < Q2's round constants). Still open: Oligio 11.41 vs 3.64 (Oligio vs Oligio X?), Hair Formula Shot 790/ml vs 1,980 (BOM books the 2 ml EXO-HAIR vial per 1 ml — proposed `divide 2` in unit_map, apply=N), "Filler" 1,800 vs 4,445 (Q2 block is one cheap brand; engine = usage-weighted avg of 11 brands), Glow Code (Q2 per cc vs BOM per session of 3 cc). 53 Q2 entities (FUE, GLP-1 drugs, Belotero…) have no engine data.
@@ -279,7 +278,6 @@ Per-service base→net→CM breakdown table whose rows are **click-to-expand inl
 - `odoo_master.py` — Odoo product/service master puller (see section above).
 - `category_map.py` → `category_map.csv` — 2-level taxonomy (see section).
 - `build_menu_map.py` → `bom_menu_map.csv` — standalone services that are one menu of an IV-drip buffet (see the three-BOM-sheets section).
-- `build_cost_override.py` → `public/cost_override.json` — owner-decided unit cost per material code from `cost_override.csv` (Oligio X ฿5.18, PO2511-0122) + per SERVICE from `service_override.csv` (Hair Removal Buffet รักแร้ ฿16 + Therapist ฿60); applied in the app by `applyCostOverrides()` (see 2026-10-06).
 - `build_market.py` → `public/market_prices.json` — competitor price reference from `market_prices.csv` (see Finance proposed price section).
 - `build_lumie.py` → `public/lumie.json` — Lumie catalogue + packages from `lumie_catalog.csv` / `lumie_packages.csv` (seeded once by `lumie_seed.py` from `data/lumie/*.xlsx`; see the Lumie section).
 - `dist_review.py` → `dist/BOM_New_Sheets_Review.csv` — BOM cost vs actual JO draws for every service costed from the S'Rene / HCN sheets.
@@ -1342,7 +1340,7 @@ others carry it?*
   < 40 % → "✗ กลุ่มไม่ผ่าน (ขาด ฿556 · 2/4 โปรต่ำกว่าเกณฑ์)"; ➕ โปรใหม่ keeps the group; history filter "แคมเปญ 10.10 (3)"
   shows 3 rows + summary 29.4 %; no console errors.
 
-## ~~🤖 AI command promo builder~~ — **REMOVED 2026-10-06** (owner: "เอา Feature สั่งโปรด้วยประโยคเดียวออกไป มันไม่ได้ใช้"; HTML `#aiWrap` + all `ai*`/`AI_PARSE` JS deleted — history below kept for reference) — build a promo from one free-text sentence (2026-09-25, owner: "อยากได้โปรนี้ โดยมี service1,2,3 และใช้ของ 1,2,3 และคำนวณ Cont ออกมาให้เลย")
+## 🤖 AI command promo builder — build a promo from one free-text sentence (2026-09-25, owner: "อยากได้โปรนี้ โดยมี service1,2,3 และใช้ของ 1,2,3 และคำนวณ Cont ออกมาให้เลย")
 A text box at the very top of the simulator card: type a promo as a sentence — services, quantities, free units,
 price, company, group, category all in one line — and the app builds the package and shows CM immediately, no
 manual searching/adding per service.
@@ -1698,7 +1696,7 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
 - **การ์ด `#sacBox` / `renderSacrifice()`** (ใต้ Break-even ในหน้าจำลอง). สูตร: CMn = cmAt(ราคาปกติ `normalPrice()`), CMp = cmAt(ราคาแพ็กเกจ). B = ยอดปกติ/เดือน (ช่องแก้ได้; ค่าเริ่มต้น = C0 ของการ์ดเส้นโค้ง หรือ JO เฉลี่ย 3 เดือน `campBase`), M = เดือนของโปร, s = Cannibal % (ลูกค้าเดิมที่หันมากินโปร), L = CM ซื้อซ้ำ/ลูกค้าใหม่, Fx = ค่าใช้จ่ายโปร.
   **ลูกค้าใหม่ที่ต้องได้ X\* = (s·B·M·(CMn−CMp)+Fx)/(CMp+L)** · **ขายโปรรวม N\* = s·B·M + X\*** · เสี่ยงสูงสุด = s·B·M·(CMn−CMp)+Fx · ถ้า CMp+L ≤ 0 → ไม่มีทางคุ้ม.
   X ที่คาดว่าจะได้ = (cases(P) − C0)·M จากเส้นโค้งความไวราคาเดียวกับการ์ดเส้นโค้ง (`CV.e`). ตารางสแกนส่วนลด 5–60 % + "ลึกสุดที่ยังคุ้ม" + กล่อง Strategy 6 ข้อ. ค่าตั้งเก็บ localStorage `slc_sac`.
-- ~~**ช่อง "ขายใน JO (ครั้ง)"** ในการ์ดบริการ~~ **ตัดออกจากการ์ดบริการ 2026-10-06** (owner: "ไม่ได้ช่วยการตัดสินใจ"; `joCounts`/`joCountHTML` ยังอยู่ — หัวการ์ด sacBox ยังใช้) — เดิม (`joCounts(s)`): JO / หน่วย ตามปีที่เลือก + รวมทุกปี (ผลรวม `s.years`). หัวการ์ด sacBox แสดงของบริการหลัก (`joCountHTML`).
+- **ช่อง "ขายใน JO (ครั้ง)"** ในการ์ดบริการ (`joCounts(s)`): JO / หน่วย ตามปีที่เลือก + รวมทุกปี (ผลรวม `s.years`). หัวการ์ด sacBox แสดงของบริการหลัก (`joCountHTML`).
 - **ตัดช่อง Doctor Fee ฿/หน่วย ออก** (แพทย์ใช้ DF % เท่านั้น). ถ้า master ยังมีค่าคงที่ ฿ (ค่ามือ/TF/พยาบาลที่ฝังใน feeBaht) จะแสดงแถบเตือนสีแดง + ปุ่ม "ล้างเป็น 0" แทน เพื่อไม่ให้คิดเงียบ ๆ. feeBaht ยังอยู่ใน calc/โปรโมที่บันทึก (โปรเก่าไม่พัง).
 - ค้าง: ถามเจ้าของว่าจะตัด Nurse/Therapist ฿ ออกด้วยไหม; ค่า L (ซื้อซ้ำ) ควรคำนวณจาก JO จริงต่อ customer (ยังไม่มี customer id ใน JO stats).
 
@@ -1708,101 +1706,13 @@ update on qty change) and product-card cost, the detail tables' ต้นทุ�
 - Subject: `[Finance] Promotion price & approval status — N promotions — date`. หัวเมล "Promotion Price & Approval Status".
 - ผู้รับ `MAIL.bulk` = To ว่าง, CC louis.ns; oak.ss (เฉพาะเมลสรุปหลายโปร; เมลโปรเดี่ยวยังใช้ `MAIL.boss`). `outlookPS1` ถ้า To ว่างจะ `.Display()` (เปิดร่างให้ใส่ผู้รับเอง) แทน `.Send()`.
 
-## 2026-10-06 — ✎ สินค้าไม่มีรหัส · 📌 Oligio X ฿5.18 (cost_override.csv) · AI builder & ช่องขายใน JO ตัดออก · Platform fee ฿/% + Worst case Fix % · 🧑‍💼 AG
-Owner's list (10 points). Verified headless (Playwright on the standalone) — every tab, year modes, PDF, save → new → reload.
-
-### ✎ Add-on product that has NO code (owner: "สินค้าบางตัวยังไม่มี code ให้พิมพ์ชื่อเองและกด Add ราคาเอง")
-- Type a name in `#prodSearch` → **+ สินค้า** (or the dropdown's "✎ เพิ่มเป็นสินค้าไม่มีรหัส" when nothing matches) →
-  `addCustomProd(name)` registers a synthetic `DATA.products['CUSP-…'] = {custom:true, cost, name, uom:'ชิ้น'}` (`cuspRec`),
-  stored in `localStorage['slc_custom_prod']` (`customProd`, `loadCustomProd()` at boot right after products get `_code`).
-- Card for a custom product: editable **ชื่อสินค้า / จำนวน / ต้นทุน/ชิ้น ฿ / ราคาขาย/ชิ้น ฿** (+ Markup shown, ค่าแนะนำ+Comm %).
-  `prodCost(p)` returns `p.cost` for custom; `prodSell(it)` returns `it.sellFix` when set (custom lines always have it).
-  Cost/price inputs update CM on `input` and re-render the card on `change` (no focus stealing).
-- `addProd()` no longer auto-picks a FUZZY look-alike: exact code → code prefix → substring, else it becomes a ✎ custom
-  product (the dropdown still offers the fuzzy suggestions to click). 📇 ชื่อสินค้า (naming nameless JO codes) unchanged.
-- Snapshot `prods[]` carries `custom`, `sellFix` and `name`; `loadPromo` re-registers a missing `CUSP-…` from the snapshot
-  (cost = uc ÷ pack) so a promo opens on another browser too.
-
-### 📌 Owner-decided unit cost — `cost_override.csv` → `build_cost_override.py` → `public/cost_override.json`
-Owner: "Oligio X ต้นทุนประมาณ 5.18 บาท แต่ของคุณได้ 3.5 ตาม PO ไม่ผิด แต่มีเบื้องลึกเบื้องหลัง … ต้องใช้ PO2511-0122
-10,593,000.57 / 2,046,000 = 5.18". PO2511-0122 (Aesthetic Answer ← วอนเทค เอเชีย) bundles **10 Oligio X machines**
-(PPE-04-G00000-00 @ 250,729.09) + Return Pad 4,400 + Coupling Fluid 2,200 + RF Gas 120 + **Face Tip 2,046,000 shot** (3.27 ex /
-3.50 incl). The machines come with the tip commitment, so the real cost per shot = whole PO ÷ shots:
-**5.177420 incl VAT** (10,593,000.57 ÷ 2,046,000) · 4.838710 ex VAT (9,900,000.50 ÷ 2,046,000).
-- CSV columns: `code,name,uom,po_ref,po_total_incl,po_total_ex,qty,unit_incl,unit_ex,apply,note,added_at` (unit_* blank =
-  total ÷ qty). Only `apply=Y` rows. RUN.bat runs `build_cost_override.py` before `build_standalone.py`, which inlines it as
-  `window.COSTOVR_DATA` (served: `fetch('./cost_override.json')`).
-- App `applyCostOverrides()` runs ONCE at boot after PURCH + JOSTAT load and BEFORE the year/outlier `_o` snapshot. Owner chose
-  **every cost basis**: `DATA.products[code]` latest/avg/min/max/std_cost → u; `JOSTAT[code]` min/max/mode/med/avgp → u;
-  `PURCH.prices[code]` incl_* → u, ex_* → ex (so 🧾 Odoo basis with VAT unticked shows 4.84). Every `bom_detail` line using the
-  code is rescaled by u ÷ old price (`b.cost_pre_ovr` kept), the service's act/avg/std (and `years[Y]`) move by the same ฿
-  delta, and `b_*` is re-derived with `feeBreak` → overview / groups / services tabs agree with the simulator.
-  NST190101 Oligio X (Facial) 1 Shot: cost 3.50 → **5.18**, CM/unit ฿33.61 (70.6%) → **฿31.94 (67.1%)**.
-- `DATA.materials` is NOT overwritten (its "฿value ÷ qty" JO arithmetic must stay true) — only tagged `cost_ovr`. The ที่มา
-  panel starts with a yellow 📌 banner (`costOvrNoteHTML`: price, PO link, formula, old JO price, note, ⚠ don't add the same
-  PO's pad/fluid/gas as BOM เสริม — they are inside the ฿5.18). Service card tag "📌 ต้นทุน PO2511-0122"; product card tag.
-- Add another owner-decided cost = add a CSV row + `.\RUN.bat` (or just `py build_cost_override.py; py build_standalone.py`).
-
-### 📌 SERVICE-level owner cost — `service_override.csv` (2026-10-06, owner: "Hair Removal Buffet รักแร้ ต้นทุนต่อหน่วย 16 บาท และมีค่า Therapist 60 บาทต่อหน่วย … หลักการเดียวกับ Oligio X ที่ข้อมูลค่อนข้าง complex")
-- Same layer as `cost_override.csv`, but for a WHOLE service whose BOM/JO cannot give a cost (Hair Removal = `no_consumable`
-  → ฿0). Columns `service_id,service_name,unit_cost,therapist,nurse,apply,note,added_at`; `build_cost_override.py` writes
-  them into `cost_override.json` as `services:{sid:{cost,therapist,nurse,name,note,added_at}}` (same RUN.bat step).
-- App `applyServiceOverrides()` (called by `applyCostOverrides()` at boot, after `applyMaterialOverrides()`): cost → act/avg/
-  std and `years[Y]` (every basis — no bom_detail, so basisFactor = 1); Therapist / Nurse ฿ go into `fee_extra_rates` as
-  `therapist_ovr` / `nurse_ovr` (kind baht) so `feeBreak` (headline + year/outlier re-derivation) charges them in
-  `b_extra`/`b_cm`. `feeDefaults0` SKIPS `*_ovr` keys from Doctor Fee ฿ and returns `therapist`/`nurse` as the card defaults
-  (the Therapist field opens at ฿60, no "⚠ master มีค่าคงที่ ฿" warning, no double count). Card tag "📌 ต้นทุน ฿16 +
-  Therapist ฿60"; ที่มา banner `svcOvrNoteHTML`. A saved promo keeps the Therapist value it was saved with.
-- NS006011509 Hair Removal Buffet รักแร้ (price ฿503.10, 15,086 JO): b_cm ฿311.92 (62.0%) → **฿235.92 (46.9%)** (inv 16 +
-  DF 20% 100.62 + ค่าเปิดคอส 8% 40.25 + Therapist 60 + Others 50.31). In the simulator at ฿503 with AG 3%: CM ฿220.77 (43.9%).
-- Only รักแร้ was given. The other ~25 Hair Removal Buffet areas (หน้าแข้ง, Brazilian, หนวด …) are still ฿0 cost / no therapist
-  → still ~62% CM. Add their rows when the owner gives the figures.
-
-### Removed
-- 🤖 one-sentence promo builder (HTML `#aiWrap`, JS `aiRunCommand/renderAiBox/aiApply/AI_*`).
-- "ขายใน JO (ครั้ง)" field on the service card (sacBox header line kept).
-
-### Platform fee: ฿ fixed vs % per row + 🛡 Worst case Fix % (owner: "shipping มัน Fix ที่ 10 บาท ไม่ใช่ % … จะมี Worst case คือ fix ไปเลยเป็น xx% ให้เลือกได้ว่าเชื่อตามขั้นบันไดหรือใส่ % ไปเลย")
-- The maths was already ฿10 per order (Oligio X ฿48: 13.9% ฿7 + 5% ฿2 + ฿10 = ฿19 = 39.7% of a ฿48 price — the ฿10 looked
-  like a % because the summary printed "18.9% + ฿10" and the % of price at a tiny price). Now every description goes through
-  `ttDesc(t,P)`: "18.9% ของราคา = ฿9 + ค่าคงที่ ฿10 (ไม่ใช่ %)". Each row has a kind select **% / ฿ คงที่** (`kind`,
-  `kindUser:true` when the owner switches it); built-in rows keep TT_DEF's kind on load (`mergeRows`) unless `kindUser`, so
-  Shipping can never silently become a %.
-- Mode per platform `TT_MODE[plat] = {mode:'tier'|'flat', flat}` (saved in `slc_tiktok_fee.modes`): seg **📶 ตามขั้นบันได**
-  / **🛡 Worst case — Fix %** + input. Flat = ONE % of GMV replaces every % row; ticked ฿ rows (Shipping) are still charged
-  (owner's choice). Default flat = Σ of all % rows in the table (`ttFlatDefault`, TikTok 38.6%), button "= รวมทุกแถว".
-  `ttCalc` / `ttFeeRows` (saved promos, `promoReprice`) honour it; snapshot `tt.mode/tt.flat`; `loadPromo` restores it (older
-  promos → tier, identical numbers). ↺ ค่าเริ่มต้น resets the mode too. Emails say "worst-case flat x% of GMV + THB y fixed".
-
-### 🧑‍💼 AG — agent commission card (owner: "ขอเพิ่ม Card AG ว่ามันเสียค่าคอมไหม set default ไว้ที่ 3%")
-- Owner's answers: AG = Agent / ตัวแทนขาย; commission = **% of the package price**; **ticked by default (worst case), 3%**.
-- `#agCard` beside Others %: checkbox `#agOn` + `#agPct` + live "= −฿x". `agRate()`; `AG_DEF=3`; `setAG(on,pct)`; `syncAG()`.
-- It is a commission, so `renderSim` adds `ag = agp × price` INTO `df` ("DF & Fees" bucket) — every place that sums
-  cost+df+others+platform (history, group box, mails, PDF KPIs) stays right with no extra code — and keeps `lastSim.ag/agp`
-  for display: breakdown sub-line "🧑‍💼 AG ค่าคอมตัวแทนขาย (3% × ฿P)", PDF row, mail "(incl. agent commission 3%)".
-  Per-service / per-product CM lines subtract `(othp+agp) × alloc` so rows sum to the package CM. `simParams().f += agRate()`
-  (break-even, curve, frontier, sacrifice all see it). Snapshot `agOn, agp, ag`; `normPromo` defaults 0; `loadPromo` →
-  `setAG` (promos saved before AG → OFF, numbers reload identical); ➕ โปรใหม่ / เพิ่ม Package / Service ใหญ่ → ON 3%.
-
-## 2026-10-06 (2) — UI clean-up: 4 tabs hidden, short placeholders, Sacrifice card off, JO detail collapsible, history = one table + Week/Month
-Owner: "tab ภาพรวมราย Type, กลุ่ม Product, รายบริการ, ลูกค้า&Density ไม่ได้ใช้งาน เอาออก · คำอธิบายกล่อง 1/2 รกสายตา · ช่องสินค้าพ่วงเอาแค่ 'เพิ่มสินค้าพ่วง (optional)' · ตัดคุ้มทุนเมื่อยอมเข้าเนื้อ · Detail JO ให้หุบ/ไม่หุบได้ · ประวัติโปรโชว์แค่ตารางล่าง · filter Week/Month".
-- **Tabs**: the 4 buttons carry `hidden`; their `<section>`s and every render function stay (drills, `renderOverview`, KPIs…),
-  so un-hiding a button restores the tab. **จำลองโปรโมชั่น is now the landing tab** (`.tab.active` + `#sim.view.active`).
-  Visible: จำลองโปรโมชั่น · 🏥 ศัลยกรรม / รพ. · 📚 ประวัติโปร · 💼 ค่าธรรมเนียม (DF). The KPI cards above the tabs and the
-  ปี / ต้นทุน / Outlier toggles are untouched (ปี and Outlier still change the realised price/cost the simulator uses).
-- **Placeholders**: `#promoGrp` "📦 Package / แคมเปญ", `#promoName` "🧩 Service ใหญ่ / ชื่อโปร", `#simSearch` "➕ เพิ่มบริการ",
-  `#prodSearch` "🛍 เพิ่มสินค้าพ่วง (optional)" (the long help stays in each `title` tooltip).
-- **💸 Sacrifice break-even** (`#sacBox`): hidden and `renderSacrifice()` no longer called (code + `SAC` kept).
-- **JO detail collapsible**: in the ที่มา panel each material block keeps its header + "JO ล่าสุด ฿x = … · เฉลี่ยปี …" line, and
-  the monthly price bars + "JO ล่าสุด 5" + "JO มูลค่าสูงสุด 10" lists sit in `<details class="jodet">` (closed by default,
-  click to open/close). Same for the add-on product ที่มา (`prodProvInner`). JO-row click → product lines still works inside.
-- **History**: `renderHistGrpSum` now always hides `#histGrpSum` (the per-group summary table duplicated the main table);
-  the group CM box in the SIMULATOR (`#grpBox`) is unchanged.
-- **History quick dates** `#histQuick`: วันนี้ · สัปดาห์นี้ · สัปดาห์ก่อน · เดือนนี้ · เดือนก่อน → `histQuickRange(k)` sets
-  `HD.from/HD.to` (local dates, week = Mon–Sun, month = 1st–last), clears `HD.month`; the active one is highlighted by
-  `histQuickSync()` (called from `syncHistDateUI`). Works with the 📅 บันทึกล่าสุด / สร้างครั้งแรก basis select. Old `#histToday`
-  button kept hidden (its handler still wired).
-- New-hire concept manual (not program detail): Claude Doc "คู่มือแนวคิด Contribution Margin สำหรับน้องใหม่" https://claude.ai/code/artifact/3b7f9256-f5fd-4806-92e9-2611c3e66ff0 — CM definition, cost layers, where material cost comes from (BOM/JO/PO/owner overrides), worked example Hair Removal รักแร้ ฿503 vs ฿299 vs TikTok, promo checklist, traps + glossary.
+## 🚀 Deploy cheat-sheet (PowerShell) — rebuild + push (2026-10-02, owner asked)
+```powershell
+cd "C:\Users\user\Desktop\SLC\vee_Backup\Project\BOM_COGS"
+.\RUN.bat                # rebuild margin_data + dist\SLC_Margin_Studio.html  (ใช้ .\RUN.bat odoo ถ้าจะดึง Odoo ใหม่ก่อน)
+powershell -ExecutionPolicy Bypass -File .\push_git.ps1   # git add/commit/pull/push → github.com/veerachai17449/Margin_Check
+```
+dist > 20 MB ส่งผ่านสะพานไม่ได้ จึง build บนเครื่องเจ้าของเสมอ; อย่าพิมพ์ `.ps1r` (พิมพ์ผิดเคยเกิดแล้ว).
 
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
