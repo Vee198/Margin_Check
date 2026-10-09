@@ -551,7 +551,7 @@ datalist{color:var(--ink)}
               <select id="costBasisSel" style="padding:5px 8px;font-weight:600">
                 <option value="act">JO ล่าสุด</option><option value="avg">JO เฉลี่ยทั้งปี</option><option value="avgp">JO เฉลี่ย (ไม่รวมของฟรี)</option>
                 <option value="mode">JO Mode (ราคาที่เจอบ่อยสุด)</option><option value="max">JO Max (สูงสุด)</option><option value="min">JO Min (ต่ำสุดที่จ่ายเงิน)</option>
-                <option value="std">Standard (Unit Cost)</option><option value="po">🧾 ราคาซื้อ Odoo</option></select></label>
+                <option value="std">Standard (Unit Cost)</option><option value="po">🧾 ราคาซื้อ Odoo (ค่าเริ่มต้น · ไม่มี PO → JO)</option></select></label>
             <label class="hint" style="margin:0;display:inline-flex;gap:4px;align-items:center" title="เทียบราคาซื้อแบบรวม VAT 7% (ไฟล์ Q2 และ JO ส่วนใหญ่รวม VAT)"><input type="checkbox" id="poVat" style="width:auto;margin:0"> รวม VAT</label>
             <label class="hint" style="margin:0;display:inline-flex;gap:4px;align-items:center" title="ราคาซื้อ Odoo ที่ใช้: ล่าสุด = PO วันล่าสุด · เฉลี่ย = Σมูลค่า ÷ Σจำนวน ทุก PO · Max = แพงสุด · Mode = ราคาที่ซื้อบ่อยสุด — มีผลกับ 🧾 ราคาซื้อ Odoo, ป้าย JO vs Odoo และตารางเทียบ">ราคา Odoo
               <select id="poModeSel" style="padding:4px 6px"><option value="last">ล่าสุด</option><option value="avg">เฉลี่ย (mean)</option><option value="max">Max</option><option value="mode">Mode</option></select></label>
@@ -879,6 +879,11 @@ async function boot(){
   if(window.PURCHASE_DATA)PURCH=window.PURCHASE_DATA;
   else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=await q.json();}catch(e){PURCH=null;}}
   Object.entries(DATA.products||{}).forEach(([c,p])=>{p._code=c;});
+  /* 2026-10-09 owner: default cost basis = ราคาซื้อ Odoo (Q2 + JO_Inventory xlsx are out of date; JO inventory ends 2026-07-31).
+     Per BOM line / product: Odoo PO price when the material has one, else the old JO-inventory price (that fallback is built into
+     lineCostNow / prodCost: no PO → ratio 1 → JO latest). A basis the owner picked earlier is remembered (slc_basis). */
+  try{const hasPO=!!(PURCH&&PURCH.n),ok=['act','avg','avgp','mode','max','min','std','po'],sv=localStorage.getItem('slc_basis');
+    basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
   else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=await q.json();}catch(e){JOSTAT=null;}}
   if(window.SURGERY_DATA)SURG=window.SURGERY_DATA;
@@ -3015,8 +3020,8 @@ function initSim(){
   document.getElementById('fillList').onclick=()=>{priceManual=false;fillAutoPrice();renderSim();};
   document.getElementById('exportPdf').onclick=exportPDF;
   const cbs=document.getElementById('costBasisSel');
-  if(cbs){cbs.value=basis;cbs.onchange=()=>{basis=cbs.value;renderSimLines();renderProdLines();
-    toast('ต้นทุนวัสดุ → '+BASIS_LBL[basis]+(basis!=='act'&&basis!=='avg'&&basis!=='std'?' (วัสดุที่ไม่มีราคาแบบนี้ใช้ JO ล่าสุด)':''));};}
+  if(cbs){cbs.value=basis;cbs.onchange=()=>{basis=cbs.value;try{localStorage.setItem('slc_basis',basis);}catch(e){}renderSimLines();renderProdLines();
+    toast('ต้นทุนวัสดุ → '+BASIS_LBL[basis]+(basis!=='act'&&basis!=='avg'&&basis!=='std'?' (วัสดุที่ไม่มีราคาแบบนี้ใช้ JO ล่าสุด)':'')+(basis==='po'?' · ถ้าไม่มี PO ถอยไปใช้ JO Inventory (เก่า ถึง ก.ค. 2026)':''));};}
   setLumieCost(LUMIE_COST);
   const pm=document.getElementById('poModeSel');if(pm){pm.value=PO_MODE;pm.onchange=()=>{PO_MODE=pm.value;try{localStorage.setItem('slc_po_mode',PO_MODE);}catch(e){}
     renderSimLines();renderProdLines();toast('ราคาซื้อ Odoo → '+PO_MODES[PO_MODE]+(PURCH&&PURCH.src&&/Cost per unit/i.test(PURCH.src)?' (ไฟล์ Cost per unit มีราคาเดียว — ได้ Max/Mode/เฉลี่ยจริงเมื่อรัน .\\RUN.bat odoo)':''));};}
