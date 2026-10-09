@@ -1811,6 +1811,14 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - **Known limits**: `cmAtPrice` (branch analysis) still uses the single-model cost view; TikTok panel still lets you configure the fee (it is shown as Lumie's). Single-service views are unaffected when model = single.
 - **2026-10-09 cards follow the split model**: 💹 market/sales card (`pc()` = `u/(x*slcK())`, peak `pk.u/(pk.x*slcK())`), campaign planner (`cmp=CMp/(P*q.k)`, `cmN=CMn/(Pn*q.k)`) and CAPM card (uses `cmAt`, k-aware) now report CM% on SLC revenue (k·P). Single model unchanged (k=1).
 
+## 🐞 DF คงที่ ฿/หน่วย กลับมาเป็นช่องกรอกในการ์ดบริการ (2026-10-09)
+- Bug: `feeBaht` (ค่ามือ/TF จาก fee master เช่น ฿80/หน่วย) ถูกบวกใน Doctor Fee ฝั่งขวา (`lineDF = feePct%×… + feeBaht×qty`) แต่ฝั่งซ้ายมีแค่ข้อความเตือน + ปุ่ม "ล้างเป็น 0" → มองไม่เห็นที่มาของ DF.
+- แก้: การ์ดบริการ (`renderSimLines`) แสดงช่อง **"DF คงที่ ฿/หน่วย"** (`data-f=feeBaht`, แก้ได้, แสดง "รวม ฿" = feeBaht×qty) เมื่อ `it.feeBaht>0` หรือ master `fd.baht>0` (ตั้งเป็น 0 แล้วช่องยังอยู่ เพื่อใส่กลับได้). ปุ่ม `data-clrbaht` ถูกถอดออก (handler เหลือไว้ไม่มีผล).
+- ช่องนี้ใช้ handler generic เดิม (`it[f]=+inp.value`) — ไม่กระทบโปรที่บันทึกไว้.
+
+## 🧹 ตัดรายการ chip ✓/✗ ใต้ช่อง Service ใหญ่ (2026-10-09)
+- เจ้าของ: รายการ ✓/✗ ชื่อ·ราคา·CM% ของ Service ใหญ่ในแพ็กเกจ "เกะกะ" → `renderPkgChips()` ตอนนี้ซ่อน `#pkgChips` และคืนค่าทันที (ไม่วาดอะไร). ดูภาพรวมได้ที่แท็บประวัติโปร. ฟังก์ชันยังถูกเรียกอยู่ (no-op) จึงไม่กระทบ flow อื่น.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
