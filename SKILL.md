@@ -320,6 +320,9 @@ powershell -ExecutionPolicy Bypass -File .\push_git.ps1   # git add/commit/pull/
 ```
 dist > 20 MB ส่งผ่านสะพานไม่ได้ จึง build บนเครื่องเจ้าของเสมอ; อย่าพิมพ์ `.ps1r` (พิมพ์ผิดเคยเกิดแล้ว).
 
+## 2026-10-09 (8) สรุปท้ายหน้าประวัติโปร + ปุ่มสินค้า/บริการใหม่ (ใส่ต้นทุนเอง)
+`#histFootSum`: ผ่าน/ไม่ผ่าน + CM รวม + CM% (ถ่วงน้ำหนัก/เฉลี่ย) + แยกกลุ่ม. ปุ่ม 🆕 บริการใหม่ / สินค้าใหม่ → ฟอร์มใส่ชื่อ ต้นทุน ราคาขาย. รายละเอียดใน CLAUDE.md หัวข้อ "History footer summary".
+
 ## จุดที่ต้องระวัง / งานค้าง
 - **review_unit flag** (เหลือ 15 service หลังใช้ unit_map + cond fix): ต้นทุน ≥70% ของราคา — มัก BOM คิดต่อขวด/คอร์ส แต่ Revones คิดต่อยูนิต แก้โดยเพิ่มแถวใน `unit_map.csv` (ไม่ต้องแก้โค้ด) แล้ว `.\RUN.bat` · 15 แถว apply=N รอเจ้าของตัดสิน (EMFACE, EndoliftX, Cool Sculpting 10 หนีบ, Nac-C)
 - **ฐานต้นทุน 2 แบบ** (ยังไม่ได้เลือก): (ก) ต่อ shot จริง (material WAC — แอปใช้อยู่) vs (ข) เงินเบิกจริง ÷ ServedSessionConvert (ต่ำกว่าเพราะ Revones นับ convert/โปรมากกว่ายิงจริง). ราคาก็คิดต่อหน่วยขาย → แบบ (ข) อาจ match revenue กว่า

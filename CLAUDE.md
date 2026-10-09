@@ -1714,6 +1714,11 @@ powershell -ExecutionPolicy Bypass -File .\push_git.ps1   # git add/commit/pull/
 ```
 dist > 20 MB ส่งผ่านสะพานไม่ได้ จึง build บนเครื่องเจ้าของเสมอ; อย่าพิมพ์ `.ps1r` (พิมพ์ผิดเคยเกิดแล้ว).
 
+## 📊 History footer summary + 🆕 สินค้าใหม่/บริการใหม่ ใส่ต้นทุนเอง (2026-10-09)
+- **`renderHistFootSum(rows)`** (`#histFootSum` ใต้ตารางประวัติ) สรุปเฉพาะแถวที่ filter แสดงอยู่ (ไม่นับ "ยกเลิก"): ผ่าน/ไม่ผ่าน (CM% ≥ target ของโปรนั้น), CM รวม ฿, CM% ถ่วงน้ำหนัก = ΣCM÷Σราคา, CM% เฉลี่ยรายโปร (+ต่ำสุด/สูงสุด) และตารางแยกตามกลุ่มโปร (`p.grp`) เมื่อมีหลายกลุ่ม. ต่างจาก `renderHistGrpSum` (ด้านบน, ขึ้นเมื่อเลือกกลุ่ม).
+- **ปุ่ม 🆕 บริการใหม่ / 🆕 สินค้าใหม่ (ใส่ต้นทุนเอง)** → `openNewItemBox(kind)` ฟอร์ม ชื่อ/ต้นทุน/ราคาขาย/จำนวน. บริการ → `addCustomSvc` (เดิม). สินค้า → `regCustomProd` สร้างเรคอร์ดใน `DATA.products['CUSP-…']` (`custom:true`, latest=avg=std=ต้นทุน) เก็บ localStorage `slc_custom_prod`. การ์ดสินค้าแสดงช่อง "ต้นทุน/ชิ้น (ใส่เอง 🆕)" แก้ได้ — แก้แล้วราคาขายคงเดิม (ปรับ Markup ฿ ชดเชย). โปรที่บันทึกพก `custom:{name,cost}` ใน `p.prods[]` เปิดได้ในทุกเครื่อง (loadPromo ลงทะเบียนให้ใหม่).
+- ค้าง: สินค้าใหม่ไม่ถูกรวมใน export "ชื่อสินค้า"/PO; ถ้าจะถาวรต้องเพิ่มเข้า master (bom_overrides / Odoo).
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

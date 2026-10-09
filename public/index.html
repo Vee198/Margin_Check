@@ -495,6 +495,7 @@ datalist{color:var(--ink)}
         <div class="row" style="margin-top:8px">
           <div class="sugwrap"><input type="text" id="simSearch" placeholder="➕ กล่อง 3 — บริการย่อยใน Service ใหญ่นี้ — พิมพ์ชื่อ/รหัสแล้วเลือก หรือพิมพ์ชื่อเองแล้วกด + เพิ่ม (ถ้าไม่มีในระบบ)" autocomplete="off"><div class="suglist" id="simSug" hidden></div></div>
           <button class="btn" id="addSvc">+ เพิ่ม</button>
+          <button class="btn ghost" id="newSvcBtn" title="บริการที่ยังไม่เข้าระบบ — ใส่ชื่อ ต้นทุน ราคาขายเอง">🆕 บริการใหม่</button>
         </div>
         <details id="aiWrap" style="margin:10px 0">
           <summary style="cursor:pointer;font-weight:600;color:var(--teal)">🤖 หรือสั่งด้วยประโยคเดียว (ทางเลือก — คลิกเพื่อเปิด)</summary>
@@ -523,6 +524,7 @@ datalist{color:var(--ink)}
           <div class="row">
             <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... (พิมพ์ผิดนิดหน่อยก็เจอ)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
             <button class="btn ghost" id="addProd">+ สินค้า</button>
+            <button class="btn ghost" id="newProdBtn" title="สินค้าใหม่ที่ยังไม่เข้าระบบ — ใส่ชื่อ ต้นทุน ราคาขายเอง">🆕 สินค้าใหม่ (ใส่ต้นทุนเอง)</button>
             <button class="btn ghost" id="vsubBtn" title="ของแถมจาก Vendor — ซื้อ X ชิ้นได้ฟรี Y ชิ้น → ต้นทุนต่อชิ้นจริง = ราคา × X/(X+Y) ใช้กับทุกบริการ/สินค้าที่ใช้วัสดุนั้น">🎁 Vendor แถม</button>
             <button class="btn ghost" id="prodNames" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของสินค้าบางรหัส (เช่น ปากกา Mounjaro มาเป็น '(Volume: 0.6 ml, Strength: 5 mg)') — ใส่ชื่อเองแล้วค้นหาด้วยชื่อได้ทันที">📇 ชื่อสินค้า</button>
           </div>
@@ -656,6 +658,7 @@ datalist{color:var(--ink)}
       <div class="subcard" id="histGrpSum" hidden style="margin-bottom:8px"></div>
       <div class="histbulk" id="histBulk" hidden></div>
       <div style="overflow-x:auto"><table id="histTable"></table></div>
+      <div class="subcard" id="histFootSum" style="margin-top:10px" hidden></div>
       <div id="histDetail"></div>
     </div>
   </section>
@@ -870,7 +873,7 @@ async function boot(){
   if(window.LUMIE_DATA)LUMIE=window.LUMIE_DATA;
   else{try{const l=await fetch('./lumie.json');if(l.ok)LUMIE=await l.json();}catch(e){LUMIE=null;}}
   mergeLumie();
-  loadCustomSvc();
+  loadCustomSvc();loadCustomProd();
   // purchase prices (build_purchase.py → purchase_price.json): Odoo purchase.order.line, or Finance's Cost per unit list
   if(window.PURCHASE_DATA)PURCH=window.PURCHASE_DATA;
   else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=await q.json();}catch(e){PURCH=null;}}
@@ -1673,7 +1676,7 @@ function snapshotPromo(){const L=lastSim;if(!L)return null;const name=(document.
     cm:L.cm,cmp:L.cmp,othp:L.othp,basis:L.basis,lumieCost:LUMIE_COST,target:passTarget(),pass:L.cmp>=passTarget(),
     finPrice:FIN.price||null,finManual:!!FIN.manual,
     items:simItems.filter(it=>byId(it.id)).map(it=>{const s=byId(it.id);return {id:it.id,name:s.service_name,qty:it.qty,free:freeOf(it),visits:visitsOf(it),uc:effCost(it),premium:it.premium||0,feePct:it.feePct||0,comPct:it.comPct||0,feeBaht:it.feeBaht||0,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null,dfPick:it.dfPick||null,price:svcPrice(s)};}),
-    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0};})};}
+    prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {custom:p.custom?{name:p.name,cost:p.latest}:undefined,code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0};})};}
 function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if(!silent)alert('ยังไม่มีบริการในแพ็กเกจ');return null;}
   const snap=snapshotPromo(); if(!snap.name){snap.name=simItems.length?byId(simItems[0].id).service_name+(simItems.length>1?' +'+(simItems.length-1):''):'สินค้าพ่วง';document.getElementById('promoName').value=snap.name;}
   let ex=curPromoId?promoLog.find(p=>p.id===curPromoId):null;
@@ -1715,6 +1718,7 @@ function loadPromo(id){const p=normPromo(promoLog.find(x=>x.id===id));if(!p){toa
   p.items.forEach(it=>{if(/^CUS-/.test(it.id)&&!byId(it.id)){const c={id:it.id,name:it.name||it.id,company:coOf(p),price:+it.price||0};customSvc.push(c);SVC.push(customRec(c));saveCustomSvc();}});
   const gone=p.items.filter(it=>!byId(it.id));
   const keep=p.items.filter(it=>byId(it.id));
+  (p.prods||[]).forEach(it=>{if(it.custom&&!prodOf(it.code)){const c={code:it.code,name:it.custom.name,cost:it.custom.cost};customProd.push(c);saveCustomProd();regCustomProd(c);}});
   const goneP=(p.prods||[]).filter(it=>!prodOf(it.code));
   simItems=keep.map(it=>({id:it.id,qty:it.qty,free:it.free||0,visits:(it.visits!=null&&it.visits!==it.qty)?it.visits:null,premium:it.premium,baseOverride:byId(it.id).custom?(+it.uc||0):null,feePct:it.feePct,comPct:it.comPct||0,feeBaht:it.feeBaht,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null}));
   simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct}));
@@ -2128,6 +2132,26 @@ function syncHistCoUI(){const el=document.getElementById('histCo');if(!el)return
   el.innerHTML=`<option value="">🏢 ทุกบริษัท (${promoLog.length})</option>`+COMPANIES.map(c=>`<option value="${c}"${c===HCO?' selected':''}>🏢 ${c} (${cnt[c]||0})</option>`).join('');
   el.value=HCO;
   if(!el.dataset.wired){el.dataset.wired='1';el.onchange=()=>{HCO=el.value;try{localStorage.setItem('slc_hist_co',HCO);}catch(e){}renderHist();};}}
+/* 2026-10-09 owner: "tab หน้าประวัติโปร ทำสรุปว่ากลุ่มโปรนี้เฉลี่ย ผ่าน/ไม่ผ่าน และ Contribution Margin ได้เท่าไร สรุปไว้ข้างล่าง"
+   Works on exactly the rows the filters leave visible (cancelled promos excluded). Pass = CM% ≥ the promo's own target (same as grpTableHTML).
+   Weighted CM% = ΣCM ÷ Σprice (the real blended margin); simple average = mean of each promo's CM%. One line per package group. */
+function renderHistFootSum(rows){const box=document.getElementById('histFootSum');if(!box)return;
+  const live=rows.filter(p=>p.status!=='ยกเลิก');
+  if(!live.length){box.hidden=true;box.innerHTML='';return;}
+  const agg=ps=>{const n=ps.length,pass=ps.filter(p=>p.cmp>=(p.target||0.4)).length,rev=ps.reduce((a,p)=>a+(p.price||0),0),cm=ps.reduce((a,p)=>a+(p.cm||0),0);
+    const avg=ps.reduce((a,p)=>a+(p.cmp||0),0)/n;const mn=Math.min(...ps.map(p=>p.cmp||0)),mx=Math.max(...ps.map(p=>p.cmp||0));
+    return {n,pass,fail:n-pass,rev,cm,w:rev?cm/rev:0,avg,mn,mx};};
+  const A=agg(live);const pc=v=>(v*100).toFixed(1)+'%';
+  const g=new Map();live.forEach(p=>{const k=(p.grp||'').trim()||'(ไม่มีกลุ่ม)';if(!g.has(k))g.set(k,[]);g.get(k).push(p);});
+  const grows=[...g.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,ps])=>{const x=agg(ps);
+    return `<tr><td class="l">${esc(k)}</td><td class="tabnum">${x.n}</td><td class="tabnum" style="color:#0d7a5a">${x.pass}</td><td class="tabnum" style="color:var(--crit)">${x.fail}</td><td class="tabnum">${F0(x.rev)}</td><td class="tabnum b">${F0(x.cm)}</td><td class="tabnum ${cmClass(x.w)}">${pc(x.w)}</td><td class="tabnum">${pc(x.avg)}</td></tr>`;}).join('');
+  box.hidden=false;box.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>📊 สรุปโปรที่แสดงอยู่ (${A.n} โปร · ไม่นับยกเลิก ${rows.length-A.n})</b><span class="hint">ผ่าน = CM% ถึงเป้าของแต่ละโปร (ปกติ 40%) · ตาม filter ด้านบน</span></div>
+    <div class="begrid" style="grid-template-columns:repeat(4,1fr)">
+      <div><span>ผ่าน / ไม่ผ่าน</span><b><span style="color:#0d7a5a">${A.pass}</span> / <span style="color:var(--crit)">${A.fail}</span></b><div class="hint" style="margin:0">ผ่าน ${(A.pass/A.n*100).toFixed(0)}%</div></div>
+      <div><span>Contribution Margin รวม</span><b class="${A.cm<0?'cm-bad':''}">฿${F0(A.cm)}</b><div class="hint" style="margin:0">จากราคารวม ฿${F0(A.rev)}</div></div>
+      <div><span>CM% ถ่วงน้ำหนักราคา</span><b class="${cmClass(A.w)}">${pc(A.w)}</b><div class="hint" style="margin:0">= ΣCM ÷ Σราคา</div></div>
+      <div><span>CM% เฉลี่ยรายโปร</span><b class="${cmClass(A.avg)}">${pc(A.avg)}</b><div class="hint" style="margin:0">ต่ำสุด ${pc(A.mn)} · สูงสุด ${pc(A.mx)}</div></div></div>
+    ${g.size>1?`<div style="overflow-x:auto"><table style="font-size:12px"><thead><tr><th class="l">กลุ่มโปร / Package</th><th>โปร</th><th>ผ่าน</th><th>ไม่ผ่าน</th><th>ราคารวม</th><th>CM ฿</th><th>CM% ถ่วงน้ำหนัก</th><th>CM% เฉลี่ย</th></tr></thead><tbody>${grows}</tbody></table></div>`:''}`;}
 function renderHist(){const q=(document.getElementById('histQ').value||'').toLowerCase();
   initHistDate();syncHistDateUI();syncHistCoUI();syncHistCatUI();syncHistGrpUI();fillCatList();fillGrpList();
   syncHistPassStUI();
@@ -2136,7 +2160,7 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
     +(p.comments||[]).map(c=>c.text||'').join(' ')).toLowerCase();
   const terms=q.split(/\s+/).filter(Boolean);
   const rows=promoLog.filter(p=>(!terms.length||(h=>terms.every(t=>h.includes(t)))(hay(p)))&&hdPass(p)&&(!HCO||coOf(p)===HCO)&&hcatPass(p)&&hgrpPass(p)&&(!HPASS||(HPASS==='pass')===!!p.pass)&&(!HST||p.status===HST));
-  renderHistGrpSum(rows);
+  renderHistGrpSum(rows);renderHistFootSum(rows);
   sortHist(rows);
   const dn=document.getElementById('histDNote');if(dn)dn.innerHTML=(hdOn()||HCO||HCAT||HGRP||HPASS||HST||q)?`แสดง ${rows.length} จาก ${promoLog.length} โปร`:'';
   const allOn=rows.length&&rows.every(p=>histSel.has(p.id));
@@ -2950,6 +2974,7 @@ function initSim(){
     {empty:q=>` — สินค้าบางรหัสไม่มีชื่อยี่ห้อในไฟล์ JO <button class="btn mini" id="sugAddName" style="margin-left:6px">📇 ใส่ชื่อสินค้า</button>`,
      emptyWire:(box,q)=>{const b=box.querySelector('#sugAddName');if(b)b.onmousedown=e=>{e.preventDefault();openNameBox(q);};}});
   document.getElementById('addProd').onclick=addProd;
+  document.getElementById('newProdBtn').onclick=()=>openNewItemBox('prod');document.getElementById('newSvcBtn').onclick=()=>openNewItemBox('svc');
   document.getElementById('prodNames').onclick=()=>openNameBox('');
   document.getElementById('vsubBtn').onclick=openVSub;
   document.getElementById('addSvc').onclick=addSim;
@@ -3143,6 +3168,36 @@ function renderSimLines(){
   renderSim();
 }
 // new product line: pack from Odoo packaging hint; if Odoo has a list price, preset Markup ฿ so sell = Odoo list price
+/* ================= 🆕 สินค้าใหม่ / บริการใหม่ ที่ยังไม่เข้าระบบ — ใส่ต้นทุนเอง (owner 2026-10-09) =================
+   Product: registered in DATA.products under code CUSP-xxxx (custom:true, latest=avg=ต้นทุนที่ใส่) and kept in localStorage
+   `slc_custom_prod`; the cost is editable on the card. Saved promos carry {custom:{name,cost}} so they reopen on any browser.
+   Service: addCustomSvc (existing) — this just gives it a visible button + form instead of "type a name and press +". */
+const CUSP_KEY='slc_custom_prod'; let customProd=[];
+function regCustomProd(c){DATA.products=DATA.products||{};DATA.products[c.code]={name:c.name,alias:'',uom:'ชิ้น',latest:+c.cost||0,avg:+c.cost||0,std_cost:+c.cost||0,n_jo:0,qty:0,custom:true,latest_date:'',pack_hint:1};}
+function loadCustomProd(){try{customProd=JSON.parse(localStorage.getItem(CUSP_KEY)||'[]')||[];}catch(e){customProd=[];}customProd.forEach(regCustomProd);}
+function saveCustomProd(){try{localStorage.setItem(CUSP_KEY,JSON.stringify(customProd));}catch(e){}}
+function setCustomProdCost(code,v){const p=prodOf(code);if(!p||!p.custom)return;v=Math.max(0,+v||0);p.latest=p.avg=p.std_cost=v;const c=customProd.find(x=>x.code===code);if(c){c.cost=v;saveCustomProd();}}
+function openNewItemBox(kind){
+  const isP=kind==='prod';
+  document.getElementById('modalBox').innerHTML=`<div class="row" style="justify-content:space-between"><h3>🆕 ${isP?'สินค้าใหม่':'บริการใหม่'} — ยังไม่มีในระบบ (ใส่ต้นทุนเอง)</h3><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
+    <div class="hint" style="margin:6px 0 10px">ใช้กับ${isP?'สินค้า':'บริการ'}ที่ยังไม่มี JO/BOM/Odoo — ต้นทุนที่ใส่ถือเป็นต้นทุนต่อ${isP?'ชิ้น':'หน่วย'} แก้ได้ภายหลังในการ์ด และจะจำไว้ในเครื่องนี้</div>
+    <div class="fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld2" style="grid-column:1/-1"><label>ชื่อ${isP?'สินค้า':'บริการ'}</label><input type="text" id="niName" placeholder="${isP?'เช่น เซรั่มใหม่ XYZ 30 ml':'เช่น Laser รุ่นใหม่ 1 ครั้ง'}"></div>
+      <div class="fld2"><label>ต้นทุน/${isP?'ชิ้น':'หน่วย'} (฿)</label><input type="number" id="niCost" value="0" min="0" step="0.01"></div>
+      <div class="fld2"><label>ราคาขาย/${isP?'ชิ้น':'หน่วย'} (฿)</label><input type="number" id="niPrice" value="0" min="0" step="1"></div>
+      <div class="fld2"><label>จำนวน</label><input type="number" id="niQty" value="1" min="1" step="1"></div></div>
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="niOk">+ เพิ่มลงแพ็กเกจ</button><span class="hint" id="niMsg" style="margin:0"></span></div>`;
+  document.getElementById('modal').classList.add('on');
+  const nm=document.getElementById('niName');nm.focus();
+  document.getElementById('niOk').onclick=()=>{
+    const name=nm.value.trim(),cost=+document.getElementById('niCost').value||0,price=+document.getElementById('niPrice').value||0,qty=Math.max(1,+document.getElementById('niQty').value||1);
+    if(!name){document.getElementById('niMsg').textContent='ใส่ชื่อก่อน';return;}
+    if(isP){const c={code:'CUSP-'+Date.now().toString(36).toUpperCase(),name,cost};customProd.push(c);saveCustomProd();regCustomProd(c);
+      const it=newProd(c.code);it.qty=qty;it.mkPct=0;it.mkBaht=price>0?Math.round((price-cost)*100)/100:0;simProds.push(it);renderProdLines();
+    }else{const s=addCustomSvc(name,price,cost);simItems[simItems.length-1].qty=qty;renderSimLines();}
+    document.getElementById('modal').classList.remove('on');
+    toast('🆕 เพิ่ม "'+name+'" แล้ว — ต้นทุน ฿'+F2(cost)+(price?' · ราคาขาย ฿'+F2(price):' · ใส่ราคาขายในการ์ดได้'));};
+}
 function newProd(code){const p=prodOf(code)||{};const pack=p.pack_hint&&p.pack_hint>0?p.pack_hint:1;
   const it={code,qty:1,pack,mkPct:0,mkBaht:0,feePct:(p.df_pct!=null?p.df_pct:PROD_FEE_DEFAULT)};
   if(p.list_price>0){const c=prodCost(p)*pack;it.mkBaht=Math.round((p.list_price-c)*100)/100;}
@@ -3169,13 +3224,14 @@ function renderProdLines(){
       <div class="fields">
         <div class="fld2"><label>จำนวน</label><input type="number" value="${it.qty}" data-i="${i}" data-f="qty" step="1"></div>
         <div class="fld2"><label title="JO นับเป็น ${esc(p.uom||'หน่วย')} — ถ้าขายเป็นชิ้น/หลอด ใส่ว่า 1 ชิ้น = กี่ ${esc(p.uom||'หน่วย')}">แพ็ก (${esc(p.uom||'หน่วย')}/ชิ้น)</label><input type="number" value="${it.pack||1}" data-i="${i}" data-f="pack" step="1" min="0.01"></div>
-        <div class="fld2"><label>ต้นทุน/ชิ้น (${esc(prodCostSrc(p))})</label><div class="cost" title="${F2(c0)}/${esc(p.uom||'หน่วย')} × แพ็ก ${it.pack||1} · JO ล่าสุด ${F2(p.latest)} (${esc(p.latest_date||'')}) · เฉลี่ยปี ${F2(p.avg)} · Odoo std ${F2(p.std_cost)} · ช่วง JO ${F2(p.min)}–${F2(p.max)}">${C2(c)}</div></div>
+        ${p.custom?`<div class="fld2"><label title="สินค้าใหม่ — ต้นทุนที่คุณใส่เอง (ต่อชิ้น)">ต้นทุน/ชิ้น (ใส่เอง 🆕)</label><input type="number" value="${p.latest}" min="0" step="0.01" data-pc="${i}"></div>`:`<div class="fld2"><label>ต้นทุน/ชิ้น (${esc(prodCostSrc(p))})</label><div class="cost" title="${F2(c0)}/${esc(p.uom||'หน่วย')} × แพ็ก ${it.pack||1} · JO ล่าสุด ${F2(p.latest)} (${esc(p.latest_date||'')}) · เฉลี่ยปี ${F2(p.avg)} · Odoo std ${F2(p.std_cost)} · ช่วง JO ${F2(p.min)}–${F2(p.max)}">${C2(c)}</div></div>`}
         <div class="fld2"><label title="บวก % บนต้นทุน">Markup %</label><span class="suf" data-suf="%"><input type="number" value="${it.mkPct||0}" data-i="${i}" data-f="mkPct" step="1"></span></div>
         <div class="fld2"><label title="บวกเป็นบาทต่อหน่วย (ใช้ร่วมกับ % ได้)">Markup +฿</label><span class="suf" data-suf="฿"><input type="number" value="${it.mkBaht||0}" data-i="${i}" data-f="mkBaht" step="1"></span></div>
         <div class="fld2"><label>ราคาขาย/ชิ้น</label><div class="cost" style="color:var(--teal);font-weight:700" title="ต้นทุน × (1+Markup%) + Markup฿ · markup รวม ${mk.toFixed(1)}%">${F2(sell)}</div></div>
         <div class="fld2"><label title="ค่าแนะนำ (DF) + commission เป็น % ของรายได้ปันส่วน — Q2 Product Sale ใช้ 5% + 10%">ค่าแนะนำ+Comm %</label><span class="suf" data-suf="%"><input type="number" value="${it.feePct??PROD_FEE_DEFAULT}" data-i="${i}" data-f="feePct" step="0.5"></span></div>
       </div></div>`;}).join('');
-  box.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{simProds[+inp.dataset.i][inp.dataset.f]=+inp.value;renderProdLines();});
+  box.querySelectorAll('input[data-pc]').forEach(inp=>inp.oninput=()=>{{const it=simProds[+inp.dataset.pc],s0=prodSell(it);setCustomProdCost(it.code,inp.value);it.mkBaht=Math.round(((+it.mkBaht||0)+s0-prodSell(it))*100)/100;}clearTimeout(renderProdLines.t);renderProdLines.t=setTimeout(()=>{const k=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.pc:null;renderProdLines();if(k!=null){const el=document.querySelector('#prodLines input[data-pc="'+k+'"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(x){}}}},300);});
+  box.querySelectorAll('input[data-i]').forEach(inp=>inp.oninput=()=>{simProds[+inp.dataset.i][inp.dataset.f]=+inp.value;renderProdLines();});
   box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{simProds.splice(+b.dataset.pdel,1);renderProdLines();});
   box.querySelectorAll('[data-pname]').forEach(b=>b.onclick=()=>openNameBox(simProds[+b.dataset.pname].code));
   box.querySelectorAll('[data-pprov]').forEach(b=>b.onclick=()=>openProdProv(simProds[+b.dataset.pprov].code));
