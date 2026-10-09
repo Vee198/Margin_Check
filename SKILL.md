@@ -335,6 +335,17 @@ dist > 20 MB ส่งผ่านสะพานไม่ได้ จึง bu
 ## 2026-10-09 (12) ค่าเริ่มต้นต้นทุน = ราคาซื้อ Odoo (ไม่มี PO → JO Inventory)
 `basis` เริ่มที่ `po` เมื่อมีข้อมูล PO (จำค่าที่เลือกใน `slc_basis`). ถอยกลับ JO ราย material อัตโนมัติ; ดูความครอบคลุมที่ tag ในการ์ดบริการ. ตัวเลข margin ใน pipeline (ภาพรวม/ประวัติ) ยังคำนวณจาก JO ตอน build. ดู CLAUDE.md หัวข้อ "Default cost basis".
 
+## Manual product cost + simulate-tab cleanup (2026-10-09, owner: "SO.5 มีชื่อแล้วแต่ไม่มีต้นทุน … ใส่ใน BOM Overrides ก็ได้")
+- **Product cost override per code** (`MAN_KEY='slc_cost_manual'`, `MAN_SEED`, `loadManCost/setManCost`, `p._man`): `prodCost()` returns `p._man` first
+  (label "ใส่เอง"). A product card shows an editable "ต้นทุน/หน่วย (ใส่เอง ✍️)" input whenever the system cost is 0 or a manual cost exists;
+  clear (0) = back to Odoo/JO. Stored in the browser only (localStorage) — seed defaults live in code so every browser starts with them.
+- `MAN_SEED` (owner quote sheet, per piece incl. VAT): S50005-01 Toner 228 · S50003-01 Moisture Cream 222 · S50004-01 Melasma 1 259 ·
+  S50002-01 Melasma 2 570 · S50006-01 Suncap 360 (Melasma1/Suncap code mapping by name — S6000x variants are NOT seeded; type them in).
+- Not yet in `bom_overrides.csv`/RUN.bat (that file is per SERVICE material, not product price) — to make it permanent for the pipeline, add
+  a product-cost CSV read by `build_purchase.py`. Asked owner.
+- Simulate tab: removed the "Service ใหญ่ใน Package นี้" caption + "ดูภาพรวม Package ในประวัติโปร" link (chips only) and the whole `#grpBox`
+  overview (`renderGrpBox` returns early; group overview = History tab).
+
 ## จุดที่ต้องระวัง / งานค้าง
 - **review_unit flag** (เหลือ 15 service หลังใช้ unit_map + cond fix): ต้นทุน ≥70% ของราคา — มัก BOM คิดต่อขวด/คอร์ส แต่ Revones คิดต่อยูนิต แก้โดยเพิ่มแถวใน `unit_map.csv` (ไม่ต้องแก้โค้ด) แล้ว `.\RUN.bat` · 15 แถว apply=N รอเจ้าของตัดสิน (EMFACE, EndoliftX, Cool Sculpting 10 หนีบ, Nac-C)
 - **ฐานต้นทุน 2 แบบ** (ยังไม่ได้เลือก): (ก) ต่อ shot จริง (material WAC — แอปใช้อยู่) vs (ข) เงินเบิกจริง ÷ ServedSessionConvert (ต่ำกว่าเพราะ Revones นับ convert/โปรมากกว่ายิงจริง). ราคาก็คิดต่อหน่วยขาย → แบบ (ข) อาจ match revenue กว่า

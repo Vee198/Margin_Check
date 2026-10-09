@@ -1743,6 +1743,17 @@ Resolves the "open decision" in the Data-source rule above. On load (after `PURC
 Check run (400 services with BOM, cloud copy of data): 297 change under Odoo, 46 unchanged (PO≈JO), 57 have no PO at all (full JO fallback). PO price still follows `#poModeSel` (ล่าสุด/เฉลี่ย/Max/Mode) and the VAT tick. Old saved promos keep the basis they were saved with (`p.basis`); new ones save `po`.
 Not changed: pipeline margin_data (b_cm / overview KPIs / history CM) still computed from JO actual at build time — only the simulator uses the selectable basis. If the owner wants the pipeline itself on Odoo cost, `build_margin_data.py` must read `purchase_price.json` (not done).
 
+## Manual product cost + simulate-tab cleanup (2026-10-09, owner: "SO.5 มีชื่อแล้วแต่ไม่มีต้นทุน … ใส่ใน BOM Overrides ก็ได้")
+- **Product cost override per code** (`MAN_KEY='slc_cost_manual'`, `MAN_SEED`, `loadManCost/setManCost`, `p._man`): `prodCost()` returns `p._man` first
+  (label "ใส่เอง"). A product card shows an editable "ต้นทุน/หน่วย (ใส่เอง ✍️)" input whenever the system cost is 0 or a manual cost exists;
+  clear (0) = back to Odoo/JO. Stored in the browser only (localStorage) — seed defaults live in code so every browser starts with them.
+- `MAN_SEED` (owner quote sheet, per piece incl. VAT): S50005-01 Toner 228 · S50003-01 Moisture Cream 222 · S50004-01 Melasma 1 259 ·
+  S50002-01 Melasma 2 570 · S50006-01 Suncap 360 (Melasma1/Suncap code mapping by name — S6000x variants are NOT seeded; type them in).
+- Not yet in `bom_overrides.csv`/RUN.bat (that file is per SERVICE material, not product price) — to make it permanent for the pipeline, add
+  a product-cost CSV read by `build_purchase.py`. Asked owner.
+- Simulate tab: removed the "Service ใหญ่ใน Package นี้" caption + "ดูภาพรวม Package ในประวัติโปร" link (chips only) and the whole `#grpBox`
+  overview (`renderGrpBox` returns early; group overview = History tab).
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
