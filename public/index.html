@@ -599,6 +599,7 @@ datalist{color:var(--ink)}
         <div class="subcard" id="beBox"></div>
         <div class="subcard" id="sacBox"></div>
         <div class="subcard" id="finBox"></div>
+        <div class="subcard" id="svcMktBox"></div>
         <div class="subcard" id="tornadoBox" hidden></div><!-- Sensitivity removed 2026-09-30 (owner: "ไม่ได้ดู เอาออก"); renderTornado kept, no longer called -->
         <div class="subcard" id="capmBox"></div><!-- 📣 campaign planner removed 2026-10-01 (owner: "เอาวางแผนแคมเปญออก") — renderCampaign kept, no longer called -->
       </div>
@@ -2135,6 +2136,7 @@ function syncHistCoUI(){const el=document.getElementById('histCo');if(!el)return
 /* 2026-10-09 owner: "tab หน้าประวัติโปร ทำสรุปว่ากลุ่มโปรนี้เฉลี่ย ผ่าน/ไม่ผ่าน และ Contribution Margin ได้เท่าไร สรุปไว้ข้างล่าง"
    Works on exactly the rows the filters leave visible (cancelled promos excluded). Pass = CM% ≥ the promo's own target (same as grpTableHTML).
    Weighted CM% = ΣCM ÷ Σprice (the real blended margin); simple average = mean of each promo's CM%. One line per package group. */
+let HFS={key:'n',dir:-1};try{const o=JSON.parse(localStorage.getItem('slc_hfs')||'null');if(o&&o.key)HFS=o;}catch(e){}
 function renderHistFootSum(rows){const box=document.getElementById('histFootSum');if(!box)return;
   const live=rows.filter(p=>p.status!=='ยกเลิก');
   if(!live.length){box.hidden=true;box.innerHTML='';return;}
@@ -2143,7 +2145,10 @@ function renderHistFootSum(rows){const box=document.getElementById('histFootSum'
     return {n,pass,fail:n-pass,rev,cm,w:rev?cm/rev:0,avg,mn,mx};};
   const A=agg(live);const pc=v=>(v*100).toFixed(1)+'%';
   const g=new Map();live.forEach(p=>{const k=(p.grp||'').trim()||'(ไม่มีกลุ่ม)';if(!g.has(k))g.set(k,[]);g.get(k).push(p);});
-  const grows=[...g.entries()].sort((a,b)=>b[1].length-a[1].length).map(([k,ps])=>{const x=agg(ps);
+  const gl=[...g.entries()].map(([k,ps])=>({k,x:agg(ps)}));
+  const GV={k:o=>o.k,n:o=>o.x.n,pass:o=>o.x.pass,fail:o=>o.x.fail,rev:o=>o.x.rev,cm:o=>o.x.cm,w:o=>o.x.w,avg:o=>o.x.avg};
+  const fv=GV[HFS.key]||GV.n;gl.sort((a,b)=>{const u=fv(a),v=fv(b);return (typeof u==='string'?HS_COLL.compare(u,v):(u-v))*HFS.dir;});
+  const grows=gl.map(({k,x})=>{
     return `<tr><td class="l">${esc(k)}</td><td class="tabnum">${x.n}</td><td class="tabnum" style="color:#0d7a5a">${x.pass}</td><td class="tabnum" style="color:var(--crit)">${x.fail}</td><td class="tabnum">${F0(x.rev)}</td><td class="tabnum b">${F0(x.cm)}</td><td class="tabnum ${cmClass(x.w)}">${pc(x.w)}</td><td class="tabnum">${pc(x.avg)}</td></tr>`;}).join('');
   box.hidden=false;box.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b>📊 สรุปโปรที่แสดงอยู่ (${A.n} โปร · ไม่นับยกเลิก ${rows.length-A.n})</b><span class="hint">ผ่าน = CM% ถึงเป้าของแต่ละโปร (ปกติ 40%) · ตาม filter ด้านบน</span></div>
     <div class="begrid" style="grid-template-columns:repeat(4,1fr)">
@@ -2151,7 +2156,8 @@ function renderHistFootSum(rows){const box=document.getElementById('histFootSum'
       <div><span>Contribution Margin รวม</span><b class="${A.cm<0?'cm-bad':''}">฿${F0(A.cm)}</b><div class="hint" style="margin:0">จากราคารวม ฿${F0(A.rev)}</div></div>
       <div><span>CM% ถ่วงน้ำหนักราคา</span><b class="${cmClass(A.w)}">${pc(A.w)}</b><div class="hint" style="margin:0">= ΣCM ÷ Σราคา</div></div>
       <div><span>CM% เฉลี่ยรายโปร</span><b class="${cmClass(A.avg)}">${pc(A.avg)}</b><div class="hint" style="margin:0">ต่ำสุด ${pc(A.mn)} · สูงสุด ${pc(A.mx)}</div></div></div>
-    ${g.size>1?`<div style="overflow-x:auto"><table style="font-size:12px"><thead><tr><th class="l">กลุ่มโปร / Package</th><th>โปร</th><th>ผ่าน</th><th>ไม่ผ่าน</th><th>ราคารวม</th><th>CM ฿</th><th>CM% ถ่วงน้ำหนัก</th><th>CM% เฉลี่ย</th></tr></thead><tbody>${grows}</tbody></table></div>`:''}`;}
+    ${g.size>1?`<div style="overflow-x:auto"><table style="font-size:12px"><thead><tr>${[['k','กลุ่มโปร / Package','l'],['n','โปร'],['pass','ผ่าน'],['fail','ไม่ผ่าน'],['rev','ราคารวม'],['cm','CM ฿'],['w','CM% ถ่วงน้ำหนัก'],['avg','CM% เฉลี่ย']].map(([k,l,c])=>`<th class="${c||''}" data-hfs="${k}" style="cursor:pointer;user-select:none" title="คลิกเพื่อเรียง">${l}${HFS.key===k?(HFS.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${grows}</tbody></table></div>`:''}`;
+  box.querySelectorAll('[data-hfs]').forEach(th=>th.onclick=()=>{const k=th.dataset.hfs;if(HFS.key===k)HFS.dir=-HFS.dir;else{HFS.key=k;HFS.dir=k==='k'?1:-1;}try{localStorage.setItem('slc_hfs',JSON.stringify(HFS));}catch(e){}renderHistFootSum(rows);});}
 function renderHist(){const q=(document.getElementById('histQ').value||'').toLowerCase();
   initHistDate();syncHistDateUI();syncHistCoUI();syncHistCatUI();syncHistGrpUI();fillCatList();fillGrpList();
   syncHistPassStUI();
@@ -2160,7 +2166,8 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
     +(p.comments||[]).map(c=>c.text||'').join(' ')).toLowerCase();
   const terms=q.split(/\s+/).filter(Boolean);
   const rows=promoLog.filter(p=>(!terms.length||(h=>terms.every(t=>h.includes(t)))(hay(p)))&&hdPass(p)&&(!HCO||coOf(p)===HCO)&&hcatPass(p)&&hgrpPass(p)&&(!HPASS||(HPASS==='pass')===!!p.pass)&&(!HST||p.status===HST));
-  renderHistGrpSum(rows);renderHistFootSum(rows);
+  { const gb=document.getElementById('histGrpSum'); if(gb){gb.hidden=true;gb.innerHTML='';} }   // 2026-10-09 owner: top group overview removed (duplicated the footer summary)
+  renderHistFootSum(rows);
   sortHist(rows);
   const dn=document.getElementById('histDNote');if(dn)dn.innerHTML=(hdOn()||HCO||HCAT||HGRP||HPASS||HST||q)?`แสดง ${rows.length} จาก ${promoLog.length} โปร`:'';
   const allOn=rows.length&&rows.every(p=>histSel.has(p.id));
@@ -3602,7 +3609,7 @@ function renderSim(){
     pt.querySelectorAll('.exprow').forEach(tr=>tr.onclick=()=>{const body=tr.nextElementSibling;const cell=body.firstElementChild;const cont=tr.querySelector('.caret');
       if(body.hidden){body.hidden=false;cont.textContent='▾';if(!cell.dataset.filled){cell.innerHTML=prodProvInner(tr.dataset.code);cell.dataset.filled='1';}}else{body.hidden=true;cont.textContent='▸';}});
   }
-  renderBreakEven(); renderSacrifice(); renderFinPrice(); renderCurve(); renderCapm();
+  renderBreakEven(); renderSacrifice(); renderFinPrice(); renderSvcMarket(); renderCurve(); renderCapm();
 }
 /* Where this service's BOM lines came from (owner 2026-09-15: "บาง package ไม่มีต้นทุน").
    The BOM workbook has THREE sheets and only the SLC one used to be read, so every S'Rene / HCN
@@ -3979,6 +3986,53 @@ function pkgMarket(){
     const q=r.qty;   // every unit the customer RECEIVES (incl. แถม) — a competitor would charge for all of them
     med+=m.med*q;lo+=m.min*q;hi+=m.max*q;p25+=m.p25*q;p75+=m.p75*q;covered+=r.alloc||0;lines.push({r,m,q});});
   return {med,lo,hi,p25,p75,cov:total?covered/total:0,lines,any:lines.some(x=>x.m)};
+}
+/* ================= 💹 ตลาด & ยอดขาย รายบริการ (owner 2026-10-09) =================
+   "อยากรู้ราคาตลาดของบริการ คู่แข่งขายเท่าไร ซัก 5 คู่แข่ง · และปริมาณที่ขายได้เป็นมูลค่ากับจำนวนครั้ง — ถ้าราคาต่ำแต่ขายดี
+   ลูกค้าซื้อเยอะ อาจหลับตาปล่อยไปได้". One block per service in the package:
+   · 5 competitors (market_prices.json, one row per clinic = its latest listing, spread min→max by price per SLC sale-unit),
+   · our price vs the market median, · real sales from JO/Revones (revenue ฿, JO count, units, customers, cases/month),
+   · rank by revenue and by JO count among all priced services → tier → a plain-words verdict (cheap + sells well = can let it go
+     while CM/unit stays positive). Coverage = the 27 market keys in market_prices.csv; others say so (ask to research them). */
+function svcRanks(){const L=(typeof SVC!=='undefined'?SVC:[]).filter(x=>x.revenue>0);const byRev=[...L].sort((a,b)=>b.revenue-a.revenue),byJo=[...L].sort((a,b)=>(b.n_jo||0)-(a.n_jo||0));
+  return {n:L.length,rev:Object.fromEntries(byRev.map((x,i)=>[x.service_id,i+1])),jo:Object.fromEntries(byJo.map((x,i)=>[x.service_id,i+1]))};}
+function fiveComps(m){const by={};(m.k.rows||[]).filter(r=>r.stat!==false&&r.pu>0).forEach(r=>{const c=by[r.clinic];if(!c||String(r.seen||'')>String(c.seen||''))by[r.clinic]=r;});
+  const a=Object.values(by).sort((x,y)=>x.pu-y.pu);if(a.length<=5)return {list:a,all:a.length};
+  const pick=[0,1,2,3,4].map(i=>a[Math.round(i*(a.length-1)/4)]);return {list:[...new Set(pick)],all:a.length};}
+function renderSvcMarket(){
+  const box=document.getElementById('svcMktBox');if(!box)return;
+  if(!lastSim||!simItems.length){box.innerHTML='';return;}
+  const rows=(lastSim.rows||[]).filter(r=>r.kind==='svc');if(!rows.length){box.innerHTML='';return;}
+  const RK=svcRanks(),othp=(+document.getElementById('othPct').value||0)/100;
+  const tier=(rk)=>{if(!rk)return {t:0,l:'ยังไม่มียอดขายใน Revones',c:'var(--ink-3)'};const pc=rk/RK.n;return pc<=0.1?{t:3,l:'🔥 ขายดีมาก (Top 10%)',c:'#0d7a5a'}:pc<=0.25?{t:2,l:'👍 ขายดี (Top 25%)',c:'#0d7a5a'}:pc<=0.5?{t:1,l:'ขายปานกลาง',c:'#8a6100'}:{t:0,l:'ขายน้อย (ครึ่งล่าง)',c:'var(--crit)'};};
+  const blocks=rows.map(r=>{const s=r.s,m=mktOf(s),own=svcPrice(s),inPromo=r.qty?r.alloc/r.qty:0;
+    const tr=tier(RK.rev[s.service_id]),tj=tier(RK.jo[s.service_id]);const tt=Math.max(tr.t,tj.t);
+    const cmU=r.qty?(r.alloc*(1-othp)-r.linePure-r.lineDF)/r.qty:0;
+    const ex=(DATA.traffic&&DATA.traffic.svc_extra&&DATA.traffic.svc_extra[s.service_id])||null;const mo=campBase(s);
+    const sales=`<div class="begrid" style="grid-template-columns:repeat(4,1fr);margin:6px 0">
+      <div><span>มูลค่าขายรวม ${yearMode==='all'?'(ทุกปี)':'(ปี '+yearMode+')'}</span><b>฿${F0(s.revenue)}</b><div class="hint" style="margin:0">อันดับ ${RK.rev[s.service_id]?F0(RK.rev[s.service_id])+' / '+F0(RK.n):'—'}</div></div>
+      <div><span>จำนวนครั้ง (JO)</span><b>${F0(s.n_jo)} JO</b><div class="hint" style="margin:0">อันดับ ${RK.jo[s.service_id]?F0(RK.jo[s.service_id])+' / '+F0(RK.n):'—'}</div></div>
+      <div><span>จำนวนหน่วยที่ขาย</span><b>${F0(s.sessions)}</b><div class="hint" style="margin:0">${s.n_cust?F0(s.n_cust)+' ลูกค้า':''}${s.price?' · ฿'+F0(s.price)+'/หน่วย เฉลี่ย':''}</div></div>
+      <div><span>เฉลี่ยต่อเดือน (3 เดือนล่าสุด)</span><b>${mo!=null?F0(mo)+' ครั้ง':'—'}</b><div class="hint" style="margin:0">${mo!=null&&s.price?'≈ ฿'+F0(mo*s.price)+'/เดือน':''}</div></div></div>`;
+    let mk='',pos=null;
+    if(m&&!m.odd){const f=fiveComps(m);pos=own&&m.med?own/m.med-1:null;
+      mk=`<table class="mkttbl" style="margin-top:4px"><thead><tr><th class="l">คู่แข่ง</th><th class="l">รายการที่ประกาศ</th><th>ราคา/หน่วยของเรา</th><th>เทียบเรา</th><th class="l">ที่มา</th></tr></thead><tbody>
+        ${f.list.map(c=>{const v=c.pu*m.mult;const d=own?(v/own-1):null;return `<tr><td class="l">${esc(c.clinic)}</td><td class="l hint">${esc(cut(c.item||'',34))}${c.promo?' · โปร':''}</td><td class="tabnum"><b>฿${F0(v)}</b></td><td class="tabnum ${d==null?'':d>0?'cm-good':'cm-bad'}">${d==null?'—':(d>=0?'+':'')+(d*100).toFixed(0)+'%'}</td><td class="l hint">${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">เปิด</a>`:''} ${esc(c.seen||'')}</td></tr>`;}).join('')}
+        <tr style="border-top:2px solid var(--hair)"><td class="l"><b>ราคาเรา</b></td><td class="l hint">ปกติ / ในโปรนี้</td><td class="tabnum"><b>฿${F0(own)}</b> / ฿${F0(inPromo)}</td><td class="tabnum ${pos==null?'':pos>0?'cm-bad':'cm-good'}">${pos==null?'—':(pos>=0?'+':'')+(pos*100).toFixed(0)+'% จากกลางตลาด'}</td><td class="l hint">กลาง ฿${F0(m.med)} · ${F0(f.all)} คลินิก</td></tr></tbody></table>
+        ${f.all<5?`<div class="hint">⚠ มีข้อมูลคู่แข่งแค่ ${f.all} ราย (ยังไม่ครบ 5) — ขอให้ผมค้นเพิ่มได้</div>`:''}`;}
+    else mk=`<div class="hint" style="margin-top:4px">🏷 ${m&&m.odd?'หน่วยของราคาตลาดไม่ตรงกับบริการนี้ — ไม่แสดงเพื่อกันเข้าใจผิด':'ยังไม่มีข้อมูลราคาตลาดของบริการนี้ใน market_prices.csv'} — ให้ผมค้นคู่แข่ง 5 รายเพิ่มให้ได้</div>`;
+    let verdict='';const cheap=pos!=null&&pos<-0.1,dear=pos!=null&&pos>0.1;
+    if(tt>=2&&cheap)verdict=`✅ ราคาเราต่ำกว่าตลาด ${(Math.abs(pos)*100).toFixed(0)}% <b>แต่ขายดี</b> — ปล่อยได้ ตราบที่ CM/หน่วย ยังเป็นบวก (ตอนนี้ ≈ ฿${F0(cmU)}/หน่วย${cmU<=0?' ⛔ ติดลบ — ไม่ควรปล่อย':''})`;
+    else if(tt>=2&&dear)verdict=`💪 แพงกว่าตลาด ${(pos*100).toFixed(0)}% แต่ยังขายดี — มีแบรนด์/ความต้องการ ไม่จำเป็นต้องลดราคา`;
+    else if(tt>=2)verdict=`👍 ราคาใกล้ตลาดและขายดี — ไม่ต้องรีบลดราคา ใช้โปรเพื่อดันแพ็กเกจพ่วงแทน`;
+    else if(tt<=1&&cheap)verdict=`⚠ ถูกกว่าตลาดแล้วแต่ยอดขายยังไม่ดี — ลดราคาไม่ใช่ตัวแก้ ลองดู channel/การตลาด ก่อนเข้าเนื้อเพิ่ม`;
+    else if(tt<=1&&dear)verdict=`ℹ แพงกว่าตลาดและยอดไม่ดี — ลดราคา/ทำโปรมีโอกาสดึงลูกค้า (ดูการ์ด "คุ้มทุนเมื่อยอมเข้าเนื้อ" ว่าต้องขายกี่ชุด)`;
+    else verdict=pos==null?`ไม่มีราคาตลาดให้เทียบ — ตัดสินจากยอดขายอย่างเดียว: ${tr.l}`:`ราคาใกล้ตลาด · ${tr.l}`;
+    return `<div style="margin-top:10px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:#fff">
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(cut(s.service_name,56))}</b><span class="tag" style="color:${tr.c};font-weight:600">${tr.l}</span></div>
+      ${sales}${mk}<div style="margin-top:6px;font-size:12.5px">${verdict}</div></div>`;}).join('');
+  box.innerHTML=`<h3>💹 ตลาด & ยอดขายจริง รายบริการ <span class="hint" style="margin:0;font-weight:400">คู่แข่ง 5 ราย (กระจายต่ำ→สูง) · ยอดขายจาก Revones/JO ตามปีที่เลือก</span></h3>${blocks}
+    <div class="hint" style="margin-top:6px">ราคาตลาดจากหน้าเว็บคลินิก/GoWabi (market_prices.csv ${esc((typeof MARKET!=='undefined'&&MARKET&&MARKET.generated)||'')}) เป็นราคาประกาศ ไม่ใช่ราคาที่ขายจริง · อันดับ = เทียบทุกบริการที่มียอดขาย · CM/หน่วย โดยประมาณก่อนค่าแพลตฟอร์ม</div>`;
 }
 function renderFinPrice(){
   const box=document.getElementById('finBox'); if(!box)return;
