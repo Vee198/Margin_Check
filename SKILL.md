@@ -368,6 +368,13 @@ row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it
   " · Finance proposes THB x". Group header colspan 4. Result colour unchanged (e.g. red "Not approved" + proposal column beside it).
 - Single boss mail (`MAIL.boss`) not changed.
 
+## Summary mail v4: Status + Latest comment columns (2026-10-09, owner: "เอา Result ออก ใช้สถานะแทน … เพิ่ม column ความเห็นล่าสุด")
+- `mailBulkHTML` columns now: Package › Service group › Service · Price · **Status** · Finance proposal · **Latest comment** ("Result" removed).
+  Status = the history สถานะ text verbatim (`promoStatusTag`): ไม่อนุมัติ red · อนุมัติ/ใช้งานจริง green (amber + "(มีเงื่อนไข)" when the latest approval
+  comment is อนุมัติแบบมีเงื่อนไข) · Finance ขอเจรจา blue · ร่าง/ส่งหัวหน้าแล้ว/ยกเลิก grey. Latest comment = last `comments[]` text (`lastCmtText`, uses edited
+  text) + "— by name"; "—" if none. Plain-text version: "Status: … · Finance proposes THB … · Comment: …". Group header colspan 5, total row 5 cells.
+- `promoResult()` still exists (used for colours / conditional detection). Single boss mail untouched. No cost/CM in the mail (owner rule).
+
 ## จุดที่ต้องระวัง / งานค้าง
 - **review_unit flag** (เหลือ 15 service หลังใช้ unit_map + cond fix): ต้นทุน ≥70% ของราคา — มัก BOM คิดต่อขวด/คอร์ส แต่ Revones คิดต่อยูนิต แก้โดยเพิ่มแถวใน `unit_map.csv` (ไม่ต้องแก้โค้ด) แล้ว `.\RUN.bat` · 15 แถว apply=N รอเจ้าของตัดสิน (EMFACE, EndoliftX, Cool Sculpting 10 หนีบ, Nac-C)
 - **ฐานต้นทุน 2 แบบ** (ยังไม่ได้เลือก): (ก) ต่อ shot จริง (material WAC — แอปใช้อยู่) vs (ข) เงินเบิกจริง ÷ ServedSessionConvert (ต่ำกว่าเพราะ Revones นับ convert/โปรมากกว่ายิงจริง). ราคาก็คิดต่อหน่วยขาย → แบบ (ข) อาจ match revenue กว่า

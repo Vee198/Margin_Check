@@ -1776,6 +1776,13 @@ row `<select data-st>` list in `renderHist`. Summary mail `promoResult` shows it
   " · Finance proposes THB x". Group header colspan 4. Result colour unchanged (e.g. red "Not approved" + proposal column beside it).
 - Single boss mail (`MAIL.boss`) not changed.
 
+## Summary mail v4: Status + Latest comment columns (2026-10-09, owner: "เอา Result ออก ใช้สถานะแทน … เพิ่ม column ความเห็นล่าสุด")
+- `mailBulkHTML` columns now: Package › Service group › Service · Price · **Status** · Finance proposal · **Latest comment** ("Result" removed).
+  Status = the history สถานะ text verbatim (`promoStatusTag`): ไม่อนุมัติ red · อนุมัติ/ใช้งานจริง green (amber + "(มีเงื่อนไข)" when the latest approval
+  comment is อนุมัติแบบมีเงื่อนไข) · Finance ขอเจรจา blue · ร่าง/ส่งหัวหน้าแล้ว/ยกเลิก grey. Latest comment = last `comments[]` text (`lastCmtText`, uses edited
+  text) + "— by name"; "—" if none. Plain-text version: "Status: … · Finance proposes THB … · Comment: …". Group header colspan 5, total row 5 cells.
+- `promoResult()` still exists (used for colours / conditional detection). Single boss mail untouched. No cost/CM in the mail (owner rule).
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

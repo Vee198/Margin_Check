@@ -1805,6 +1805,14 @@ function promoResult(p){
   if(p.status==='ยกเลิก')return {en:'Cancelled',bg:'#eef2f5',fg:'#5b6b78'};
   return {en:'Pending',bg:'#eef2f5',fg:'#5b6b78'};
 }
+/* 2026-10-09 owner: mail shows the history STATUS (not Result) + the latest comment. Colour: green=approved/in use, amber=approved with conditions,
+   red=not approved, blue=Finance negotiating, grey=draft/sent/cancelled. */
+function promoStatusTag(p){const r=promoResult(p),st=p.status||'ร่าง';
+  if(st==='ไม่อนุมัติ')return {txt:st,bg:r.bg,fg:r.fg};
+  if(st==='อนุมัติ'||st==='ใช้งานจริง')return {txt:st+(r.en==='Approved with conditions'?' (มีเงื่อนไข)':''),bg:r.bg,fg:r.fg};
+  if(st==='Finance ขอเจรจา')return {txt:st,bg:r.bg,fg:r.fg};
+  return {txt:st,bg:'#eef2f5',fg:'#5b6b78'};}
+function lastCmtText(p){const c=(p.comments||[]).slice(-1)[0];return c&&(c.text||'').trim()?{t:c.text.trim(),by:c.editedBy||c.by||'',kind:c.kind||''}:null;}
 /* Package (p.grp, else the promo name) › Service group (service.group) › service detail (name × qty) */
 function mailTree(p){const m=new Map();const add=(g,txt)=>{if(!m.has(g))m.set(g,[]);m.get(g).push(txt);};
   (p.items||[]).forEach(it=>{const s=byId(it.id);const fr=it.free?` (+${F2(it.free)} free)`:'';add((s&&s.group)||'Other services',`${it.name} \u00d7 ${F2(it.qty)}${fr}`);});
@@ -1812,7 +1820,7 @@ function mailTree(p){const m=new Map();const add=(g,txt)=>{if(!m.has(g))m.set(g,
   return [...m.entries()];}
 function mailGroups(sel){const g=new Map();sel.forEach(p=>{const k=(p.grp||'').trim()||p.name||p.id;if(!g.has(k))g.set(k,[]);g.get(k).push(p);});return [...g.entries()];}
 function mailBulkText(sel){return mailGroups(sel).map(([g,ps],gi)=>`${gi+1}. ${g}\n`+ps.map(p=>{const r=promoResult(p);
-  return `   ${p.id} [${coOf(p)}] \u2014 ${p.name||''} \u00b7 Price ${F0(p.price)} \u00b7 ${r.en}${p.finOffer>0?' \u00b7 Finance proposes THB '+F0(p.finOffer):''}\n`+mailTree(p).map(([sg,xs])=>`      ${sg}\n`+xs.map(x=>`         - ${x}`).join('\n')).join('\n');}).join('\n')).join('\n\n');}
+  return `   ${p.id} [${coOf(p)}] \u2014 ${p.name||''} \u00b7 Price ${F0(p.price)} \u00b7 Status: ${promoStatusTag(p).txt}${p.finOffer>0?' \u00b7 Finance proposes THB '+F0(p.finOffer):''}${lastCmtText(p)?' \u00b7 Comment: '+lastCmtText(p).t.replace(/\s*\n\s*/g,' '):''}\n`+mailTree(p).map(([sg,xs])=>`      ${sg}\n`+xs.map(x=>`         - ${x}`).join('\n')).join('\n');}).join('\n')).join('\n\n');}
 function mailBulk(){
   const sel=histSelected(); if(!sel.length)return;
   const today=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
@@ -2031,19 +2039,20 @@ function mailBulkHTML(sel,today){
   const R=`style="padding:7px 10px;border-bottom:1px solid #edf3f6;font-family:${F};font-size:13px;color:${INK};text-align:right;white-space:nowrap"`;
   const RT=R.replace('border-bottom','border-top:2px solid #e3edf2;border-bottom');
   const rev=sel.reduce((a,p)=>a+(p.price||0),0), cm=sel.reduce((a,p)=>a+(p.cm||0),0);
-  const rows=mailGroups(sel).map(([g,ps])=>`<tr><td colspan="4" style="padding:10px 10px 6px;background:#eef6f9;border-bottom:1px solid #d9e8ee;font-family:${F};font-size:13px;color:${TD};text-align:left"><b>${esc(g)}</b></td></tr>`
-    +ps.map(p=>{const r=promoResult(p);
+  const rows=mailGroups(sel).map(([g,ps])=>`<tr><td colspan="5" style="padding:10px 10px 6px;background:#eef6f9;border-bottom:1px solid #d9e8ee;font-family:${F};font-size:13px;color:${TD};text-align:left"><b>${esc(g)}</b></td></tr>`
+    +ps.map(p=>{const r=promoStatusTag(p),lc=lastCmtText(p);
       const sub=mailTree(p).map(([sg,xs])=>`<div style="margin-top:4px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:${MUTE}">${esc(sg)}</div>`+xs.map(x=>`<div style="font-size:12px;color:${INK};padding-left:12px">&bull; ${esc(x)}</div>`).join('')).join('');
       return `<tr><td ${tdL}><b>${esc(p.id)}</b> &middot; ${esc(p.name||'')} <span style="color:${MUTE};font-size:11px">[${esc(coOf(p))}]</span>${sub}</td><td ${R} valign="top">${F0(p.price)}</td>
-      <td ${R} valign="top" bgcolor="${r.bg}"><b style="color:${r.fg}">${r.en}</b></td>
-      <td ${R} valign="top">${p.finOffer>0?'<b style="color:'+TD+'">'+F0(p.finOffer)+'</b>':'<span style="color:'+MUTE+'">&mdash;</span>'}</td></tr>`;}).join('')).join('');
+      <td ${R} valign="top" bgcolor="${r.bg}"><b style="color:${r.fg}">${esc(r.txt)}</b></td>
+      <td ${R} valign="top">${p.finOffer>0?'<b style="color:'+TD+'">'+F0(p.finOffer)+'</b>':'<span style="color:'+MUTE+'">&mdash;</span>'}</td>
+      <td ${tdL} valign="top">${lc?esc(lc.t).replace(/\n/g,'<br>')+(lc.by?' <span style="color:'+MUTE+';font-size:11px">&mdash; '+esc(lc.by)+'</span>':''):'<span style="color:'+MUTE+'">&mdash;</span>'}</td></tr>`;}).join('')).join('');
   const head=`<table cellpadding="0" cellspacing="0" style="width:820px;max-width:100%;border-collapse:collapse"><tr><td style="padding:14px 18px;background:${T};background-image:linear-gradient(135deg,${T},${TD});border-radius:12px 12px 0 0;color:#fff;font-family:${F}"><div style="font-size:11px;letter-spacing:.08em;opacity:.85;text-align:left">SLC GROUP &middot; CORPORATE FINANCE</div><div style="font-size:17px;font-weight:700;margin-top:2px;text-align:left">Promotion Price &amp; Approval Status &mdash; ${sel.length} promotion${sel.length>1?'s':''}</div><div style="font-size:12px;opacity:.9;margin-top:2px;text-align:left">${today}</div></td></tr></table>`;
   return head+`<table cellpadding="0" cellspacing="0" style="width:820px;max-width:100%;border-collapse:collapse;border:1px solid #e3edf2;border-top:none"><tr><td style="padding:14px 18px;background:#fff">
     <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">
-      <tr><th ${th}>Package &rsaquo; Service group &rsaquo; Service</th><th ${thR}>Price</th><th ${thR}>Result</th><th ${thR}>Finance proposal</th></tr>
+      <tr><th ${th}>Package &rsaquo; Service group &rsaquo; Service</th><th ${thR}>Price</th><th ${thR}>Status</th><th ${thR}>Finance proposal</th><th ${th}>Latest comment</th></tr>
       ${rows}
       <tr><td style="padding:9px 10px;font-family:${F};font-size:13px;color:${INK};border-top:2px solid #e3edf2;text-align:left"><b>TOTAL (${sel.length})</b></td>
-        <td ${RT}><b>${F0(rev)}</b></td><td ${RT}></td><td ${RT}></td></tr>
+        <td ${RT}><b>${F0(rev)}</b></td><td ${RT}></td><td ${RT}></td><td ${RT}></td></tr>
     </table>
     <p style="font-family:${F};font-size:11px;color:${MUTE};margin:14px 0 0;padding-top:10px;border-top:1px solid #e3edf2;text-align:left">Prepared automatically by the <b style="color:${TD}">Finance and Demand Planning Bot</b> &middot; SLC Margin Studio &middot; ${today}</p></td></tr></table>`;
 }
