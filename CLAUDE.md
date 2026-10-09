@@ -1799,6 +1799,18 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - On send, only promos still ร่าง/ส่งหัวหน้าแล้ว that are rejected flip to ไม่อนุมัติ (logged in `statusLog` by "auto (mail)"); any status the owner set is never touched.
 - Burger's "key the sales code" list = pass OR อนุมัติ/ใช้งานจริง.
 
+## 🤝 Revenue-split model — Lumie / SLC (2026-10-09, owner: "ธุรกิจมี Change Model … เงินเข้า Lumie 45% และ Lumie รับผิดชอบค่า TikTok · SLC 55% รับผิดชอบ Inventory, DF, Other … ทำเป็น Option")
+- **Option per promo**: select `#revModel` next to the company box — 🏢 Model เดิม (single, default, numbers byte-identical to before) / 🤝 Model ใหม่ (split) + `#lumiePct` (default 45, 1–90).
+  Remembered in localStorage `slc_revmodel`; saved with every promo (`model`, `lumiePct`, `lumieRev`, `lumieCm`) and restored by `loadPromo`; old promos load as single.
+- **Math (owner's answers: CM% base = SLC revenue; DF & Others stay % of the FULL price)**: k = 1 − s.
+  SLC CM = k·P − material − DF − Others (+ partner payback) — **no TikTok fee**; SLC CM% = CM ÷ (k·P). Lumie CM = s·P − TikTok fee (Lumie pays it). Two-company total = the old single-model CM (verified, also with TikTok on).
+- **Engine**: `splitS()` (reads the DOM), `kOf(p)` (saved promo), `slcK()`; `simParams()` returns `{k,split}`; `cmAt(P,q)` uses `q.k` (revenue factor, TikTok skipped when k<1). Every "CM% = target" solver divides by k:
+  `minPriceFor`, break-even `Pt`, discount test `cmdp`, `curvePeak(...,k)` (curve/Finance price), `promoReprice(p)` (history / price-check mail; `cmpP/cmpF` ÷ (P·k)), `mailNego` text. `renderSim` shows a 🤝 box `#splitBox`
+  (Lumie / SLC / total lines), waterfall rows "− ส่วนแบ่ง Lumie" and "= รายได้ SLC", donut on SLC revenue, per-service CM% ÷ (alloc·k); print sheet (`buildPrintSheet`) has the same rows.
+- **History**: promo detail shows tag "🤝 Lumie 45% / SLC 55% · Lumie CM ฿…"; group/footer summaries (`grpSummary`, `renderHistFootSum`) weight CM% by SLC revenue (price·k), so mixed groups stay comparable.
+- **Known limits**: `cmAtPrice` (branch analysis) still uses the single-model cost view; TikTok panel still lets you configure the fee (it is shown as Lumie's). Single-service views are unaffected when model = single.
+- **2026-10-09 cards follow the split model**: 💹 market/sales card (`pc()` = `u/(x*slcK())`, peak `pk.u/(pk.x*slcK())`), campaign planner (`cmp=CMp/(P*q.k)`, `cmN=CMn/(Pn*q.k)`) and CAPM card (uses `cmAt`, k-aware) now report CM% on SLC revenue (k·P). Single model unchanged (k=1).
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

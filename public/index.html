@@ -495,6 +495,8 @@ datalist{color:var(--ink)}
         <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
           <input type="text" id="promoGrp" list="promoGrpList" placeholder="📦 กล่อง 1 — Package ใหญ่ / แคมเปญ (เช่น CardX VISA Beauty & Wellness 2026–2027) — ทุก Service ใหญ่ที่บันทึกใต้ชื่อนี้จะรวมเป็นภาพรวม Package" title="ชื่อ Package ใหญ่ (= กลุ่มโปร) — Service ใหญ่หลายตัวอยู่ใต้ Package เดียวกัน ระบบรวม CM ให้เป็นภาพรวม Package ในการ์ดผลลัพธ์ และกรองได้ในแท็บประวัติโปร" style="flex:1 1 320px;height:38px" autocomplete="off"><datalist id="promoGrpList"></datalist>
           <select id="promoCo" title="Package นี้เป็นของบริษัทไหน — บันทึกไปกับโปร ใช้กรองในแท็บประวัติโปร และขึ้นบนเมล/PDF" style="padding:6px 8px;font-weight:600;height:38px"></select>
+          <select id="revModel" title="Model รายได้: บริษัทเดียว (เดิม) = เงินทั้งหมดเข้าบริษัทเดียว · Model ใหม่ = เงินแบ่ง Lumie / SLC — Lumie รับ % ของราคา และรับผิดชอบค่า TikTok · SLC รับส่วนที่เหลือ และรับผิดชอบต้นทุนวัสดุ, DF, Others" style="padding:6px 8px;height:38px"><option value="single">🏢 Model เดิม — บริษัทเดียว</option><option value="split">🤝 Model ใหม่ — แบ่งรายได้ Lumie / SLC</option></select>
+          <span id="lumieWrap" style="display:none;align-items:center;gap:6px;font-size:12.5px">Lumie <input type="number" id="lumiePct" value="45" min="1" max="90" step="1" style="width:64px;height:38px"> % · SLC <b id="slcPctTxt">55</b>%</span>
           <input type="text" id="promoCat" list="promoCatList" placeholder="ประเภท (เช่น Botox)" title="ประเภท/หมวด — กรองได้ในแท็บประวัติโปร" style="width:170px;height:38px"><datalist id="promoCatList"></datalist>
           <button class="btn" id="addPkg" title="เริ่ม Package ใหญ่ใหม่: ใช้ชื่อ Package/บริษัท/ประเภทที่กรอกไว้ ล้างชื่อ Service ใหญ่ รายการบริการ ราคา และรหัสโปรเดิม">➕ เพิ่ม Package</button>
         </div>
@@ -605,6 +607,7 @@ datalist{color:var(--ink)}
         </div>
         <div class="subcard" id="grpBox" hidden></div>
         <div class="chart" id="wfChart"></div>
+        <div id="splitBox" style="margin-top:8px"></div>
         <div id="wfRows" style="margin-top:12px"></div>
         <div class="foot" id="simWarn"></div>
         <div class="subcard" id="beBox"></div>
@@ -1619,7 +1622,7 @@ function simGrp(){const el=document.getElementById('promoGrp');return el?el.valu
 function setSimGrp(g){const el=document.getElementById('promoGrp');if(el)el.value=g||'';}
 function fillGrpList(){const dl=document.getElementById('promoGrpList');if(!dl)return;const gs=[...new Set(promoLog.map(p=>p.grp).filter(Boolean))].sort(HS_COLL.compare);dl.innerHTML=gs.map(g=>`<option value="${esc(g)}">`).join('');}
 function grpMembers(g){return promoLog.filter(p=>(p.grp||'')===g&&p.id!==curPromoId&&p.status!=='ยกเลิก');}
-function grpSummary(rows){const price=rows.reduce((a,r)=>a+(r.price||0),0),cm=rows.reduce((a,r)=>a+(r.cm||0),0),cost=rows.reduce((a,r)=>a+(r.cost||0),0),df=rows.reduce((a,r)=>a+(r.df||0),0),oth=rows.reduce((a,r)=>a+(r.others||0),0),tt=rows.reduce((a,r)=>a+(r.ttFee||0),0);
+function grpSummary(rows){const price=rows.reduce((a,r)=>a+(r.price||0)*kOf(r),0),cm=rows.reduce((a,r)=>a+(r.cm||0),0),cost=rows.reduce((a,r)=>a+(r.cost||0),0),df=rows.reduce((a,r)=>a+(r.df||0),0),oth=rows.reduce((a,r)=>a+(r.others||0),0),tt=rows.reduce((a,r)=>a+(r.ttFee||0),0);
   return {n:rows.length,price,cost,df,oth,tt,cm,cmp:price?cm/price:0,pass:rows.filter(r=>r.pass).length,fail:rows.filter(r=>!r.pass).length};}
 function grpTableHTML(rows,target,curId){const S=grpSummary(rows);const tgt=Math.round(target*100);
   const tr=r=>`<tr${r.id===curId?' style="background:var(--teal-wash)"':''}><td class="l">${r.id===curId?'<b>✎ โปรที่กำลังทำ</b>':'<b>'+esc(r.id)+'</b>'}${r.status&&r.id!==curId?' <span class="tag">'+esc(r.status)+'</span>':''}</td><td class="l">${esc(cut(r.name||'—',36))}</td><td class="tabnum">${F0(r.price)}</td><td class="tabnum">${F0(r.cost)}</td><td class="tabnum">${F0(r.df)}</td><td class="tabnum">${F0((r.others||0)+(r.ttFee||0))}</td><td class="tabnum b">${F0(r.cm)}</td><td class="tabnum ${cmClass(r.cmp)}">${(r.cmp*100).toFixed(1)}%</td><td>${r.pass?'<span class="st st-in">✓ ผ่าน</span>':'<span class="st st-miss">✗ ต่ำกว่า '+tgt+'%</span>'}</td><td class="tabnum hint" title="ส่วนที่โปรนี้ดึง CM% ของกลุ่มขึ้น/ลงเทียบกับเป้า">${S.price?(((r.cm-target*r.price)/S.price)*100).toFixed(1):'—'}</td></tr>`;
@@ -1646,6 +1649,13 @@ function setSimCat(c){const el=document.getElementById('promoCat');if(el)el.valu
 function fillCatList(){const dl=document.getElementById('promoCatList');if(!dl)return;const cs=[...new Set(promoLog.map(p=>p.cat).filter(Boolean))].sort(HS_COLL.compare);dl.innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');}
 function simCo(){const el=document.getElementById('promoCo');return el&&COMPANIES.includes(el.value)?el.value:COMPANIES[0];}
 function setSimCo(c){const el=document.getElementById('promoCo');if(!el)return;el.value=COMPANIES.includes(c)?c:COMPANIES[0];try{localStorage.setItem(CO_KEY,el.value);}catch(e){}}
+const REVM_KEY='slc_revmodel';
+function setRevModel(m,pct){const el=document.getElementById('revModel'),lp=document.getElementById('lumiePct');if(!el)return;el.value=m==='split'?'split':'single';if(lp&&pct)lp.value=pct;
+  try{localStorage.setItem(REVM_KEY,JSON.stringify({m:el.value,pct:+(lp&&lp.value)||45}));}catch(e){}}
+function initRevModel(){const el=document.getElementById('revModel'),lp=document.getElementById('lumiePct');if(!el||el.dataset.wired)return;el.dataset.wired='1';
+  try{const o=JSON.parse(localStorage.getItem(REVM_KEY)||'null');if(o){el.value=o.m==='split'?'split':'single';if(o.pct)lp.value=o.pct;}}catch(e){}
+  const go=()=>{try{localStorage.setItem(REVM_KEY,JSON.stringify({m:el.value,pct:+lp.value||45}));}catch(e){}renderSim();};
+  el.onchange=go;lp.oninput=go;}
 function initPromoCo(){const el=document.getElementById('promoCo');if(!el||el.options.length)return;
   el.innerHTML=COMPANIES.map(c=>`<option value="${c}">🏢 ${c}</option>`).join('');
   let c=null;try{c=localStorage.getItem(CO_KEY);}catch(e){} setSimCo(c);
@@ -1661,7 +1671,8 @@ function normPromo(p){
   p.prods=Array.isArray(p.prods)?p.prods.filter(x=>x&&x.code):[];
   ['price','cost','df','others','cm','ttFee','partner'].forEach(k=>{if(typeof p[k]!=='number'||!isFinite(p[k]))p[k]=+p[k]||0;});
   if(typeof p.partnerName!=='string')p.partnerName='';
-  if(typeof p.cmp!=='number'||!isFinite(p.cmp))p.cmp=p.price?p.cm/p.price:0;
+  if(p.model!=='split'){p.model='single';p.lumiePct=0;}else if(!(+p.lumiePct>0))p.lumiePct=45;
+  if(typeof p.cmp!=='number'||!isFinite(p.cmp))p.cmp=p.price?p.cm/(p.price*kOf(p)):0;
   if(typeof p.othp!=='number'||!isFinite(p.othp))p.othp=0.1;
   if(typeof p.target!=='number'||!isFinite(p.target))p.target=0.4;
   if(!p.basis)p.basis='act';
@@ -1690,7 +1701,7 @@ function dedupePromoIds(){const seen=new Set();let fixed=[];
   return fixed;}
 function passTarget(){return (+((document.getElementById('beTarget')||{}).value)||40)/100;}
 function snapshotPromo(){const L=lastSim;if(!L)return null;const name=(document.getElementById('promoName').value||'').trim();
-  return {name,company:simCo(),cat:simCat(),grp:simGrp(),price:L.price,cost:L.matPure,df:L.df,others:L.others,ttFee:L.ttFee||0,partner:L.partner||0,partnerName:L.partnerName||'',
+  return {name,company:simCo(),cat:simCat(),grp:simGrp(),price:L.price,model:L.split?'split':'single',lumiePct:L.split?Math.round(L.split*1000)/10:0,lumieRev:L.split?L.lumieRev:0,lumieCm:L.split?L.lumieCm:null,cost:L.matPure,df:L.df,others:L.others,ttFee:L.ttFee||0,partner:L.partner||0,partnerName:L.partnerName||'',
     tt:{on:ttOn,plat:ttPlat,pct:(L.tt&&L.tt.pct)||0,baht:(L.tt&&L.tt.baht)||0,rows:JSON.parse(JSON.stringify(ttRows))},
     cm:L.cm,cmp:L.cmp,othp:L.othp,basis:L.basis,lumieCost:LUMIE_COST,target:passTarget(),pass:L.cmp>=passTarget(),
     finPrice:FIN.price||null,finManual:!!FIN.manual,
@@ -1701,7 +1712,7 @@ function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if
   let ex=curPromoId?promoLog.find(p=>p.id===curPromoId):null;
   if(ex){const oldIds=new Set((ex.items||[]).map(i=>i.id).concat((ex.prods||[]).map(i=>'P'+i.code)));const newIds=snap.items.map(i=>i.id).concat(snap.prods.map(i=>'P'+i.code));
     if(oldIds.size&&newIds.length&&!newIds.some(i=>oldIds.has(i))){const old=ex.id;ex=null;curPromoId=null;if(!silent)toast('รายการต่างจาก '+old+' ทั้งหมด → บันทึกเป็นโปรใหม่ (ใช้ ✎ แก้ไข ถ้าตั้งใจทับ)');}}
-  const sig=JSON.stringify([snap.company,snap.cat,snap.grp,snap.name,Math.round(snap.price),Math.round(snap.cm),snap.items,snap.prods,snap.othp,Math.round(snap.ttFee||0),Math.round(snap.partner||0),snap.partnerName||'']);
+  const sig=JSON.stringify([snap.company,snap.cat,snap.grp,snap.name,snap.model,snap.lumiePct,Math.round(snap.price),Math.round(snap.cm),snap.items,snap.prods,snap.othp,Math.round(snap.ttFee||0),Math.round(snap.partner||0),snap.partnerName||'']);
   if(ex&&ex.sig===sig){showPromoId(ex.id);if(!silent)toast(ex.id+' ไม่มีอะไรเปลี่ยน');return ex;}
   snap.sig=sig;
   if(ex){Object.assign(ex,snap,{updated:new Date().toISOString(),ver:(ex.ver||1)+1});saveHist();renderHist();showPromoId(ex.id);if(!silent)toast('อัปเดต '+ex.id+' (v'+ex.ver+')');return ex;}
@@ -1743,6 +1754,7 @@ function loadPromo(id){const p=normPromo(promoLog.find(x=>x.id===id));if(!p){toa
   simProds=(p.prods||[]).filter(it=>prodOf(it.code)).map(it=>({code:it.code,qty:it.qty,pack:it.pack,mkPct:it.mkPct,mkBaht:it.mkBaht,feePct:it.feePct}));
   if(gone.length||goneP.length)setTimeout(()=>toast('⚠ '+(gone.length+goneP.length)+' รายการไม่มีในข้อมูลชุดนี้แล้ว ('+gone.concat(goneP).map(x=>x.id||x.code).join(', ')+') — เปิดส่วนที่เหลือให้แล้ว'),900);
   document.getElementById('promoName').value=p.name||'';setSimCo(coOf(p));setSimCat(p.cat||'');setSimGrp(p.grp||'');document.getElementById('othPct').value=Math.round(p.othp*1000)/10;
+  setRevModel(p.model==='split'?'split':'single',p.lumiePct||45);
   setPartner(p.partner||0,p.partnerName||'');
   if(p.lumieCost==='lumie'&&p.items.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';}))setTimeout(()=>toast('ℹ โปรนี้เคยบันทึกด้วยต้นทุน "ตามไฟล์ Lumie" — ตอนนี้แสดงตาม JO SLC (กดสวิตช์ 🏢 ต้นทุน Lumie ถ้าอยากเทียบ)'),1200);
   setLumieCost('slc');   // always reopen on JO SLC — the file view is only a comparison   // a promo saved before this field has none → 0, numbers reload byte-identical
@@ -1893,38 +1905,39 @@ function ttFeeRows(tt,P){if(!tt||!tt.on)return 0;let fee=0;(tt.rows||[]).forEach
    the target (40 %) = amber "เฝ้าระวัง". The peak depends only on P0 (normal price) and the elasticity — C0 cancels. */
 const PEAK={floor:30};try{const v=+localStorage.getItem('slc_peak_floor');if(v>0)PEAK.floor=v;}catch(e){}
 const setPeakFloor=v=>{v=+v;if(!(v>0))return;PEAK.floor=v;try{localStorage.setItem('slc_peak_floor',String(v));}catch(e){}};
-function curvePeak(cmFn,P0,Pref,e){
+function curvePeak(cmFn,P0,Pref,e,k){k=k||1;
   e=e<0?e:-1.5; if(!(P0>0))return null;
   const cases=x=>Math.max(0,1+e*(x/P0-1)), pMax=P0*(1-1/e);
   const lo=Math.max(1,Math.min(Pref||P0,P0)*0.4), hi=Math.max(pMax,(Pref||0)*1.1);
   let best=null;for(let i=0;i<=400;i++){const x=lo+(hi-lo)*i/400;const y=cases(x)*cmFn(x);if(!best||y>best.y)best={x,y,u:cmFn(x)};}
-  return best&&best.y>0?{x:best.x,cmp:best.u/best.x}:{x:null,cmp:null};   // no price makes money at all
+  return best&&best.y>0?{x:best.x,cmp:best.u/(best.x*k)}:{x:null,cmp:null};   // no price makes money at all
 }
 function promoReprice(p){
   const P=+p.price||0; if(!(P>0))return null;
   const t=p.target||0.4, dfr=(p.df||0)/P, oth=(p.othp!=null?p.othp:(p.others||0)/P);
-  const tt=x=>p.tt?ttFeeRows(p.tt,x):(x===P?(p.ttFee||0):(p.ttFee||0)/P*x);
-  const res=(p.cm||0)-(P-(p.cost||0)-dfr*P-oth*P-tt(P));
-  const cm=x=>x-(p.cost||0)-dfr*x-oth*x-tt(x)+res;
-  const raw=solveP(x=>cm(x)-t*x);
+  const k=kOf(p);   // 🤝 split model: SLC keeps k of the price, Lumie pays the platform fee
+  const tt0=x=>p.tt?ttFeeRows(p.tt,x):(x===P?(p.ttFee||0):(p.ttFee||0)/P*x), tt=x=>k<1?0:tt0(x);
+  const res=(p.cm||0)-(P*k-(p.cost||0)-dfr*P-oth*P-tt(P));
+  const cm=x=>x*k-(p.cost||0)-dfr*x-oth*x-tt(x)+res;
+  const raw=solveP(x=>cm(x)-t*k*x);
   // best achievable price under the demand curve (P0 = every unit at the realised price, from the saved items)
   const P0=(p.items||[]).reduce((a,it)=>a+(+it.price||0)*(+it.qty||0),0)+(p.prods||[]).reduce((a,it)=>a+(+it.sell||0)*(+it.qty||0),0)||P;
-  const pk=curvePeak(cm,P0,P,CV.e);
+  const pk=curvePeak(cm,P0,P,CV.e,k);
   // Finance price = the curve's peak rounded to a charm price (owner 2026-09-21); a price he typed in the promo wins
   const F=p.finManual&&p.finPrice?+p.finPrice:(pk&&pk.x?charmPrice(pk.x):(raw==null?null:niceUp(raw)));
   const sh={tt:tt(P)/P,mat:(p.cost||0)/P,df:dfr,oth};
   const main=sh.tt>=0.15&&sh.tt>=sh.df?'tt':sh.mat>=sh.df?'mat':'df';
   const why=raw==null?`ค่าธรรมเนียมรวมเกิน ${(100-t*100).toFixed(0)}% ของราคา ขึ้นราคาอย่างเดียวไม่ถึงเป้า ต้องปรับส่วนผสมของโปร`
-    :main==='tt'?`ค่าธรรมเนียม TikTok ${(sh.tt*100).toFixed(0)}% ของราคา (ถ้าขายที่คลินิกราคาเดิม CM ${((cm(P)+tt(P))/P*100).toFixed(0)}%)`
+    :main==='tt'?`ค่าธรรมเนียม TikTok ${(sh.tt*100).toFixed(0)}% ของราคา (ถ้าขายที่คลินิกราคาเดิม CM ${((cm(P)+tt(P))/(P*k)*100).toFixed(0)}%)`
     :main==='mat'?`ต้นทุนยา/วัสดุ ${(sh.mat*100).toFixed(0)}% ของราคา`:`ค่าแพทย์ (DF) ${(sh.df*100).toFixed(0)}% ของราคา`;
-  const pass=(p.cm||0)/P>=t;
+  const pass=(p.cm||0)/(P*k)>=t;
   const up=F?F/P-1:null;
   const peakLow=!pass&&pk&&(pk.cmp==null||pk.cmp<PEAK.floor/100);
   const capHit=!pass&&up!=null&&up>RAISE.cap/100;   // the price needed is beyond what customers will pay → no-go
   const reject=peakLow||capHit;
   const rejWhy=peakLow?(pk.cmp==null?'ไม่มีราคาไหนที่มีกำไรเลย':`ราคาที่ดีที่สุด (฿${F0(pk.x)}) ยังได้ CM แค่ ${(pk.cmp*100).toFixed(0)}% ต่ำกว่า ${PEAK.floor}% และยังไม่รวม OPEX`)
-    :capHit?(`ราคาที่ดีที่สุดคือ ${F0(F)} บาท ต้องขึ้นราคา +${(up*100).toFixed(0)}% (CM ${(cm(F)/F*100).toFixed(0)}%) แพงเกินกว่าลูกค้าจะรับได้`):'';
-  return {P,F,raw,t,up,reject,peakLow,rejWhy,peak:pk,cmP:p.cm||0,cmpP:P?(p.cm||0)/P:0,cmF:F?cm(F):null,cmpF:F?cm(F)/F:null,pass,main,why,sh};
+    :capHit?(`ราคาที่ดีที่สุดคือ ${F0(F)} บาท ต้องขึ้นราคา +${(up*100).toFixed(0)}% (CM ${(cm(F)/(F*k)*100).toFixed(0)}%) แพงเกินกว่าลูกค้าจะรับได้`):'';
+  return {P,F,raw,t,up,reject,peakLow,rejWhy,peak:pk,cmP:p.cm||0,cmpP:P?(p.cm||0)/(P*k):0,cmF:F?cm(F):null,cmpF:F?cm(F)/(F*k):null,k,pass,main,why,sh};
 }
 function mailNegoBulk(){
   const sel=histSelected(); if(!sel.length)return;
@@ -2191,7 +2204,7 @@ let HFS={key:'n',dir:-1};try{const o=JSON.parse(localStorage.getItem('slc_hfs')|
 function renderHistFootSum(rows){const box=document.getElementById('histFootSum');if(!box)return;
   const live=rows.filter(p=>p.status!=='ยกเลิก');
   if(!live.length){box.hidden=true;box.innerHTML='';return;}
-  const agg=ps=>{const n=ps.length,pass=ps.filter(p=>p.cmp>=(p.target||0.4)).length,rev=ps.reduce((a,p)=>a+(p.price||0),0),cm=ps.reduce((a,p)=>a+(p.cm||0),0);
+  const agg=ps=>{const n=ps.length,pass=ps.filter(p=>p.cmp>=(p.target||0.4)).length,rev=ps.reduce((a,p)=>a+(p.price||0)*kOf(p),0),cm=ps.reduce((a,p)=>a+(p.cm||0),0);
     const avg=ps.reduce((a,p)=>a+(p.cmp||0),0)/n;const mn=Math.min(...ps.map(p=>p.cmp||0)),mx=Math.max(...ps.map(p=>p.cmp||0));
     return {n,pass,fail:n-pass,rev,cm,w:rev?cm/rev:0,avg,mn,mx};};
   const A=agg(live);const pc=v=>(v*100).toFixed(1)+'%';
@@ -2308,13 +2321,13 @@ function histCols(tb){
   hcApply(tb);}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='histCwReset'){hcSave({});const tb=document.getElementById('histTable');if(tb&&tb.querySelector('colgroup'))hcApply(tb);toast('รีเซ็ตความกว้างคอลัมน์แล้ว');}});
 function openHistDetail(pid){{const p=promoLog.find(x=>x.id===pid);if(!p)return;
-    document.getElementById('histDetail').innerHTML=`<div class="subcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(p.id)} · ${esc(p.name)} <span class="tag">🏢 ${esc(coOf(p))}</span>${p.cat?' <span class="tag">'+esc(p.cat)+'</span>':''}${p.grp?' <span class="tag">👥 '+esc(p.grp)+'</span>':''}${p.partner?' <span class="tag" title="เงินพันธมิตรจ่ายคืน บวกกลับ CM (ไม่ใช่รายได้)">🤝 '+esc(p.partnerName||'พันธมิตร')+' +฿'+F0(p.partner)+'</span>':''}${p.src==='lumie_packages.csv'?' <span class="tag" title="นำเข้าจาก lumie.json · '+esc(p.source||'')+'">📥 จากไฟล์ Lumie</span>':''}</b><span class="hint">ฐานต้นทุน ${BASIS_LBL[p.basis]||p.basis} · Others ${(p.othp*100).toFixed(1)}% · เป้า CM ${Math.round(p.target*100)}% · v${p.ver||1}</span>
+    document.getElementById('histDetail').innerHTML=`<div class="subcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(p.id)} · ${esc(p.name)} <span class="tag">🏢 ${esc(coOf(p))}</span>${p.cat?' <span class="tag">'+esc(p.cat)+'</span>':''}${p.model==='split'?' <span class="tag" style="color:#1B7F99" title="Model แบ่งรายได้: Lumie '+p.lumiePct+'% (จ่ายค่าแพลตฟอร์ม) · SLC '+(100-p.lumiePct)+'% (วัสดุ/DF/Others) — CM% = ÷ รายได้ SLC">🤝 Lumie '+p.lumiePct+'% / SLC '+(100-p.lumiePct)+'%'+(p.lumieCm!=null?' · Lumie CM ฿'+F0(p.lumieCm):'')+'</span>':''}${p.grp?' <span class="tag">👥 '+esc(p.grp)+'</span>':''}${p.partner?' <span class="tag" title="เงินพันธมิตรจ่ายคืน บวกกลับ CM (ไม่ใช่รายได้)">🤝 '+esc(p.partnerName||'พันธมิตร')+' +฿'+F0(p.partner)+'</span>':''}${p.src==='lumie_packages.csv'?' <span class="tag" title="นำเข้าจาก lumie.json · '+esc(p.source||'')+'">📥 จากไฟล์ Lumie</span>':''}</b><span class="hint">ฐานต้นทุน ${BASIS_LBL[p.basis]||p.basis} · Others ${(p.othp*100).toFixed(1)}% · เป้า CM ${Math.round(p.target*100)}% · v${p.ver||1}</span>
       <span class="row" style="gap:6px"><button class="btn mini" data-hopen="${esc(p.id)}">✎ แก้ไขตัวเลขในตัวจำลอง</button></span></div>
       <div class="hint" style="margin-top:4px">แก้ไขได้: ชื่อ (พิมพ์ในตาราง), สถานะ, ช่วงวันที่, โน้ต · ตัวเลข/รายการ → กด "✎ แก้ไขตัวเลขในตัวจำลอง" ปรับแล้วกด 💾 บันทึกโปร จะทับรหัสเดิมเป็น v${(p.ver||1)+1} · ⧉ ทำสำเนา · ✕ ลบ (กด 2 ครั้ง)</div>
       <table style="margin-top:6px"><thead><tr><th class="l">รายการ</th><th>จำนวน</th><th>ครั้ง</th><th>ต้นทุน/หน่วย</th><th>DF %</th><th>DF ฿</th><th>ราคาอ้างอิง/หน่วย</th></tr></thead><tbody>
       ${(p.items||[]).map(it=>`<tr><td class="l">${esc(it.name||it.id)}</td><td class="tabnum">${it.qty}</td><td class="tabnum">${it.visits!=null?it.visits:it.qty}</td><td class="tabnum">${F2(it.uc)}</td><td class="tabnum">${it.feePct}%</td><td class="tabnum">${it.feeBaht||'—'}</td><td class="tabnum">${F0(it.price)}</td></tr>`).join('')}
       ${(p.prods||[]).map(it=>`<tr><td class="l">🛍 ${esc(it.name)}</td><td class="tabnum">${it.qty}</td><td class="tabnum">${F2(it.uc)}</td><td class="tabnum">${it.mkPct?'+'+it.mkPct+'%':''}${it.mkBaht?' +฿'+it.mkBaht:''}</td><td class="tabnum">${it.feePct}%</td><td class="tabnum">—</td><td class="tabnum">${F0(it.sell)}</td></tr>`).join('')}
-      </tbody></table><div class="hint" style="margin-top:6px">ราคาขาย ฿${F0(p.price)} − วัสดุ ฿${F0(p.cost)} − DF/Fee ฿${F0(p.df)} − Others ฿${F0(p.others)}${p.ttFee?' − '+platShort(p.tt&&p.tt.plat)+' ฿'+F0(p.ttFee):''} = <b>CM ฿${F0(p.cm)} (${(p.cmp*100).toFixed(1)}%)</b>${p.ttFee?' <span class="tag" title="ขายผ่าน '+platName(p.tt&&p.tt.plat)+' — หักค่าธรรมเนียมแพลตฟอร์มแล้ว">'+platIcon(p.tt&&p.tt.plat)+' '+platShort(p.tt&&p.tt.plat)+'</span>':''} · <input type="text" value="${esc(p.note||'')}" placeholder="โน้ต…" data-note="${esc(p.id)}" style="width:320px;padding:4px 8px"></div>
+      </tbody></table><div class="hint" style="margin-top:6px">ราคาขาย ฿${F0(p.price)} − วัสดุ ฿${F0(p.cost)} − DF/Fee ฿${F0(p.df)} − Others ฿${F0(p.others)}${p.ttFee?' − '+platShort(p.tt&&p.tt.plat)+' ฿'+F0(p.ttFee):''} = <b>CM ฿${F0(p.cm)} (${(p.cmp*100).toFixed(1)}%)</b>${p.model==='split'?' <span class="hint">· ราคาที่ลูกค้าจ่ายแบ่ง Lumie '+p.lumiePct+'% (฿'+F0(p.price*p.lumiePct/100)+') — ตัวเลขข้างบนคือฝั่ง SLC CM% หารรายได้ SLC ฿'+F0(p.price*kOf(p))+'</span>':''}${p.ttFee?' <span class="tag" title="ขายผ่าน '+platName(p.tt&&p.tt.plat)+' — หักค่าธรรมเนียมแพลตฟอร์มแล้ว">'+platIcon(p.tt&&p.tt.plat)+' '+platShort(p.tt&&p.tt.plat)+'</span>':''} · <input type="text" value="${esc(p.note||'')}" placeholder="โน้ต…" data-note="${esc(p.id)}" style="width:320px;padding:4px 8px"></div>
       <div class="hint" style="margin-top:6px">📆 ช่วงที่ยิงโปร (ใช้ในแท็บ 👥 Density เพื่อดูว่าดึงลูกค้าได้จริงไหม): <input type="date" data-pfrom value="${esc(p.from||'')}" style="padding:4px 8px"> ถึง <input type="date" data-pto value="${esc(p.to||'')}" style="padding:4px 8px"> ${p.from&&p.to?`<button class="btn ghost mini" data-godens="${esc(p.id)}">📆 ดู density ช่วงนี้</button>`:''}</div></div>`+commentsHTML(p);
     const n=document.querySelector('[data-note]');n.onchange=()=>{p.note=n.value;saveHist();};
     const ho=document.querySelector('[data-hopen]');if(ho)ho.onclick=()=>loadPromo(p.id);
@@ -2327,7 +2340,7 @@ function histExport(kind){if(kind==='json'){const blob=new Blob([JSON.stringify(
   const rows=promoLog.map(p=>cols.map(c=>c==='items'?q((p.items||[]).map(it=>(it.name||it.id)+' x'+it.qty).concat((p.prods||[]).map(it=>'[P] '+it.name+' x'+it.qty)).join(' | ')):c==='cmp'?(p.cmp*100).toFixed(2):c==='tiktok_fee'?q(Math.round(p.ttFee||0)):c==='partner'?q(Math.round(p.partner||0)):c==='partner_name'?q(p.partnerName||''):c==='comments'?q((p.comments||[]).map(x=>(x.kind||'')+': '+(x.text||'')+' ('+(x.by||'')+' '+String(x.at||'').slice(0,10)+')').join(' | ')):c==='company'?q(coOf(p)):c==='cat'?q(p.cat||''):c==='grp'?q(p.grp||''):q(p[c])).join(','));
   dl(new Blob(['\ufeff'+cols.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),'promo_history.csv');}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-function initHist(){initPromoCo();loadHist();importLumiePromos(true);renderHist();document.getElementById('histQ').oninput=renderHist;
+function initHist(){initPromoCo();initRevModel();loadHist();importLumiePromos(true);renderHist();document.getElementById('histQ').oninput=renderHist;
   document.getElementById('histExport').onclick=()=>histExport('json');document.getElementById('histCsv').onclick=()=>histExport('csv');
   document.getElementById('histImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const arr=JSON.parse(r.result);const ids=new Set(promoLog.map(p=>p.id));let n=0;arr.forEach(p=>{p=normPromo(p);if(p&&!ids.has(p.id)){promoLog.push(p);n++;}});promoLog.sort((a,b)=>(b.created||'').localeCompare(a.created||''));saveHist();renderHist();toast('นำเข้า '+n+' รายการ');}catch(err){alert('ไฟล์ไม่ถูกต้อง');}};r.readAsText(f);};}
 
@@ -2397,7 +2410,7 @@ ${today}`;
   return {subject,body,...MAIL.sec};}
 /* null when the target is unreachable at ANY price — with platform fees that is a real outcome, not an error:
    1 − DF% − Others% − TikTok% can simply be below the target. Callers must print it as such, not as THB 0. */
-function minPriceFor(target){const q=simParams();const P=solveP(cur=>cmAt(cur,q)-target*cur);return P==null?null:P;}
+function minPriceFor(target){const q=simParams();const P=solveP(cur=>cmAt(cur,q)-target*q.k*cur);return P==null?null:P;}
 /* rich (email-safe) HTML version of the report: inline styles + tables only — pastes cleanly into Outlook */
 function mailHTML(kind,m){const p=promoLog.find(x=>x.id===curPromoId)||snapshotPromo();const L=lastSim;const tgt=Math.round(p.target*100);
   const T='#28A8C8',TD='#1B7F99',INK='#16324a',MUTE='#6b7f90';
@@ -2595,11 +2608,12 @@ function buildPrintSheet(){
   const logo=document.querySelector('.logo-img'); const now=new Date();
   const dt=now.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const ttShare=r=>L.price?(L.ttFee||0)*(r.alloc/L.price):0;
-  const rowsHTML=L.rows.map(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-L.othp*r.alloc-ttShare(r);const fd=r.kind==='prod'?{src:'Q2:Product Sale (ค่าแนะนำ+comm)'}:feeDefaults(r.s);
+  const LK=L.K||1;
+  const rowsHTML=L.rows.map(r=>{const lineCM=r.alloc*LK-r.linePure-r.lineDF-L.othp*r.alloc-(L.split?0:ttShare(r));const fd=r.kind==='prod'?{src:'Q2:Product Sale (ค่าแนะนำ+comm)'}:feeDefaults(r.s);
     return `<tr><td class="l">${esc(r.s.service_name)}<br><span style="color:#889;font-size:9.5px">${esc(r.s.service_id)} · fee: ${esc(fd.src)}${r.kind==='prod'?' · ขาย ฿'+F2(r.sell)+'/หน่วย (markup '+(r.mkPct?'+'+r.mkPct+'%':'')+(r.mkBaht?' +฿'+F0(r.mkBaht):'')+')':''}</span></td>
     <td>${F2(r.qty)}</td><td>${F2(r.uc)}</td>
     <td>${F0(r.linePure)}</td><td>${r.feePct?'DF '+r.feePct+'%'+(r.dfNet?' (หัก Inv)':''):'—'}${r.comPct?' + แนะนำ '+r.comPct+'%':''}${r.feeBaht?' + ฿'+F0(r.feeBaht):''}${r.nurse?' + พยาบาล ฿'+F0(r.nurse):''}${r.therapist?' + ค่ามือ ฿'+F0(r.therapist):''}</td>
-    <td>${F0(r.alloc)}</td><td><b>${F0(lineCM)}</b></td><td class="${(r.alloc?lineCM/r.alloc:0)>=.4?'ok':(r.alloc?lineCM/r.alloc:0)<.2?'bad':''}">${r.alloc?((lineCM/r.alloc)*100).toFixed(1):'—'}%</td></tr>`;}).join('');
+    <td>${F0(r.alloc)}</td><td><b>${F0(lineCM)}</b></td><td class="${(r.alloc?lineCM/(r.alloc*LK):0)>=.4?'ok':(r.alloc?lineCM/(r.alloc*LK):0)<.2?'bad':''}">${r.alloc?((lineCM/(r.alloc*LK))*100).toFixed(1):'—'}%</td></tr>`;}).join('');
   const pct=v=>L.price?(v/L.price*100).toFixed(1)+'%':'—';
     const svg=(document.querySelector('#wfChart svg')||{outerHTML:''}).outerHTML;
   document.getElementById('printSheet').innerHTML=`
@@ -2621,12 +2635,13 @@ function buildPrintSheet(){
    <div class="two"><div>${svg}</div>
    <table><tbody>
      <tr><td class="l">ราคาขายแพ็กเกจ</td><td>฿${F0(L.price)}</td><td>100%</td></tr>
+     ${L.split?`<tr><td class="l">− ส่วนแบ่ง Lumie ${(L.split*100).toFixed(0)}% (Lumie รับผิดชอบค่าแพลตฟอร์ม)</td><td>−฿${F0(L.lumieRev)}</td><td>${pct(L.lumieRev)}</td></tr><tr><td class="l"><b>= รายได้ SLC ${(L.K*100).toFixed(0)}%</b></td><td><b>฿${F0(L.slcRev)}</b></td><td>${(L.K*100).toFixed(0)}%</td></tr>`:''}
      <tr><td class="l">− ต้นทุนวัสดุ (จำนวน × ต้นทุน/หน่วย จาก JO)</td><td>−฿${F0(L.matPure)}</td><td>${pct(L.matPure)}</td></tr>
      ${L.rows.length>1?L.rows.map((r,i)=>`<tr><td class="l" style="padding-left:18px;color:#567">· ต้นทุน − ${String.fromCharCode(65+i)} ${esc(cut(r.s.service_name,30))} (${(r.sess>0&&r.visits!==r.qty)?F2(r.qty)+'×'+F2(r.unitC)+' + ของใช้ '+F2(r.sess)+'×'+F2(r.visits)+' ครั้ง':F2(r.qty)+'×'+F2(r.uc)})</td><td>−฿${F0(r.linePure)}</td><td>${pct(r.linePure)}</td></tr>`).join(''):''}
      <tr><td class="l">− Doctor Fee (ราย service)</td><td>−฿${F0(L.df)}</td><td>${pct(L.df)}</td></tr>
      ${L.rows.length>1?L.rows.map((r,i)=>`<tr><td class="l" style="padding-left:18px;color:#567">· DF − ${String.fromCharCode(65+i)} ${esc(cut(r.s.service_name,30))}${r.dfNet?' (หัก Inv ก่อน)':''}</td><td>−฿${F0(r.lineDF)}</td><td>${pct(r.lineDF)}</td></tr>`).join(''):''}
      <tr><td class="l">− Others (${(L.othp*100).toFixed(0)}% รวม wastage/overhead)</td><td>−฿${F0(L.others)}</td><td>${pct(L.others)}</td></tr>
-     ${L.ttFee?`<tr><td class="l">− ค่าธรรมเนียม ${platName()} (${(L.tt.pct*100).toFixed(1)}%${L.tt.baht?' + ฿'+F0(L.tt.baht):''} ของ GMV)</td><td>−฿${F0(L.ttFee)}</td><td>${pct(L.ttFee)}</td></tr>`+L.tt.lines.map(l=>`<tr><td class="l" style="padding-left:18px;color:#567">· ${esc(l.label)} (${esc(l.txt)})</td><td>−฿${F0(l.amt)}</td><td>${pct(l.amt)}</td></tr>`).join(''):''}
+     ${(L.ttFee&&!L.split)?`<tr><td class="l">− ค่าธรรมเนียม ${platName()} (${(L.tt.pct*100).toFixed(1)}%${L.tt.baht?' + ฿'+F0(L.tt.baht):''} ของ GMV)</td><td>−฿${F0(L.ttFee)}</td><td>${pct(L.ttFee)}</td></tr>`+L.tt.lines.map(l=>`<tr><td class="l" style="padding-left:18px;color:#567">· ${esc(l.label)} (${esc(l.txt)})</td><td>−฿${F0(l.amt)}</td><td>${pct(l.amt)}</td></tr>`).join(''):''}
      ${L.partner?`<tr><td class="l">+ พันธมิตรจ่ายคืน${L.partnerName?' ('+esc(L.partnerName)+')':''} — บวกกลับ CM ไม่ใช่รายได้ (DF/Others คิดจากราคาที่ลูกค้าจ่ายเท่านั้น)</td><td>+฿${F0(L.partner)}</td><td>${pct(L.partner)}</td></tr>`:''}
      <tr><td class="l"><b>= Contribution Margin</b></td><td><b>฿${F0(L.cm)}</b></td><td><b>${(L.cmp*100).toFixed(1)}%</b></td></tr>
    </tbody></table></div>
@@ -3646,18 +3661,26 @@ function renderSim(){
   // the free unit. It is NOT revenue — DF %, ค่าแนะนำ %, Others % and TikTok % are all charged on what the
   // CUSTOMER paid — so it is added straight back to CM as a ฿ constant, after every %-based line.
   const partner=partnerBaht(); const partnerName=partnerNameOf();
-  const cm=price-inv-df-others-ttFee+partner;const cmp=price?cm/price:0;
-  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis};
+  const split=splitS(), K=1-split, slcRev=price*K, lumieRev=price*split;
+  const cm=slcRev-inv-df-others-(split?0:ttFee)+partner;const cmp=slcRev?cm/slcRev:0;
+  const lumieCm=split?lumieRev-ttFee:null;
+  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis,split,K,slcRev,lumieRev,lumieCm};
   renderPartnerHint(price,partner);
+  { const sb=document.getElementById('splitBox'),lw=document.getElementById('lumieWrap'),stx=document.getElementById('slcPctTxt');
+    if(lw)lw.style.display=split?'flex':'none'; if(stx)stx.textContent=((1-split)*100).toFixed(0).replace(/\.0$/,'');
+    if(sb)sb.innerHTML=split?`<div class="hint" style="padding:8px 10px;border-radius:10px;background:#eef6f9;border:1px solid #d9e8ee;line-height:1.6">🤝 <b>Model แบ่งรายได้</b> — ลูกค้าจ่าย ฿${F0(price)}
+      <br>• <b>Lumie</b> ได้ ${(split*100).toFixed(0)}% = ฿${F0(lumieRev)}${ttFee?' − ค่า '+platShort()+' ฿'+F0(ttFee)+' (Lumie รับผิดชอบ)':''} = <b class="${(lumieCm||0)>=0?'cm-good':'cm-bad'}">฿${F0(lumieCm)}</b>
+      <br>• <b>SLC</b> ได้ ${(K*100).toFixed(0)}% = ฿${F0(slcRev)} − วัสดุ ฿${F0(matPure)} − DF ฿${F0(df)} − Others ฿${F0(others)}${partner?' + พันธมิตร ฿'+F0(partner):''} = <b class="${cm>=0?'cm-good':'cm-bad'}">฿${F0(cm)}</b> (CM% = ${(cmp*100).toFixed(1)}% ของรายได้ SLC)
+      <br>• รวมสองบริษัท: <b>฿${F0(cm+(lumieCm||0))}</b></div>`:''; }
   document.getElementById('simCM').textContent='฿'+F0(cm);
   const pctEl=document.getElementById('simCMpct');pctEl.textContent=(cmp*100).toFixed(1)+'%';
   pctEl.className='b '+cmClass(cmp);
-  document.getElementById('simMeta').textContent=`${simItems.length} บริการ${simProds.length?' + '+simProds.length+' สินค้า':''} · ราคาขาย ฿${F0(price)} · ต้นทุนฐาน ${BASIS_LBL[basis]}${simItems.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';})?' · ต้นทุน Lumie '+(LUMIE_COST==='lumie'?'ตามไฟล์ Lumie':'ตาม JO SLC'):''}${yearLbl()}`;
+  document.getElementById('simMeta').textContent=(split?'🤝 Lumie '+(split*100).toFixed(0)+'% / SLC '+(K*100).toFixed(0)+'% · ':'')+`${simItems.length} บริการ${simProds.length?' + '+simProds.length+' สินค้า':''} · ราคาขาย ฿${F0(price)} · ต้นทุนฐาน ${BASIS_LBL[basis]}${simItems.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';})?' · ต้นทุน Lumie '+(LUMIE_COST==='lumie'?'ตามไฟล์ Lumie':'ตาม JO SLC'):''}${yearLbl()}`;
   drawDonut([['ต้นทุนวัสดุ',matPure,'var(--s-inv)'],
     ['DF & Fees',df,'var(--s-df)'],['Others',others,'var(--s-oth)']]
-    .concat(ttFee?[[platShort()+' fee',ttFee,'var(--s-tt)']]:[])
+    .concat(ttFee&&!split?[[platShort()+' fee',ttFee,'var(--s-tt)']]:[])
     .concat(partner?[['🤝 พันธมิตรจ่ายคืน',partner,'var(--s-partner,#3aa0c9)']]:[])
-    .concat([['CM',cm,'var(--s-cm)']]),price+partner,cm,cmp);
+    .concat([['CM',cm,'var(--s-cm)']]),slcRev+partner,cm,cmp);
   // per-service PURE material sub-lines (no wastage)
   const multi=rows.length>1; const tagOf=i=>multi?String.fromCharCode(65+i)+' · ':'';   // A · B · C … when several services
   const sub=(label,val)=>`<div class="wf-row" style="padding:3px 0 3px 16px;border-bottom:none;font-size:12px;color:var(--ink-2)"><span>· ${label}</span><span class="v">฿${F0(val)}</span></div>`;
@@ -3668,13 +3691,14 @@ function renderSim(){
   const rowHTML=(label,val,color,bold,indent)=>`<div class="wf-row"${bold?' style="border-bottom:none"':''}><span${bold?' class="b"':''}${indent?' style="padding-left:0"':''}>${label}</span><span class="v" style="color:${color}${bold?';font-weight:700':''}">${val<0?'−':''}฿${F0(Math.abs(val))}</span></div>`;
   document.getElementById('wfRows').innerHTML=
     rowHTML('ราคาขายแพ็กเกจ',price,'var(--s-rev)')
+    +(split?rowHTML('− ส่วนแบ่ง Lumie ('+(split*100).toFixed(0)+'%)',-lumieRev,'var(--ink-3)')+rowHTML('= รายได้ SLC ('+(K*100).toFixed(0)+'%)',slcRev,'var(--s-rev)',true):'')
     +revSub
     +rowHTML('− ต้นทุนวัสดุ (จำนวน×ต้นทุน/หน่วย)',-matPure,'var(--s-inv)')
     +invSub
     +rowHTML(simProds.length?'− Doctor Fee / ค่าแนะนำ+Comm (ราย service)':'− Doctor Fee (ราย service)',-df,'var(--s-df)')
     +dfSub
     +rowHTML(`− Others (${(othp*100).toFixed(1)}%)`,-others,'var(--s-oth)')
-    +(ttFee?rowHTML(`− ค่าธรรมเนียม ${platName()} (${(tt.pct*100).toFixed(1)}%${tt.baht?' + ฿'+F0(tt.baht):''})`,-ttFee,'var(--s-tt)')
+    +(ttFee&&!split?rowHTML(`− ค่าธรรมเนียม ${platName()} (${(tt.pct*100).toFixed(1)}%${tt.baht?' + ฿'+F0(tt.baht):''})`,-ttFee,'var(--s-tt)')
         +tt.lines.map(l=>sub(`${esc(l.label)} (${esc(l.txt)})`,l.amt)).join(''):'')
     +(partner?rowHTML(`+ พันธมิตรจ่ายคืน${partnerName?' ('+esc(partnerName)+')':''} — บวกกลับ CM ไม่คิด DF/Others`,partner,'var(--s-partner,#3aa0c9)'):'')
     +rowHTML('= Contribution Margin',cm,'var(--s-cm)',true);
@@ -3685,8 +3709,8 @@ function renderSim(){
   renderGrpBox();
   // per-service detail table (click a row to expand its cost → JO breakdown)
   let h='<thead><tr><th class="l">บริการ</th><th>จำนวน</th><th>ต้นทุน/หน่วย</th><th>วัสดุรวม</th><th>รายได้ปันส่วน</th><th>DF %</th><th>DF ฿/หน่วย</th><th>Doctor Fee</th><th>Others</th><th title="ค่าธรรมเนียมแพลตฟอร์มออนไลน์ (TikTok / Lazada) ปันตามรายได้ของแต่ละบริการ">'+(ttOn?platShort()+' fee':'Platform fee')+'</th><th>CM ต่อบริการ</th><th>CM%</th></tr></thead><tbody>';
-  const ttOf=r=>price?ttFee*(r.alloc/price):0;      // platform fee shared out the same way revenue is
-  rows.filter(r=>r.kind==='svc').forEach((r,i)=>{const lineCM=r.alloc-r.linePure-r.lineDF-othp*r.alloc-ttOf(r);const lcmp=r.alloc?lineCM/r.alloc:0;
+  const ttOf=r=>(price&&!split)?ttFee*(r.alloc/price):0;      // platform fee shared out the same way revenue is (Lumie pays it in split mode)
+  rows.filter(r=>r.kind==='svc').forEach((r,i)=>{const lineCM=r.alloc*K-r.linePure-r.lineDF-othp*r.alloc-ttOf(r);const lcmp=r.alloc?lineCM/(r.alloc*K):0;
     h+=`<tr class="exprow" data-sid="${r.s.service_id}" style="cursor:pointer"><td class="l"><span class="caret">▸</span> ${esc(cut(r.s.service_name,34))}</td><td class="tabnum">${F2(r.qty)}</td>
     <td class="tabnum b" title="${r.sess>0?'ตัวหลัก '+C2(r.unitC)+' + ของใช้ต่อครั้ง '+F2(r.sess)+' × '+F2(r.visits)+' ครั้ง':''}">${C2(r.uc)}${r.sess>0&&r.visits!==r.qty?'<div class="hint" style="font-weight:400">'+C2(r.unitC)+' + ของใช้ ×'+F2(r.visits)+' ครั้ง</div>':''}</td>
     <td class="tabnum">${F0(r.linePure)}</td>
@@ -3695,8 +3719,8 @@ function renderSim(){
     <td class="tabnum b">${F0(lineCM)}</td><td class="tabnum ${cmClass(lcmp)}">${(lcmp*100).toFixed(1)}%</td></tr>
     <tr class="expbody" hidden><td colspan="12" style="background:var(--surface-2)"></td></tr>`;});
   if(rows.some(r=>r.kind==='svc')){const sv=rows.filter(r=>r.kind==='svc');const S=k=>sv.reduce((a,r)=>a+(typeof k==='function'?k(r):r[k]),0);
-    const cmT=S(r=>r.alloc-r.linePure-r.lineDF-othp*r.alloc-ttOf(r));const alT=S('alloc');
-    h+=`<tr style="font-weight:700;border-top:2px solid var(--hair)"><td class="l">รวม</td><td></td><td></td><td class="tabnum">${F0(S('linePure'))}</td><td class="tabnum">${F0(alT)}</td><td></td><td></td><td class="tabnum">${F0(S('lineDF'))}</td><td class="tabnum">${F0(othp*alT)}</td><td class="tabnum">${ttOn?F0(S(ttOf)):'—'}</td><td class="tabnum">${F0(cmT)}</td><td class="tabnum ${cmClass(alT?cmT/alT:0)}">${alT?(cmT/alT*100).toFixed(1)+'%':'—'}</td></tr>`;}
+    const cmT=S(r=>r.alloc*K-r.linePure-r.lineDF-othp*r.alloc-ttOf(r));const alT=S('alloc');
+    h+=`<tr style="font-weight:700;border-top:2px solid var(--hair)"><td class="l">รวม</td><td></td><td></td><td class="tabnum">${F0(S('linePure'))}</td><td class="tabnum">${F0(alT)}</td><td></td><td></td><td class="tabnum">${F0(S('lineDF'))}</td><td class="tabnum">${F0(othp*alT)}</td><td class="tabnum">${ttOn?F0(S(ttOf)):'—'}</td><td class="tabnum">${F0(cmT)}</td><td class="tabnum ${cmClass(alT?cmT/(alT*K):0)}">${alT?(cmT/(alT*K)*100).toFixed(1)+'%':'—'}</td></tr>`;}
   const dt=document.getElementById('simDetail');dt.innerHTML=h+'</tbody>';
   dt.querySelectorAll('.exprow').forEach(tr=>tr.onclick=()=>{
     const body=tr.nextElementSibling;const cell=body.firstElementChild;const cont=tr.querySelector('.caret');
@@ -3707,7 +3731,7 @@ function renderSim(){
   const pw=document.getElementById('simProdWrap'); pw.hidden=!prows.length;
   if(prows.length){
     let ph='<thead><tr><th class="l">สินค้า</th><th>จำนวน</th><th>ต้นทุน/ชิ้น (JO×แพ็ก)</th><th>Markup</th><th>ราคาขาย/ชิ้น</th><th>ต้นทุนรวม</th><th>รายได้ปันส่วน</th><th>ค่าแนะนำ+Comm</th><th>CM ต่อสินค้า</th><th>CM%</th></tr></thead><tbody>';
-    prows.forEach(r=>{const lineCM=r.alloc-r.linePure-r.lineDF-othp*r.alloc;const lcmp=r.alloc?lineCM/r.alloc:0;const mk=r.uc?((r.sell/r.uc-1)*100).toFixed(1)+'%':'—';
+    prows.forEach(r=>{const lineCM=r.alloc*K-r.linePure-r.lineDF-othp*r.alloc;const lcmp=r.alloc?lineCM/(r.alloc*K):0;const mk=r.uc?((r.sell/r.uc-1)*100).toFixed(1)+'%':'—';
       ph+=`<tr class="exprow" data-code="${esc(r.code)}" style="cursor:pointer"><td class="l"><span class="caret">▸</span> ${esc(cut(r.s.service_name,40))} <span class="tag">${esc(r.code)}</span></td><td class="tabnum">${F2(r.qty)}</td><td class="tabnum">${C2(r.uc)}</td><td class="tabnum">${r.mkPct?'+'+r.mkPct+'%':''}${r.mkPct&&r.mkBaht?' ':''}${r.mkBaht?'+฿'+F0(r.mkBaht):''}${!r.mkPct&&!r.mkBaht?'—':''} <span class="hint">(${mk})</span></td><td class="tabnum b">${C2(r.sell)}</td><td class="tabnum">${F0(r.linePure)}</td><td class="tabnum">${F0(r.alloc)}</td><td class="tabnum">${r.feePct?r.feePct+'% = ':''}${F0(r.lineDF)}</td><td class="tabnum b">${F0(lineCM)}</td><td class="tabnum ${cmClass(lcmp)}">${(lcmp*100).toFixed(1)}%</td></tr>
       <tr class="expbody" hidden><td colspan="10" style="background:var(--surface-2)"></td></tr>`;});
     const pt=document.getElementById('simProdDetail'); pt.innerHTML=ph+'</tbody>';
@@ -3834,9 +3858,15 @@ function simParams(){
   // ttFeeAt(P) and recomputes it exactly at whatever price is being tested. ttPct/ttBaht below are the
   // decomposition at the CURRENT price — for the notes only.
   const tt=ttCalc(+((document.getElementById('pkgPrice')||{}).value)||0);
-  return {Cmat,Cflat,f,othp,part:partnerBaht(),ttPct:tt.pct,ttBaht:tt.baht,ttFee:tt.fee,ttCapped:tt.capped};
+  const sp=splitS();
+  return {k:1-sp,split:sp,Cmat,Cflat,f,othp,part:partnerBaht(),ttPct:tt.pct,ttBaht:tt.baht,ttFee:tt.fee,ttCapped:tt.capped};
 }
-const cmAt=(P,q,matMult=1,feeAdd=0,othAdd=0)=>P*(1-(q.f+feeAdd)-(q.othp+othAdd))-q.Cmat*matMult-q.Cflat-ttFeeAt(P)+(q.part||0);
+/* 🤝 Revenue-split model (owner 2026-10-09): Lumie takes s of the price and pays the platform (TikTok) fee itself; SLC keeps (1−s) and pays material, DF/ค่าแนะนำ, Others
+   (DF & Others stay % of the FULL price, as before). SLC CM% = CM ÷ (SLC revenue = (1−s)×price). s=0 → the old single-company model, byte-identical. */
+function splitS(){const m=document.getElementById('revModel');if(!m||m.value!=='split')return 0;const v=+((document.getElementById('lumiePct')||{}).value);return Math.min(0.9,Math.max(0.01,(isFinite(v)&&v>0?v:45)/100));}
+const slcK=()=>1-splitS();
+const kOf=p=>(p&&p.model==='split')?Math.max(0.1,1-(+p.lumiePct||45)/100):1;
+const cmAt=(P,q,matMult=1,feeAdd=0,othAdd=0)=>P*((q.k==null?1:q.k)-(q.f+feeAdd)-(q.othp+othAdd))-q.Cmat*matMult-q.Cflat-(q.k<1?0:ttFeeAt(P))+(q.part||0);
 /* Price solvers must be NUMERIC now: with a fee cap, CM(P) is piecewise linear, so the old closed form
    P = VarCost / (1 − rate) is only right on one side of the cap. Scan a coarse grid for the first bracket
    where g crosses zero, then bisect. Returns null when the target is unreachable at any sane price. */
@@ -3874,8 +3904,8 @@ function renderBreakEven(){
   const q=simParams(); const P=+document.getElementById('pkgPrice').value||0;
   const t=(+document.getElementById('beTarget').value||0)/100, disc=(+document.getElementById('beDisc').value||0)/100;
   const P0=solveP(P=>cmAt(P,q));                 // CM = 0
-  const Pt=solveP(P=>cmAt(P,q)-t*P);             // CM% = target
-  const room=(Pt&&P)?(P-Pt)/P:null; const Pd=P*(1-disc), cmd=cmAt(Pd,q), cmdp=Pd?cmd/Pd:0;
+  const Pt=solveP(P=>cmAt(P,q)-t*q.k*P);         // CM% (of SLC revenue) = target
+  const room=(Pt&&P)?(P-Pt)/P:null; const Pd=P*(1-disc), cmd=cmAt(Pd,q), cmdp=Pd?cmd/(Pd*q.k):0;
   const $=id=>document.getElementById(id);
   $('beNote').innerHTML=`ต้นทุนผันแปรคงที่ ฿${F0(q.Cmat+q.Cflat+(q.ttBaht||0))} · fee+others ที่ขึ้นกับราคา ${((q.f+q.othp+(q.ttPct||0))*100).toFixed(1)}%`
     +(q.ttFee?` · รวมค่าธรรมเนียม ${platShort()} ฿${F0(q.ttFee)}${q.ttCapped?' <span class="capbadge">⛳ '+q.ttCapped+' รายการชนเพดาน — ราคายิ่งสูง %ค่าธรรมเนียมยิ่งลด</span>':''}`:'');
@@ -4112,7 +4142,7 @@ function renderSvcMarket(){
   const tier=(rk)=>{if(!rk)return {t:0,l:'ยังไม่มียอดขายใน Revones',c:'var(--ink-3)'};const pc=rk/RK.n;return pc<=0.1?{t:3,l:'🔥 ขายดีมาก (Top 10%)',c:'#0d7a5a'}:pc<=0.25?{t:2,l:'👍 ขายดี (Top 25%)',c:'#0d7a5a'}:pc<=0.5?{t:1,l:'ขายปานกลาง',c:'#8a6100'}:{t:0,l:'ขายน้อย (ครึ่งล่าง)',c:'var(--crit)'};};
   const blocks=rows.map(r=>{const s=r.s,m=mktOf(s),own=svcPrice(s),inPromo=r.qty?r.alloc/r.qty:0;
     const tr=tier(RK.rev[s.service_id]),tj=tier(RK.jo[s.service_id]);const tt=Math.max(tr.t,tj.t);
-    const cmU=r.qty?(r.alloc*(1-othp)-r.linePure-r.lineDF)/r.qty:0;
+    const cmU=r.qty?(r.alloc*(slcK()-othp)-r.linePure-r.lineDF)/r.qty:0;
     const ex=(DATA.traffic&&DATA.traffic.svc_extra&&DATA.traffic.svc_extra[s.service_id])||null;const mo=campBase(s);
     const sales=`<div class="begrid" style="grid-template-columns:repeat(4,1fr);margin:6px 0">
       <div><span>มูลค่าขายรวม ${yearMode==='all'?'(ทุกปี)':'(ปี '+yearMode+')'}</span><b>฿${F0(s.revenue)}</b><div class="hint" style="margin:0">อันดับ ${RK.rev[s.service_id]?F0(RK.rev[s.service_id])+' / '+F0(RK.n):'—'}</div></div>
@@ -4146,7 +4176,7 @@ function renderFinPrice(){
   const t=(+((document.getElementById('beTarget')||{}).value)||40)/100;
   const raw=minPriceFor(t);                       // exact price at the target CM (numeric solver, cap-safe) — shown for reference
   // Finance price = the PEAK of the price curve (most total contribution per month), rounded to a charm price
-  const pkF=curvePeak(x=>cmAt(x,q),normalPrice()||P,P,CV.e);
+  const pkF=curvePeak(x=>cmAt(x,q),normalPrice()||P,P,CV.e,q.k);
   const auto=pkF&&pkF.x?charmPrice(pkF.x):(raw==null?null:niceUp(raw));
   if(!FIN.manual)FIN.price=auto;
   const F=FIN.price;
@@ -4210,7 +4240,7 @@ function renderCurve(){
   const near=pts.filter(p=>pk.y>0&&p.y>=pk.y*0.95), nlo=near.length?near[0].x:null, nhi=near.length?near[near.length-1].x:null;
   const at=x=>({x,y:tot(x),c:cases(x),u:cmAt(x,q)});
   const cur=at(P), fin=F?at(F):null;
-  const pc=o=>o.x?(o.u/o.x*100).toFixed(1)+'%':'—';
+  const pc=o=>o.x?(o.u/(o.x*slcK())*100).toFixed(1)+'%':'—';
   const nc=v=>v<10?(+v).toFixed(1):F0(v);
   // ---- chart geometry (drawn at the container's real width so text keeps its size) ----
   const W=Math.max(560,(box.clientWidth||900)-8), H=280, m={l:70,r:16,t:18,b:40};
@@ -4245,7 +4275,7 @@ function renderCurve(){
       <div><span>ช่วง "ใกล้จุดสูงสุด" (≥95% ของกำไรสูงสุด)</span><b>${nlo!=null?'฿'+F0(nlo)+'–'+F0(nhi):'—'}</b><div class="hint" style="margin:0">${nlo!=null?'CM '+pc(at(nlo))+' – '+pc(at(nhi)):'ไม่มีกำไรที่ราคาใดเลย'}</div></div>
       <div><span>ราคาฝ่ายขาย ฿${F0(P)}</span><b class="${cur.y>=pk.y*0.95?'cm-good':'cm-bad'}">฿${F0(cur.y)}/เดือน</b><div class="hint" style="margin:0">CM ${pc(cur)} · ${nc(cur.c)} เคส · ${gap(cur)} จากจุดสูงสุด</div></div>
     </div>
-    ${(()=>{const c=pk.y>0?pk.u/pk.x:null;const f=PEAK.floor/100;
+    ${(()=>{const c=pk.y>0?pk.u/(pk.x*slcK()):null;const f=PEAK.floor/100;
       if(c==null||c<f)return `<div style="margin:6px 0;padding:8px 12px;border-radius:10px;background:#fdecf1;color:#b03a5c;font-weight:600">❌ ปัดตก — ${c==null?'ไม่มีราคาไหนที่มีกำไรเลย':'ราคาที่ดีที่สุด ฿'+F0(pk.x)+' ยังได้ CM แค่ '+(c*100).toFixed(1)+'%'} ต่ำกว่า ${PEAK.floor}% (ยังไม่รวม OPEX) ไม่คุ้มเสียเวลาทำราคา · เกณฑ์ <input type="number" id="cvFloor" value="${PEAK.floor}" min="1" step="5" style="width:56px;padding:2px 6px">%</div>`;
       if(c<t)return `<div style="margin:6px 0;padding:8px 12px;border-radius:10px;background:#fff4d9;color:#8a6100;font-weight:600">⚠ เฝ้าระวัง — ราคาที่ดีที่สุดได้ CM ${(c*100).toFixed(1)}% ผ่านเกณฑ์ขั้นต่ำ ${PEAK.floor}% แต่ยังต่ำกว่าเป้า ${(t*100).toFixed(0)}% · เกณฑ์ <input type="number" id="cvFloor" value="${PEAK.floor}" min="1" step="5" style="width:56px;padding:2px 6px">%</div>`;
       return `<div style="margin:6px 0;padding:8px 12px;border-radius:10px;background:#e6f6ef;color:#0d7a5a;font-weight:600">✓ ราคาที่ดีที่สุดได้ CM ${(c*100).toFixed(1)}% ถึงเป้า ${(t*100).toFixed(0)}%</div>`;})()}
@@ -4313,7 +4343,7 @@ function renderFrontier(c){
     ${vis.map(p=>`<circle cx="${X(p.sd).toFixed(1)}" cy="${Y(p.mu).toFixed(1)}" r="2.2" fill="var(--muted)" opacity=".35"/>`).join('')}
     <path d="${frPath}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>
     ${cur.mu>=floorY?mark(cur,'var(--s-rev)','ราคาเรา',-12):`<text x="${W-m.r}" y="${H-m.b-6}" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--crit)">▼ ราคาเรา ฿${F0(cur.x)} ขาดทุนมาก อยู่นอกกราฟ (คาดหวัง ฿${F0(cur.mu)}/เดือน)</text>`}${mark(top,'var(--teal)','★ คาดหวังสูงสุด',4)}${Math.abs(safe.x-top.x)>(hi-lo)/N*2?mark(safe,'#7a5af8','🛡 ทนทาน',18):''}</svg>`;
-  const pc=o=>o.x?(o.u/o.x*100).toFixed(1)+'%':'—';
+  const pc=o=>o.x?(o.u/(o.x*slcK())*100).toFixed(1)+'%':'—';
   const row=(lab,o)=>`<tr><td class="l">${lab}</td><td class="tabnum b">฿${F0(o.x)}</td><td class="tabnum">${pc(o)}</td><td class="tabnum">฿${F0(o.mu)}</td><td class="tabnum">±฿${F0(o.sd)}</td>${o.ys.map(y=>`<td class="tabnum">฿${F0(y)}</td>`).join('')}<td>${onF(o)?'<span class="st st-in">อยู่บนเส้น</span>':'<span class="st st-miss">ถูกครอบงำ</span>'}</td></tr>`;
   box.innerHTML=`<h3>🎯 Efficient Frontier ของราคา — กำไรคาดหวัง เทียบ ความเสี่ยง <span class="hint" style="margin:0;font-weight:400">เราไม่รู้ elasticity จริง → ทุกราคาถูกคิด 3 สถานการณ์ (e × 0.5 / e / e × 1.5 น้ำหนัก 25/50/25)</span></h3>
     <div style="position:relative">${svg}</div>
@@ -4395,12 +4425,12 @@ function mailNego(){
      :F<mk.p25?`ราคาที่ฝ่ายการเงินเสนอยังอยู่ในกลุ่มราคาต่ำของตลาด จึงยังแข่งขันได้\n`
      :`ราคาที่ฝ่ายการเงินเสนออยู่ในช่วงราคากลางของตลาด\n`);}
   // the verdict depends on whether the SALES price already meets the target — not just on which price is higher
-  const okP=cmP/P>=t;
-  const pkN=curvePeak(x=>cmAt(x,q),normalPrice()||P,P,CV.e);
+  const okP=cmP/(P*q.k)>=t;
+  const pkN=curvePeak(x=>cmAt(x,q),normalPrice()||P,P,CV.e,q.k);
   const peakLowN=!okP&&pkN&&(pkN.cmp==null||pkN.cmp<PEAK.floor/100);
   const rejP=!okP&&up&&(F/P-1)>RAISE.cap/100;   // beyond the raise cap → reject, not a counter-offer
-  const verdict = peakLowN ? `ที่ราคา ${F0(P)} บาท โปรโมชั่นนี้ได้ CM ${(cmP/P*100).toFixed(1)}% และแม้ตั้งราคาที่ดีที่สุดแล้ว${pkN.cmp==null?' ก็ไม่มีกำไร':' (ประมาณ '+F0(pkN.x)+' บาท) CM ก็ได้เพียง '+(pkN.cmp*100).toFixed(1)+'%'} ต่ำกว่า ${PEAK.floor}% ซึ่งยังไม่รวมค่าใช้จ่ายดำเนินงาน ฝ่ายการเงินจึงเห็นว่าโปรโมชั่นนี้ไม่คุ้มที่จะทำ ขอให้ทบทวนใหม่ เช่น ลดของแถม เปลี่ยนช่องทางขาย หรือเลือกบริการที่กำไรดีกว่า`
-    : rejP ? `ที่ราคา ${F0(P)} บาท โปรโมชั่นนี้ได้ CM เพียง ${(cmP/P*100).toFixed(1)}% หากจะให้ได้ CM ตามเป้าต้องขึ้นราคาเป็น ${F0(F)} บาท (+${((F/P-1)*100).toFixed(0)}%) ซึ่งสูงเกินกว่าที่ลูกค้าจะรับได้ ฝ่ายการเงินจึงเห็นว่าโปรโมชั่นนี้ไม่คุ้มที่จะทำ ขอให้ทบทวนใหม่ เช่น ลดของแถม เปลี่ยนช่องทางขาย หรือเลือกบริการที่กำไรดีกว่า`
+  const verdict = peakLowN ? `ที่ราคา ${F0(P)} บาท โปรโมชั่นนี้ได้ CM ${(cmP/(P*q.k)*100).toFixed(1)}% และแม้ตั้งราคาที่ดีที่สุดแล้ว${pkN.cmp==null?' ก็ไม่มีกำไร':' (ประมาณ '+F0(pkN.x)+' บาท) CM ก็ได้เพียง '+(pkN.cmp*100).toFixed(1)+'%'} ต่ำกว่า ${PEAK.floor}% ซึ่งยังไม่รวมค่าใช้จ่ายดำเนินงาน ฝ่ายการเงินจึงเห็นว่าโปรโมชั่นนี้ไม่คุ้มที่จะทำ ขอให้ทบทวนใหม่ เช่น ลดของแถม เปลี่ยนช่องทางขาย หรือเลือกบริการที่กำไรดีกว่า`
+    : rejP ? `ที่ราคา ${F0(P)} บาท โปรโมชั่นนี้ได้ CM เพียง ${(cmP/(P*q.k)*100).toFixed(1)}% หากจะให้ได้ CM ตามเป้าต้องขึ้นราคาเป็น ${F0(F)} บาท (+${((F/P-1)*100).toFixed(0)}%) ซึ่งสูงเกินกว่าที่ลูกค้าจะรับได้ ฝ่ายการเงินจึงเห็นว่าโปรโมชั่นนี้ไม่คุ้มที่จะทำ ขอให้ทบทวนใหม่ เช่น ลดของแถม เปลี่ยนช่องทางขาย หรือเลือกบริการที่กำไรดีกว่า`
     : !okP && up ? `ที่ราคา ${F0(P)} บาท โปรโมชั่นนี้ได้ CM ต่ำกว่าเป้าหมาย ฝ่ายการเงินจึงเสนอให้ปรับราคาเป็น ${F0(F)} บาท`
     : okP && up ? `ราคาที่ฝ่ายขายเสนอได้ CM ตามเป้าหมายแล้ว ฝ่ายการเงินเห็นว่ายังมีช่องให้ตั้งราคาสูงขึ้นได้ จึงเสนอ ${F0(F)} บาทไว้เป็นทางเลือก โดยยังเปิดให้ทีมขายพิจารณาตามสถานการณ์การแข่งขัน`
     : !okP ? `ราคาที่ฝ่ายขายเสนอยังได้ CM ต่ำกว่าเป้าหมาย และราคาที่ฝ่ายการเงินเสนอ (${F0(F)} บาท) ต่ำกว่าราคาฝ่ายขาย จึงควรทบทวนส่วนผสมของแพ็กเกจร่วมกันก่อนเปิดขาย`
@@ -4416,8 +4446,8 @@ function mailNego(){
 รายการในแพ็กเกจ
 ${items}
 
-ราคาที่ฝ่ายขายเสนอ ${F0(P)} บาท — CM ${F0(cmP)} บาท (${(cmP/P*100).toFixed(1)}%)
-ราคาที่ฝ่ายการเงินเสนอ ${F0(F)} บาท — CM ${F0(cmF)} บาท (${(cmF/F*100).toFixed(1)}%)
+ราคาที่ฝ่ายขายเสนอ ${F0(P)} บาท — CM ${F0(cmP)} บาท (${(cmP/(P*q.k)*100).toFixed(1)}%)
+ราคาที่ฝ่ายการเงินเสนอ ${F0(F)} บาท — CM ${F0(cmF)} บาท (${(cmF/(F*q.k)*100).toFixed(1)}%)
 ส่วนต่าง ${up?'+':''}${F0(F-P)} บาท (${pct(F,P)}) · เป้าหมาย CM ของบริษัทอยู่ที่ ${(t*100).toFixed(0)}%
 ${mktTxt}
 ${verdict}
@@ -4431,14 +4461,14 @@ ${keyTxt}
   const T='#28A8C8',TD='#1B7F99',INK='#16324a',MUTE='#6b7f90',FNT='Segoe UI,Tahoma,Arial,sans-serif';
   const td=`style="padding:8px 10px;border-bottom:1px solid #edf3f6;font-family:${FNT};font-size:13px;color:${INK};text-align:left"`;
   const tdr=`style="padding:8px 10px;border-bottom:1px solid #edf3f6;font-family:${FNT};font-size:13px;color:${INK};text-align:right;white-space:nowrap"`;
-  const bP=cmBand(cmP/P), bF=cmBand(cmF/F);
+  const bP=cmBand(cmP/(P*q.k)), bF=cmBand(cmF/(F*q.k));
   const html=`<table cellpadding="0" cellspacing="0" style="width:720px;max-width:100%;border-collapse:collapse"><tr><td style="padding:14px 18px;background:${T};background-image:linear-gradient(135deg,${T},${TD});border-radius:12px 12px 0 0;color:#fff;font-family:${FNT};text-align:left"><div style="font-size:11px;letter-spacing:.08em;opacity:.85">SLC GROUP · FINANCE</div><div style="font-size:17px;font-weight:700;margin-top:2px">ขอหารือราคาโปรโมชั่น</div><div style="font-size:12px;opacity:.9;margin-top:2px">${esc(rec.name)} · ${esc(rec.id)} · ${today}</div></td></tr></table>
 <table cellpadding="0" cellspacing="0" style="width:720px;max-width:100%;border-collapse:collapse;border:1px solid #e3edf2;border-top:none"><tr><td style="padding:14px 18px;background:#fff;font-family:${FNT};font-size:13px;color:${INK};text-align:left">
 <p style="margin:0 0 10px">เรียน ทีม Head of Sales และ${esc(KEYER.name)}<br><br>ฝ่ายการเงินได้ตรวจสอบต้นทุนและกำไรส่วนเกิน (Contribution Margin) ของโปรโมชั่น <b>"${esc(rec.name)}"</b> (บริษัท <b>${esc(coOf(rec))}</b>) แล้ว จึงขอแจ้งผลเพื่อหารือเรื่องราคาร่วมกันก่อนเปิดขายครับ</p>
 <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:6px 0">
 <tr><th ${td.replace('font-size:13px','font-size:12px').replace(INK,MUTE)}></th><th ${tdr.replace('font-size:13px','font-size:12px').replace(INK,MUTE)}>ราคา (บาท)</th><th ${tdr.replace('font-size:13px','font-size:12px').replace(INK,MUTE)}>CM (บาท)</th><th ${tdr.replace('font-size:13px','font-size:12px').replace(INK,MUTE)}>CM %</th></tr>
-<tr><td ${td}>ราคาที่ฝ่ายขายเสนอ</td><td ${tdr}>${F0(P)}</td><td ${tdr}>${F0(cmP)}</td><td ${tdr} bgcolor="${bP.bg}"><b style="color:${bP.fg}">${(cmP/P*100).toFixed(1)}%</b></td></tr>
-<tr><td ${td}><b>ราคาที่ฝ่ายการเงินเสนอ</b></td><td ${tdr}><b>${F0(F)}</b></td><td ${tdr}><b>${F0(cmF)}</b></td><td ${tdr} bgcolor="${bF.bg}"><b style="color:${bF.fg}">${(cmF/F*100).toFixed(1)}%</b></td></tr>
+<tr><td ${td}>ราคาที่ฝ่ายขายเสนอ</td><td ${tdr}>${F0(P)}</td><td ${tdr}>${F0(cmP)}</td><td ${tdr} bgcolor="${bP.bg}"><b style="color:${bP.fg}">${(cmP/(P*q.k)*100).toFixed(1)}%</b></td></tr>
+<tr><td ${td}><b>ราคาที่ฝ่ายการเงินเสนอ</b></td><td ${tdr}><b>${F0(F)}</b></td><td ${tdr}><b>${F0(cmF)}</b></td><td ${tdr} bgcolor="${bF.bg}"><b style="color:${bF.fg}">${(cmF/(F*q.k)*100).toFixed(1)}%</b></td></tr>
 <tr><td ${td}>ส่วนต่าง</td><td ${tdr}>${up?'+':''}${F0(F-P)} (${pct(F,P)})</td><td ${tdr} colspan="2">เป้าหมาย CM ${(t*100).toFixed(0)}%</td></tr></table>
 ${mk.any?`<p style="margin:10px 0 4px"><b>ราคาอ้างอิงจากคลินิกอื่น</b> <span style="color:${MUTE};font-size:12px">(รายการเดียวกัน ครอบคลุม ${(mk.cov*100).toFixed(0)}% ของแพ็กเกจ)</span><br>ต่ำสุด ${F0(mk.lo)} · ค่ากลาง <b>${F0(mk.med)}</b> · สูงสุด ${F0(mk.hi)} บาท</p>`:''}
 <p style="margin:10px 0 0">${esc(verdict)}<br>หากทีมขายมีเหตุผลด้านการแข่งขันหรือเป้ายอดขายที่จำเป็นต้องใช้ราคาอื่น ยินดีหารือเพื่อหาทางเลือกที่เหมาะสมร่วมกัน เช่น ปรับจำนวนหน่วย ปรับของแถม หรือกำหนดระยะเวลาของโปรโมชั่น</p>
@@ -4497,10 +4527,10 @@ function renderCampaign(){
   scen.forEach(x=>{const pm=C0*M*(1+x)*CMp;const n=pm-baseM;const be=isFinite(uStar)&&Math.abs(x-uStar)<1e-9;t+=`<tr${be?' style="background:var(--teal-wash)"':''}><td class="l">${be?'⚖ คุ้มทุน ':''}+${(x*100).toFixed(0)}%</td><td class="tabnum">${F0(C0*(1+x))}</td><td class="tabnum">฿${F0(pm)}</td><td class="tabnum">฿${F0(baseM)}</td><td class="tabnum ${n>=0?'cm-good':'cm-bad'}">${n>=0?'+':'−'}฿${F0(Math.abs(n))}</td></tr>`;});
   document.getElementById('cpTable').innerHTML=t+'</tbody></table></div>';
   // ---- recommendations ----
-  const R=[];const tgt=(+document.getElementById('beTarget')?.value||40)/100;const cmp=P?CMp/P:0;
+  const R=[];const tgt=(+document.getElementById('beTarget')?.value||40)/100;const cmp=P?CMp/(P*q.k):0;
   const inPkg=new Set(simItems.map(it=>it.id));
   // 1 depth
-  const Pmin=minPriceFor(tgt);const cmN=Pn?CMn/Pn:0;
+  const Pmin=minPriceFor(tgt);const cmN=Pn?CMn/(Pn*q.k):0;
   const priceAdvice=Pmin==null?`โครงสร้างต้นทุนนี้ไปไม่ถึง CM ${Math.round(tgt*100)}% ที่ราคาใดเลย (ค่าธรรมเนียม+Others รวมกันเกิน ${100-Math.round(tgt*100)}% ของราคาขาย) → ต้องแก้ที่ส่วนผสมแพ็กเกจหรือค่าธรรมเนียม ไม่ใช่ที่ราคา`
     :Pmin>=Pn?`ราคาปกติเองก็ได้ CM แค่ ${(cmN*100).toFixed(0)}% (ต่ำกว่าเป้า ${Math.round(tgt*100)}%) → บริการนี้ "ลดราคา" ไม่ได้เลย ควรใช้ของแถมต้นทุนต่ำ / บริการพ่วงกำไรสูง / ขายคอร์สแทน`:`ราคาต่ำสุดที่ยังได้ CM ${Math.round(tgt*100)}% = ฿${F0(Pmin)} (ลดได้แค่ ${((1-Pmin/Pn)*100).toFixed(0)}% จากปกติ ฿${F0(Pn)})`;
   if(!isFinite(uStar))R.push(['🚫','ราคานี้ CM ≤ 0 — ขายมากยิ่งขาดทุน',priceAdvice]);
@@ -4510,7 +4540,7 @@ function renderCampaign(){
   // 2 free vs discount
   const hasFree=simItems.some(it=>freeOf(it)>0);
   if(hasFree){let Cm=0,Cf=0;simItems.forEach(it=>{Cm+=effCost(it)*(it.qty-freeOf(it));Cf+=(+it.feeBaht||0)*(it.qty-freeOf(it));});simProds.forEach(it=>{Cm+=prodUnitCost(it)*it.qty;});
-    const CMalt=P*(1-q.f-q.othp)-Cm-Cf;R.push(['🎁','แถมของ vs ลดราคาตรง',`ราคาลูกค้าจ่ายเท่ากัน ฿${F0(P)}: แบบแถม CM ฿${F0(CMp)}/เคส · แบบลดราคาไม่แถม (ขายเฉพาะที่จ่าย) CM ฿${F0(CMalt)}/เคส → ${CMalt>CMp?'ลดตรงกำไรมากกว่า ฿'+F0(CMalt-CMp)+' แต่ "แถม" ดู value สูงกว่าและไม่ทำลาย price point':'แถมกำไรมากกว่า'} · ถ้าแถมเป็นครั้งเดียวกัน อย่าลืมตั้งช่อง "ครั้ง"`]);}
+    const CMalt=P*(q.k-q.f-q.othp)-Cm-Cf;R.push(['🎁','แถมของ vs ลดราคาตรง',`ราคาลูกค้าจ่ายเท่ากัน ฿${F0(P)}: แบบแถม CM ฿${F0(CMp)}/เคส · แบบลดราคาไม่แถม (ขายเฉพาะที่จ่าย) CM ฿${F0(CMalt)}/เคส → ${CMalt>CMp?'ลดตรงกำไรมากกว่า ฿'+F0(CMalt-CMp)+' แต่ "แถม" ดู value สูงกว่าและไม่ทำลาย price point':'แถมกำไรมากกว่า'} · ถ้าแถมเป็นครั้งเดียวกัน อย่าลืมตั้งช่อง "ครั้ง"`]);}
   // 3 bundle from co-purchase
   const ex=main&&DATA.traffic&&DATA.traffic.svc_extra&&DATA.traffic.svc_extra[main.service_id];
   if(ex&&ex.co.length){const co=ex.co.map(c=>({s:byId(c[0]),sh:c[1],n:c[2]})).filter(x=>x.s&&!inPkg.has(x.s.service_id)&&x.s.b_cm_pct!=null&&x.s.price>0).slice(0,3);
