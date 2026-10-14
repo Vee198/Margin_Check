@@ -1839,6 +1839,18 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - ทำ 2 ชั้น: (1) `build_purchase.py` → `PINNED` + `apply_pins(prices)` (ทับ ex/ex_avg/ex_max/ex_mode/incl* + `ref/refs=['PO2511-0122']`, `pinned:true`) เรียกก่อน filter/เขียน JSON ทุกครั้งแม้ไม่มีแหล่งอื่น; (2) `index.html` `PIN_PO` ใช้ซ้ำหลังโหลด `PURCH` (ถ้า JSON เก่า/ไม่มี ก็ยังได้ค่านี้ทันที). ทุกโหมด PO (ล่าสุด/เฉลี่ย/Max/Mode) ได้ค่าเดียวกัน; ฐาน JO ยังเป็น 3.50 ตามข้อมูล JO.
 - เพิ่มรหัสอื่นที่ต้อง pin ได้ที่ `PINNED` (py) + `PIN_PO` (html) — ต้องแก้ทั้งสองที่ให้ตรงกัน. หมายเหตุ: ตัวเลขเก่า 12.90/13.80 ในหัวข้อ "Cost recheck" ด้านบนเป็นประวัติ ไม่ใช้แล้วสำหรับรหัสนี้. Anchor ที่ต้องเช็กหลังแก้ pipeline: Oligio X (Odoo basis, incl VAT) = 5.18.
 
+## 💾 Staff price: Save + 📒 ประวัติราคาพนักงาน tab (2026-10-15)
+- แท็บ 👥 ราคาพนักงาน มีปุ่ม **💾 บันทึก** (`stSaveHist`) → เก็บ snapshot (ผู้ขอราคา, Discount/Others/ปัดเศษ, รายการ+DF override, ราคาปกติ/พนักงาน/ต้นทุน/DF/Others/CM) ลง `STLOG` (localStorage `slc_staff_log`), ID `ST-0001…`. ถ้าเปิดรายการเดิมด้วย 📂 (`curStId`) กด 💾 = บันทึกทับ (`upd/updBy`); ลิงก์ "🆕 เริ่มรายการใหม่" ล้างฟอร์ม. ป้ายสถานะ `#stCur`.
+- แท็บใหม่ **📒 ประวัติราคาพนักงาน** (`#stlog`, `renderStLog`, clone-lite ของประวัติโปร): ตาราง ID / เมื่อไร-โดยใคร / ผู้ขอราคา / หัตถการ / Discount จริง / ราคาปกติ / ราคาพนักงาน / CM / **สถานะ** (ใช้ `HS_STATUS` เดียวกับประวัติโปร, เปลี่ยน = auto-save เก็บเวลา+ผู้เปลี่ยน+`statusLog`) / **ความเห็น** (พิมพ์แล้ว Enter หรือกดบันทึก → append `comments[]` เวลา+ผู้เขียน, แสดงล่าสุด) / 📂 เปิดกลับไปแก้ / 🗑 ลบ (confirm). ค้นหาตาม ID/ผู้ขอ/หัตถการ/สถานะ + ⬇ CSV (`staff_price_history.csv`). ชื่อผู้ใช้ = `slc_cmt_by` (ตัวเดียวกับประวัติโปร, default Veerachai).
+- ข้อจำกัด: เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น (ไม่แชร์ข้ามเครื่อง); ยังไม่มีเมลสรุป/ใบพิมพ์/ราคา Finance เสนอ/คอลัมน์ resize สำหรับประวัติพนักงาน (ถามเจ้าของก่อนทำ).
+
+## ✉ ขออนุมัติ CFO — ติ๊กเลือกรายการในประวัติราคาพนักงาน (2026-10-15)
+- แท็บ 📒 ประวัติราคาพนักงาน: คอลัมน์ checkbox (+ เลือกทั้งหมด `#slAll`), state `stSel` (Set ของ ID, คงอยู่ตอน re-render, ลบ ID ที่ถูกลบ), ปุ่ม **✉ ขออนุมัติ CFO (n)** (`#slCfo` → `stMailCfo`). ไม่ติ๊ก = toast เตือน.
+- Modal: ช่อง **ถึง (อีเมล CFO)** (`#cfoTo`, จำใน localStorage `slc_cfo_to` — แอปไม่รู้อีเมล CFO จึงเว้นว่างให้พิมพ์ครั้งเดียว), CC = `MAIL.bulk.cc` (Louis + Oak). ปุ่ม: ⬇ สคริปต์ส่ง Outlook (`outlookPS1`), 📋 คัดลอกฉบับสวย HTML (`copyRich`), 📋 ข้อความธรรมดา, ✉ mailto.
+- เนื้อเมล `stMailHTML/stMailText`: Dear Khun CFO + ตาราง Ref · ผู้ขอราคา · หัตถการ×จำนวน · ราคาปกติ · Discount จริง · ราคาพนักงาน · CM(฿/%) · ความเห็นล่าสุด + TOTAL; subject `[Finance] Staff price approval request — N requests — date`.
+- เมื่อกดส่ง/คัดลอก: สถานะ "ร่าง" → "ส่งหัวหน้าแล้ว" อัตโนมัติ (บันทึก `statusLog` มี note 'ส่งขออนุมัติ CFO'); สถานะอื่นไม่ถูกเปลี่ยน. ทดสอบ: ติ๊ก ST-0001 + ST-0003 → เมลมีเฉพาะ 2 รายการ, ST-0002 ยังเป็น "ร่าง".
+- ยังไม่ทำ (ถามเจ้าของ): ส่งเมลขออนุมัติโปรโมชั่น (ประวัติโปรปกติ) ถึง CFO แบบติ๊ก — ตอนนี้ทำเฉพาะราคาพนักงาน; อีเมล CFO ตายตัวใน `MAIL`.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

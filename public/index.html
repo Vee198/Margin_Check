@@ -376,6 +376,7 @@ datalist{color:var(--ink)}
     <button class="tab" data-v="services">รายบริการ</button>
     <button class="tab active" data-v="sim">จำลองโปรโมชั่น</button>
     <button class="tab" data-v="staff">👥 ราคาพนักงาน</button>
+    <button class="tab" data-v="stlog">📒 ประวัติราคาพนักงาน</button>
     <!-- tab สาขา × บริการ removed 2026-09-25 (owner: "ไม่น่าได้ใช้") — section #branch and renderBranch() kept, hidden; restore this button to bring it back -->
     <button class="tab" data-v="surgery">🏥 ศัลยกรรม / รพ.</button>
     <button class="tab" data-v="history">📚 ประวัติโปร</button>
@@ -676,11 +677,23 @@ datalist{color:var(--ink)}
           <div class="fld2" style="width:110px"><label>Others %</label><span class="suf" data-suf="%"><input type="number" id="stOth" value="10" step="any" min="0"></span></div>
           <div class="fld2" style="width:150px"><label title="ปัดราคาพนักงาน/หน่วยขึ้น เช่น 55,384 → 56,000 (อัตโนมัติ: <1k→10, <10k→100, <100k→1,000, ≥100k→10,000)">ปัดขึ้นเป็น</label><select id="stRound"><option value="auto">อัตโนมัติ</option><option value="0">ไม่ปัด</option><option value="10">10</option><option value="100">100</option><option value="500">500</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></div>
           <button class="btn ghost mini" id="stClear">ล้างรายการ</button>
+          <button class="btn" id="stSaveBtn" title="บันทึกเป็นประวัติราคาพนักงาน (ดูที่แท็บ 📒 ประวัติราคาพนักงาน)">💾 บันทึก</button>
         </div>
+        <div class="hint" id="stCur" style="margin-top:6px"></div>
         <div class="fld2" style="margin-top:8px"><label>👤 รายชื่อพนักงานที่ขอราคา</label><textarea id="stWho" rows="2" placeholder="เช่น สมชาย (HR), สมหญิง (แผนกบัญชี) — พิมพ์ได้หลายชื่อ" style="width:100%;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface)"></textarea></div>
         <div id="stLines" style="margin-top:10px"></div>
       </div>
       <div class="card"><h2>🧾 สรุปราคาพนักงาน / CM</h2><div id="stTotals"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="stlog">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h2>📒 ประวัติราคาพนักงาน</h2><div class="hint">ทุกครั้งที่กด 💾 บันทึก ในแท็บ 👥 ราคาพนักงาน · เปลี่ยนสถานะ = บันทึกอัตโนมัติ (เก็บเวลา/ผู้เปลี่ยน) · เพิ่มความเห็นได้ · 📂 เปิดกลับไปแก้ในแท็บราคาพนักงาน</div></div>
+        <div class="row" style="gap:8px"><input type="text" id="slSearch" placeholder="🔎 ค้นหา ID / ชื่อผู้ขอ / หัตถการ" style="min-width:240px"><button class="btn ghost mini" id="slCsv">⬇ CSV</button><button class="btn" id="slCfo" title="ติ๊กรายการที่ต้องการ แล้วกดเพื่อสร้างเมลขออนุมัติจาก CFO">✉ ขออนุมัติ CFO (<span id="slSelN">0</span>)</button></div>
+      </div>
+      <div id="slBody" style="margin-top:10px;overflow-x:auto"></div>
     </div>
   </section>
 
@@ -930,7 +943,7 @@ async function boot(){
   else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=await q.json();}catch(e){SURG=null;}}
   const R1=x=>Math.round(x*1000)/10;
   document.getElementById('genfoot').textContent='ข้อมูล ณ '+ (DATA.generated_at||'') +' · '+DATA.n_services+' บริการ · DF/Fee ราย machine จาก fee_master.csv · Others ค่าเริ่มต้น '+R1(DATA.defaults.others_pct)+'% (รวม wastage แล้ว)';
-  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initBranch(); initSurgery(); renderOvrPanel(); initHist(); initFees(); initTraffic();
+  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initBranch(); initSurgery(); renderOvrPanel(); initHist(); initFees(); initTraffic();
   document.getElementById('savePromo').onclick=()=>savePromo(false);
   document.getElementById('newPromo').onclick=startNewPromo;
   document.getElementById('saveAsNew').onclick=savePromoAsNew;
@@ -1082,6 +1095,106 @@ function initStaff(){
   document.getElementById('stWho').value=stWho;document.getElementById('stWho').oninput=e=>{stWho=e.target.value;stSave();stUpdate();};
   document.getElementById('stClear').onclick=()=>{stItems=[];stSave();renderStaff();};
   renderStaff();}
+
+
+/* ---------- 📒 STAFF-PRICE HISTORY (2026-10-15; clone-lite of the promo history tab) ----------
+   STLOG = localStorage 'slc_staff_log' [{id:'ST-0001',at,by,upd,who,disc,oth,round,items:[{id,name,qty,pn,disc,dfPct,dfBaht,thr,nur,pu}],
+   full,rev,mat,df,oth_amt,cm,cmp,status,statusAt,statusBy,statusLog[],comments[{at,by,text}]}. 💾 on the staff tab saves (or overwrites the
+   one opened with 📂 = curStId); status change auto-saves with time+who; comments append. Author name = localStorage slc_cmt_by (same as promo history). */
+let STLOG=[];let curStId=null;const stSel=new Set();
+try{STLOG=JSON.parse(localStorage.getItem('slc_staff_log')||'[]');if(!Array.isArray(STLOG))STLOG=[];}catch(e){STLOG=[];}
+const stLogSave=()=>{try{localStorage.setItem('slc_staff_log',JSON.stringify(STLOG));}catch(e){}};
+const stBy=()=>{try{return localStorage.getItem('slc_cmt_by')||'Veerachai';}catch(e){return 'Veerachai';}};
+function stSnapshot(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const items=[];
+  stItems.forEach(it=>{const c=stCalc(it);if(!c)return;T.full+=c.full;T.rev+=c.rev;T.mat+=c.mat;T.df+=c.df;T.oth+=c.oth;T.cm+=c.cm;
+    items.push({id:it.id,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu});});
+  return {who:stWho.trim(),disc:stDisc,oth:stOth,round:stRound,items,full:T.full,rev:T.rev,mat:T.mat,df:T.df,oth_amt:T.oth,cm:T.cm,cmp:T.rev?T.cm/T.rev:0};}
+function stNextId(){let n=0;STLOG.forEach(p=>{const m=/^ST-(\d+)$/.exec(p.id);if(m)n=Math.max(n,+m[1]);});return 'ST-'+String(n+1).padStart(4,'0');}
+function stSaveHist(){if(!stItems.length){toast('ยังไม่มีรายการให้บันทึก');return;}
+  const snap=stSnapshot(),now=new Date().toISOString(),by=stBy();let p=curStId&&STLOG.find(x=>x.id===curStId);
+  if(p){Object.assign(p,snap,{upd:now,updBy:by});toast('💾 บันทึกทับ '+p.id+' แล้ว · '+fmtDT(now));}
+  else{p=Object.assign({id:stNextId(),at:now,by,status:'ร่าง',statusAt:now,statusBy:by,statusLog:[],comments:[]},snap);STLOG.unshift(p);curStId=p.id;toast('💾 บันทึก '+p.id+' แล้ว · ดูที่แท็บ 📒 ประวัติราคาพนักงาน');}
+  stLogSave();stCurLabel();renderStLog();}
+function stCurLabel(){const el=document.getElementById('stCur');if(!el)return;
+  el.innerHTML=curStId?`กำลังแก้ <b>${esc(curStId)}</b> — กด 💾 = บันทึกทับ · <a href="#" id="stNew">🆕 เริ่มรายการใหม่</a>`:'รายการใหม่ (ยังไม่บันทึก)';
+  const a=document.getElementById('stNew');if(a)a.onclick=e=>{e.preventDefault();curStId=null;stItems=[];stWho='';stSave();document.getElementById('stWho').value='';renderStaff();stCurLabel();};}
+function stOpen(id){const p=STLOG.find(x=>x.id===id);if(!p)return;
+  stItems=(p.items||[]).filter(i=>byId(i.id)).map(i=>({id:i.id,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur}));
+  stDisc=p.disc||0;stOth=p.oth!=null?p.oth:10;stRound=p.round||'auto';stWho=p.who||'';curStId=id;stSave();
+  document.getElementById('stRound').value=stRound;document.getElementById('stWho').value=stWho;renderStaff();stCurLabel();
+  document.querySelector('.tab[data-v="staff"]').click();toast('เปิด '+id+' ในแท็บราคาพนักงานแล้ว');}
+function renderStLog(){const box=document.getElementById('slBody');if(!box)return;
+  const q=(document.getElementById('slSearch').value||'').trim().toLowerCase();
+  const rows=STLOG.filter(p=>!q||(p.id+' '+(p.who||'')+' '+(p.items||[]).map(i=>i.name).join(' ')+' '+(p.status||'')).toLowerCase().includes(q));
+  if(!rows.length){box.innerHTML='<div class="muted">'+(STLOG.length?'ไม่พบรายการที่ค้นหา':'ยังไม่มีประวัติ — บันทึกจากแท็บ 👥 ราคาพนักงาน')+'</div>';return;}
+  box.innerHTML=`<table class="tbl"><thead><tr><th><input type="checkbox" id="slAll" title="เลือก/ยกเลิกทั้งหมดที่แสดง"></th><th class="l">ID</th><th class="l">บันทึกเมื่อ / โดย</th><th class="l">ผู้ขอราคา</th><th class="l">หัตถการ</th><th>Discount</th><th>ราคาปกติ</th><th>ราคาพนักงาน</th><th>CM</th><th>สถานะ</th><th class="l">ความเห็นล่าสุด</th><th></th></tr></thead><tbody>
+  ${rows.map(p=>{const cs=p.comments||[],c=cs[cs.length-1];const eff=p.full?((1-p.rev/p.full)*100).toFixed(1):'0';
+    const col=p.cmp>=.4?'var(--s-cm)':p.cmp>=.2?'#b07d00':'var(--crit)';
+    return `<tr><td><input type="checkbox" data-slck="${esc(p.id)}"${stSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id)}</b></td>
+      <td class="l" style="white-space:nowrap">${fmtDT(p.at)}<div class="hint" style="margin:0">by ${esc(p.by||'')}${p.upd?' · แก้ '+fmtDT(p.upd):''}</div></td>
+      <td class="l" style="max-width:150px">${esc(p.who||'—')}</td>
+      <td class="l" style="max-width:260px">${(p.items||[]).map(i=>esc(cut(i.name,28))+' ×'+F2(i.qty)).join('<br>')}</td>
+      <td class="tabnum">${eff}%</td><td class="tabnum">฿${F0(p.full)}</td><td class="tabnum" style="font-weight:700">฿${F0(p.rev)}</td>
+      <td class="tabnum" style="color:${col};font-weight:700">฿${F0(p.cm)}<div class="hint" style="margin:0;color:${col}">${(p.cmp*100).toFixed(1)}%</div></td>
+      <td class="l"><select data-slst="${esc(p.id)}" style="padding:4px 6px">${HS_STATUS.map(x=>`<option${x===p.status?' selected':''}>${x}</option>`).join('')}</select>${p.statusAt?`<div class="hint" style="margin:0">${fmtDT(p.statusAt)} · ${esc(p.statusBy||'')}</div>`:''}</td>
+      <td class="l" style="min-width:210px"><div class="hint" style="margin:0 0 3px">${c?esc(c.text)+' <i>('+fmtDT(c.at)+' · '+esc(c.by)+')</i>':'—'}</div><div class="row" style="gap:4px"><input type="text" data-slcm="${esc(p.id)}" placeholder="เพิ่มความเห็น…" style="flex:1;min-width:120px"><button class="btn ghost mini" data-slcs="${esc(p.id)}">บันทึก</button></div></td>
+      <td style="white-space:nowrap"><button class="btn ghost mini" data-slopen="${esc(p.id)}">📂 เปิด</button> <button class="btn ghost mini" data-sldel="${esc(p.id)}">🗑</button></td></tr>`;}).join('')}</tbody></table>`;
+  const selN=()=>{const n=document.getElementById('slSelN');if(n)n.textContent=stSel.size;const all=document.getElementById('slAll');if(all)all.checked=rows.length>0&&rows.every(p=>stSel.has(p.id));};
+  box.querySelectorAll('[data-slck]').forEach(c=>c.onchange=()=>{c.checked?stSel.add(c.dataset.slck):stSel.delete(c.dataset.slck);selN();});
+  const allc=document.getElementById('slAll');if(allc)allc.onchange=()=>{rows.forEach(p=>allc.checked?stSel.add(p.id):stSel.delete(p.id));box.querySelectorAll('[data-slck]').forEach(c=>c.checked=allc.checked);selN();};
+  selN();
+  box.querySelectorAll('[data-slst]').forEach(sel=>sel.onchange=()=>{const p=STLOG.find(x=>x.id===sel.dataset.slst);if(!p)return;const from=p.status||'',to=sel.value;if(from===to)return;
+    const now=new Date().toISOString(),by=stBy();p.status=to;p.statusAt=now;p.statusBy=by;(p.statusLog=p.statusLog||[]).push({at:now,by,from,to});stLogSave();
+    toast('✓ บันทึกอัตโนมัติ · '+p.id+': '+from+' → '+to+' · '+fmtDT(now)+' · by '+by);const k=window.scrollY;renderStLog();window.scrollTo(0,k);});
+  const addCm=id=>{const inp=box.querySelector('[data-slcm="'+id+'"]');const t=(inp.value||'').trim();if(!t)return;const p=STLOG.find(x=>x.id===id);
+    (p.comments=p.comments||[]).push({at:new Date().toISOString(),by:stBy(),text:t});stLogSave();const k=window.scrollY;renderStLog();window.scrollTo(0,k);};
+  box.querySelectorAll('[data-slcs]').forEach(b=>b.onclick=()=>addCm(b.dataset.slcs));
+  box.querySelectorAll('[data-slcm]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')addCm(i.dataset.slcm);});
+  box.querySelectorAll('[data-slopen]').forEach(b=>b.onclick=()=>stOpen(b.dataset.slopen));
+  box.querySelectorAll('[data-sldel]').forEach(b=>b.onclick=()=>{const id=b.dataset.sldel;if(!confirm('ลบ '+id+' ออกจากประวัติ?'))return;STLOG=STLOG.filter(x=>x.id!==id);stSel.delete(id);if(curStId===id)curStId=null;stLogSave();stCurLabel();renderStLog();});}
+
+/* ✉ CFO approval request for ticked staff-price requests (2026-10-15). To = CFO address typed once in the modal (remembered in
+   localStorage slc_cfo_to; unknown to the app so left blank by default), CC = Louis + Oak (same as the summary mail). Table: ID · requester ·
+   items · normal → staff price (Discount) · CM/CM% · status/latest comment. Sending flips status ร่าง → ส่งหัวหน้าแล้ว (logged). */
+function stMailHTML(sel,today){
+  const T='#28A8C8',INK='#16324a',MUTE='#6b7f90',F='Segoe UI,Arial,sans-serif';
+  const th=a=>`style="text-align:${a||'left'};padding:8px 10px;font-size:12px;color:${MUTE};border-bottom:2px solid #e3edf2;font-family:${F}"`;
+  const td=a=>`style="padding:7px 10px;border-bottom:1px solid #edf3f6;font-family:${F};font-size:13px;color:${INK};text-align:${a||'left'};vertical-align:top${a==='right'?';white-space:nowrap':''}"`;
+  const tot=sel.reduce((a,p)=>({full:a.full+p.full,rev:a.rev+p.rev,cm:a.cm+p.cm}),{full:0,rev:0,cm:0});
+  const rows=sel.map(p=>{const cs=p.comments||[],c=cs[cs.length-1];const eff=p.full?((1-p.rev/p.full)*100).toFixed(1):'0';const col=p.cmp>=.4?'#0d7a5a':p.cmp>=.2?'#b07d00':'#c0392b';
+    return `<tr><td ${td()}><b>${esc(p.id)}</b></td><td ${td()}>${esc(p.who||'—')}</td><td ${td()}>${(p.items||[]).map(i=>esc(i.name)+' &times; '+F2(i.qty)).join('<br>')}</td>
+      <td ${td('right')}>&#3647;${F0(p.full)}</td><td ${td('right')}>${eff}%</td><td ${td('right')}><b>&#3647;${F0(p.rev)}</b></td>
+      <td ${td('right')}><span style="color:${col};font-weight:700">&#3647;${F0(p.cm)} (${(p.cmp*100).toFixed(1)}%)</span></td>
+      <td ${td()}>${c?esc(c.text):''}</td></tr>`;}).join('');
+  return `<div style="font-family:${F};color:${INK}"><p style="font-size:13px;margin:0 0 10px">Dear Khun CFO,<br><br>Corporate Finance requests your approval for the following staff-price requests (clinic channel only). Please reply with your decision per request ID.</p>
+  <table style="border-collapse:collapse;width:100%"><thead><tr><th ${th()}>Ref</th><th ${th()}>Requested by</th><th ${th()}>Procedure</th><th ${th('right')}>Normal price</th><th ${th('right')}>Discount</th><th ${th('right')}>Staff price</th><th ${th('right')}>CM</th><th ${th()}>Note</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td ${td()} colspan="3"><b>TOTAL ${sel.length} request${sel.length>1?'s':''}</b></td><td ${td('right')}><b>&#3647;${F0(tot.full)}</b></td><td ${td('right')}></td><td ${td('right')}><b>&#3647;${F0(tot.rev)}</b></td><td ${td('right')}><b>&#3647;${F0(tot.cm)}</b></td><td ${td()}></td></tr></tfoot></table>
+  <p style="font-size:11px;color:${MUTE};margin:12px 0 0">Staff price = latest JO selling price less staff discount, rounded up. CM after material cost, doctor/therapist/nurse fees and Others. Prepared by Finance and Demand Planning Bot &middot; SLC Margin Studio &middot; ${esc(today)}</p></div>`;}
+function stMailText(sel){return sel.map(p=>{const cs=p.comments||[],c=cs[cs.length-1];const eff=p.full?((1-p.rev/p.full)*100).toFixed(1):'0';
+  return `${p.id} · ${p.who||'-'}\n`+(p.items||[]).map(i=>`   - ${i.name} x ${F2(i.qty)}`).join('\n')+`\n   Normal THB ${F0(p.full)} -> Staff THB ${F0(p.rev)} (discount ${eff}%) · CM THB ${F0(p.cm)} (${(p.cmp*100).toFixed(1)}%)`+(c?`\n   Note: ${c.text}`:'');}).join('\n\n');}
+function stMailCfo(){const sel=STLOG.filter(p=>stSel.has(p.id));if(!sel.length){toast('ติ๊กเลือกรายการที่ต้องการขออนุมัติก่อน');return;}
+  const today=new Date().toISOString().slice(0,10),subject=`[Finance] Staff price approval request — ${sel.length} request${sel.length>1?'s':''} — ${today}`;
+  const html=stMailHTML(sel,today),body=`Dear Khun CFO,\n\nCorporate Finance requests your approval for the following staff-price requests (clinic channel only).\n\n${stMailText(sel)}\n\nFinance and Demand Planning Bot · SLC Margin Studio · ${today}`;
+  let to='';try{to=localStorage.getItem('slc_cfo_to')||'';}catch(e){}const cc=MAIL.bulk.cc;
+  const mark=()=>{const now=new Date().toISOString(),by=stBy();let n=0;sel.forEach(p=>{if(p.status==='ร่าง'){const from=p.status;p.status='ส่งหัวหน้าแล้ว';p.statusAt=now;p.statusBy=by;(p.statusLog=p.statusLog||[]).push({at:now,by,from,to:p.status,note:'ส่งขออนุมัติ CFO'});n++;}});if(n)stLogSave();renderStLog();return n;};
+  document.getElementById('modalBox').innerHTML=`<div class="row" style="justify-content:space-between"><div><h3>✉ ขออนุมัติ CFO — ${sel.length} รายการ</h3><div class="hint">${esc(subject)}</div></div><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
+    <div class="row" style="margin:10px 0;gap:8px;flex-wrap:wrap;align-items:center"><label style="margin:0">ถึง (อีเมล CFO)</label><input type="text" id="cfoTo" value="${esc(to)}" placeholder="cfo@slc-group.com" style="min-width:240px"><span class="hint" style="margin:0">CC ${esc(cc.replace(/;/g,'; '))} · จำอีเมลไว้ในเบราว์เซอร์</span></div>
+    <div class="row" style="margin:6px 0;gap:8px;flex-wrap:wrap"><button class="btn mini" id="cfoSend">⬇ สคริปต์ส่ง Outlook</button><button class="btn ghost mini" id="cfoRich">📋 คัดลอกฉบับสวย (HTML)</button><button class="btn ghost mini" id="cfoPlain">📋 คัดลอกข้อความธรรมดา</button><button class="btn ghost mini" id="cfoMailto">✉ เปิด Outlook (ข้อความธรรมดา)</button>
+      <span class="hint" style="margin:0">สถานะ "ร่าง" → "ส่งหัวหน้าแล้ว" ให้อัตโนมัติเมื่อกดส่ง/คัดลอก</span></div><div class="hint" id="cfoNote" style="margin:0 0 8px"></div>
+    <div style="border:1px solid var(--hair);border-radius:12px;padding:12px;background:#f6f9fb;max-height:60vh;overflow:auto">${html}</div>`;
+  const getTo=()=>{const v=(document.getElementById('cfoTo').value||'').trim();try{localStorage.setItem('slc_cfo_to',v);}catch(e){}return v;};
+  document.getElementById('cfoSend').onclick=()=>{const t=getTo();const fn='SLC_Staff_Price_CFO_'+today+'_'+sel.length+'req.ps1';dl(new Blob([outlookPS1(t,cc,subject,html)],{type:'text/plain;charset=utf-8'}),fn);mark();
+    document.getElementById('cfoNote').innerHTML=`⬇ ดาวน์โหลด <code>${esc(fn)}</code> แล้ว — คลิกขวา → <b>Run with PowerShell</b>`;toast('ดาวน์โหลดสคริปต์ส่งเมลแล้ว');};
+  document.getElementById('cfoRich').onclick=()=>copyRich(html,body).then(o=>{getTo();mark();toast(o?'คัดลอกฉบับสวยแล้ว — วางใน Outlook':'คัดลอกไม่ได้');});
+  document.getElementById('cfoPlain').onclick=()=>navigator.clipboard.writeText(body).then(()=>{getTo();mark();toast('คัดลอกข้อความธรรมดาแล้ว');});
+  document.getElementById('cfoMailto').onclick=()=>{const t=getTo();mark();window.location.href=`mailto:${t}?cc=${encodeURIComponent(cc.replace(/;/g,','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;};
+  document.getElementById('modal').classList.add('on');}
+function stLogCsv(){const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+  const h=['ID','บันทึกเมื่อ','โดย','ผู้ขอราคา','หัตถการ','Discount รวม%','Others%','ราคาปกติ','ราคาพนักงาน','ต้นทุนวัสดุ','DF รวม','Others','CM','CM%','สถานะ','ความเห็นล่าสุด'];
+  const r=STLOG.map(p=>{const cs=p.comments||[],c=cs[cs.length-1];return [p.id,p.at,p.by,p.who,(p.items||[]).map(i=>i.name+' x'+i.qty).join(' | '),p.disc,p.oth,Math.round(p.full),Math.round(p.rev),Math.round(p.mat),Math.round(p.df),Math.round(p.oth_amt),Math.round(p.cm),(p.cmp*100).toFixed(1),p.status,c?c.text:''].map(q).join(',');});
+  dl(new Blob(['﻿'+h.map(q).join(',')+'\n'+r.join('\n')],{type:'text/csv;charset=utf-8'}),'staff_price_history.csv');}
+function initStLog(){document.getElementById('stSaveBtn').onclick=stSaveHist;document.getElementById('slSearch').oninput=renderStLog;document.getElementById('slCsv').onclick=stLogCsv;document.getElementById('slCfo').onclick=stMailCfo;
+  document.querySelector('.tab[data-v="stlog"]').addEventListener('click',renderStLog);stCurLabel();renderStLog();}
 
 /* ---------- 🏥 SURGERY / HOSPITAL CASE BOOK (2026-09-30, owner: "งานศัลยกรรมจมูก ผ่าตัด ส่วนของ รพ. ไม่มีใน Q2 ข้อมูลอยู่ใน JO
    … ราคาสูง DF แพง หาข้อมูลใน JO อย่างละเอียด แยกรายการต้นทุน + ช่องเพิ่มรายการพิเศษ เช่น เหลากราม +20000") ----------
