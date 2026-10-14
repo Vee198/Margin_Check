@@ -1824,6 +1824,11 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - สูตร: `lineDF = (feePct+dfPct)/100 × alloc + dfBaht × qty` (renderSim); `simParams()` → f += (feePct+dfPct)/100 สัดส่วนน้ำหนัก, `Cflat += dfBaht×qty`. แถวตาราง/พิมพ์แสดง % รวม และ ฿ คงที่.
 - บันทึก/โหลดโปร (`snapshotPromo`/`loadPromo`) เก็บ `dfPct`,`dfBaht` ใน `prods[]`. ทดสอบ: DF 10%+฿5×2 ชิ้น → CM ลดตามที่คาด, snapshot เก็บค่า.
 
+## 💰 ราคาขาย JO ล่าสุด + 👥 แท็บราคาพนักงาน + แก้พิมพ์ % สินค้าพ่วง (2026-10-14)
+- **`joPriceInfo(s)` / `joPriceBoxHTML(s)`**: กล่องในการ์ดบริการ (simulator + staff tab) แสดง "ราคาขาย JO ล่าสุด" = ราคาของปีล่าสุดใน `s.years` ที่มี JO (ปี · จำนวน JO), fallback `s.price`; ต่อด้วย median / P10–P90 (`price_stats`) และ Odoo list price. ไม่มีราคา → ข้อความ "ไม่มีราคาขายใน JO / Odoo".
+- **แท็บ `👥 ราคาพนักงาน` (`#staff`, `initStaff/renderStaff/stUpdate/stCalc`)** — mini-simulator ช่องทางคลินิกเท่านั้น (ไม่ใช่ clone เต็มของ #sim): ค้นหาหัตถการ → จำนวน, ราคาปกติ/หน่วย (default = JO ล่าสุด แก้ได้), **Discount %** รวม (`#stDisc`) + override ต่อบรรทัด (ว่าง = ใช้ค่ารวม), Others % (`#stOth`, default 10). ราคาพนักงาน = ปกติ × (1−disc). CM = รายได้ − วัสดุ (`effCost`) − DF (`feeDefaults`: dfPct% [บน rev−mat ถ้า dfNet] + ฿คงที่ + nurse/therapist) − Others. **ไม่มี TikTok / ค่าแนะนำ / Lumie split**. state เก็บ localStorage `slc_staff` (disc, oth, items). ยังไม่บันทึกลงประวัติโปร/ไม่มีเมล/พิมพ์ (ถ้าต้องการให้ถามเจ้าของ).
+- **Bug พิมพ์ % ยากในสินค้าพ่วง**: handler `input[data-i]` ของ `renderProdLines` เรียก re-render ทั้งการ์ดทุกครั้งที่พิมพ์ → focus หาย (พิมพ์ 12.5 ไม่ได้). แก้เป็น update ค่า + อัปเดตเฉพาะ `.psell` + `fillAutoPrice/renderSim` โดยไม่สร้าง DOM ใหม่. ทดสอบ type '12.5' ได้ครบ.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
