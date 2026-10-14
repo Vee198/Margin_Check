@@ -247,6 +247,25 @@ def from_cost_per_unit(path):
     return out, f"Cost per unit.xlsx ({mt}, ex-VAT; incl = ×1.07)"
 
 
+
+# Owner-pinned unit costs (2026-10-14): Oligio X tip FM2-79-W03005-04 was bought together with the machines (the PO bundles a
+# free tip with each device), so the per-line Odoo price is distorted. Owner: "ใช้ PO2511-0122 เท่านั้น: ซื้อ 10,593,000.57 บาท
+# จำนวน 2,046,000 ชิ้น → ต้นทุน 5.18". Total incl. VAT / qty = 5.1774 ; untaxed 9,900,000.50 / qty = 4.8387.
+PINNED = {
+    "FM2-79-W03005-04": {"po": "PO2511-0122", "untaxed": 9900000.50, "total": 10593000.57, "qty": 2046000, "date": "2025-11"},
+}
+
+
+def apply_pins(prices):
+    for code, pn in PINNED.items():
+        ex = round(pn["untaxed"] / pn["qty"], 6)
+        inc = round(pn["total"] / pn["qty"], 6)
+        r = dict(prices.get(code) or {})
+        r.update({"ex": ex, "ex_avg": ex, "ex_max": ex, "ex_mode": ex, "incl": inc, "incl_avg": inc, "incl_max": inc,
+                  "incl_mode": inc, "ref": pn["po"], "refs": [pn["po"]], "n": 1, "pinned": True, "date": pn.get("date", r.get("date", ""))})
+        prices[code] = r
+    return prices
+
 def main():
     cands = [os.path.join(BASE, "data", "odoo", "purchase_lines.csv"),
              os.path.join(BASE, "..", "UNIT_COST", "Cost per unit.xlsx"),
@@ -258,6 +277,7 @@ def main():
             prices, src = (from_odoo(p) if p.endswith(".csv") else from_cost_per_unit(p))
             if prices:
                 break
+    prices = apply_pins(prices or {})
     if not prices:
         print("  purchase: no source found (run .\\RUN.bat odoo, or put 'Cost per unit.xlsx' in ..\\UNIT_COST) — skipped")
         payload = {"src": "", "asof": "", "vat_pct": VAT, "n": 0, "prices": {}}

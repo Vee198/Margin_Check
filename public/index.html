@@ -674,8 +674,10 @@ datalist{color:var(--ink)}
           <div class="sugwrap" style="flex:1;min-width:260px"><input type="text" id="stSearch" placeholder="➕ ค้นหาหัตถการ เช่น Hair Transplant, Botox, Filler" autocomplete="off"><div class="suglist" id="stSug" hidden></div></div>
           <div class="fld2" style="width:120px"><label>Discount รวม %</label><span class="suf" data-suf="%"><input type="number" id="stDisc" value="0" step="any" min="0" max="100"></span></div>
           <div class="fld2" style="width:110px"><label>Others %</label><span class="suf" data-suf="%"><input type="number" id="stOth" value="10" step="any" min="0"></span></div>
+          <div class="fld2" style="width:150px"><label title="ปัดราคาพนักงาน/หน่วยขึ้น เช่น 55,384 → 56,000 (อัตโนมัติ: <1k→10, <10k→100, <100k→1,000, ≥100k→10,000)">ปัดขึ้นเป็น</label><select id="stRound"><option value="auto">อัตโนมัติ</option><option value="0">ไม่ปัด</option><option value="10">10</option><option value="100">100</option><option value="500">500</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></div>
           <button class="btn ghost mini" id="stClear">ล้างรายการ</button>
         </div>
+        <div class="fld2" style="margin-top:8px"><label>👤 รายชื่อพนักงานที่ขอราคา</label><textarea id="stWho" rows="2" placeholder="เช่น สมชาย (HR), สมหญิง (แผนกบัญชี) — พิมพ์ได้หลายชื่อ" style="width:100%;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface)"></textarea></div>
         <div id="stLines" style="margin-top:10px"></div>
       </div>
       <div class="card"><h2>🧾 สรุปราคาพนักงาน / CM</h2><div id="stTotals"></div></div>
@@ -907,6 +909,9 @@ async function boot(){
   else{try{const l=await fetch('./lumie.json');if(l.ok)LUMIE=await l.json();}catch(e){LUMIE=null;}}
   mergeLumie();
   loadCustomSvc();loadCustomProd();
+  /* 2026-10-14 owner-pinned cost (also pinned in build_purchase.py PINNED): Oligio X tip FM2-79-W03005-04 = PO2511-0122 only —
+     total ฿10,593,000.57 incl. VAT (untaxed ฿9,900,000.50) ÷ 2,046,000 pcs = ฿5.1774 incl. / ฿4.8387 ex. Applied after load so an old purchase_price.json still gets it. */
+  const PIN_PO={'FM2-79-W03005-04':{po:'PO2511-0122',ex:9900000.50/2046000,incl:10593000.57/2046000}};
   // purchase prices (build_purchase.py → purchase_price.json): Odoo purchase.order.line, or Finance's Cost per unit list
   if(window.PURCHASE_DATA)PURCH=window.PURCHASE_DATA;
   else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=await q.json();}catch(e){PURCH=null;}}
@@ -915,6 +920,8 @@ async function boot(){
   /* 2026-10-09 owner: default cost basis = ราคาซื้อ Odoo (Q2 + JO_Inventory xlsx are out of date; JO inventory ends 2026-07-31).
      Per BOM line / product: Odoo PO price when the material has one, else the old JO-inventory price (that fallback is built into
      lineCostNow / prodCost: no PO → ratio 1 → JO latest). A basis the owner picked earlier is remembered (slc_basis). */
+  if(!PURCH||!PURCH.prices)PURCH={src:'pinned',asof:'',vat_pct:7,n:0,prices:{}};
+  Object.entries(PIN_PO).forEach(([c,v])=>{const r=Object.assign({},PURCH.prices[c]||{});Object.assign(r,{ex:v.ex,ex_avg:v.ex,ex_max:v.ex,ex_mode:v.ex,incl:v.incl,incl_avg:v.incl,incl_max:v.incl,incl_mode:v.incl,ref:v.po,refs:[v.po],pinned:true});PURCH.prices[c]=r;PURCH.n=Object.keys(PURCH.prices).length;});
   try{const hasPO=!!(PURCH&&PURCH.n),ok=['act','avg','avgp','mode','max','min','std','po'],sv=localStorage.getItem('slc_basis');
     basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
@@ -1012,22 +1019,26 @@ function joPriceInfo(s){
 function joPriceBoxHTML(s){const i=joPriceInfo(s);if(!i||(i.price==null&&i.odoo==null))return `<div class="hint" style="margin:2px 0 6px">💰 ไม่มีราคาขายใน JO / Odoo สำหรับหัตถการนี้</div>`;
   return `<div style="margin:2px 0 8px;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2);font-size:12.5px">💰 <b>ราคาขาย JO ล่าสุด ${i.price!=null?'฿'+F2(i.price):'—'}</b>${i.year?` <span class="hint" style="margin:0">(ปี ${esc(i.year)} · ${F0(i.n)} JO)</span>`:''}${i.med!=null?` · median ฿${F2(i.med)} · ช่วง ฿${F2(i.p10)}–${F2(i.p90)}`:''}${i.odoo!=null?` · Odoo list ฿${F2(i.odoo)}`:''}</div>`;}
 
-let stItems=[];let stDisc=0,stOth=10;
-try{const v=JSON.parse(localStorage.getItem('slc_staff')||'null');if(v){stDisc=+v.disc||0;stOth=v.oth!=null?+v.oth:10;stItems=Array.isArray(v.items)?v.items.filter(x=>x&&x.id):[];}}catch(e){}
-function stSave(){try{localStorage.setItem('slc_staff',JSON.stringify({disc:stDisc,oth:stOth,items:stItems}));}catch(e){}}
-function stCalc(it){const s=byId(it.id);if(!s)return null;const fd=feeDefaults(s);const info=joPriceInfo(s);
+let stItems=[];let stDisc=0,stOth=10,stRound='auto',stWho='';
+try{const v=JSON.parse(localStorage.getItem('slc_staff')||'null');if(v){stDisc=+v.disc||0;stOth=v.oth!=null?+v.oth:10;stRound=v.round||'auto';stWho=v.who||'';stItems=Array.isArray(v.items)?v.items.filter(x=>x&&x.id):[];}}catch(e){}
+function stSave(){try{localStorage.setItem('slc_staff',JSON.stringify({disc:stDisc,oth:stOth,round:stRound,who:stWho,items:stItems}));}catch(e){}}
+function stStep(v){return stRound==='auto'?(v<1000?10:v<10000?100:v<100000?1000:10000):(+stRound||0);}
+function stRoundUp(v){const st=stStep(v);return st>0?Math.ceil(v/st-1e-9)*st:v;}
+function stDefaults(s){const fd=feeDefaults(s);return {dfPct:+fd.dfPct||0,dfBaht:+fd.baht||0,thr:+fd.therapist||0,nur:+fd.nurse||0,dfNet:!!fd.dfNet};}
+function stCalc(it){const s=byId(it.id);if(!s)return null;const fd=stDefaults(s);const info=joPriceInfo(s);
   const pn=it.pn!=null?+it.pn:(info&&info.price>0?info.price:svcPrice(s));const d=it.disc!=null?+it.disc:stDisc;
-  const pu=pn*(1-d/100);const q=+it.qty||0;const rev=pu*q;const mat=effCost({id:it.id,qty:q,premium:0,baseOverride:null})*q;
+  const dfPct=it.dfPct!=null?+it.dfPct:fd.dfPct,dfBaht=it.dfBaht!=null?+it.dfBaht:fd.dfBaht,thr=it.thr!=null?+it.thr:fd.thr,nur=it.nur!=null?+it.nur:fd.nur;
+  const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const mat=effCost({id:it.id,qty:q,premium:0,baseOverride:null})*q;
   const base=fd.dfNet?Math.max(rev-mat,0):rev;
-  const df=(+fd.dfPct||0)/100*base+((+fd.baht||0)+(+fd.nurse||0)+(+fd.therapist||0))*q;
+  const dfDoc=dfPct/100*base+dfBaht*q,dfThr=thr*q,dfNur=nur*q,df=dfDoc+dfThr+dfNur;
   const oth=stOth/100*rev;const cm=rev-mat-df-oth;
-  return {s,pn,d,pu,q,rev,full:pn*q,mat,df,oth,cm,cmp:rev?cm/rev:0,info};}
+  return {s,pn,d,pu0,pu,q,rev,full:pn*q,mat,df,dfDoc,dfThr,dfNur,oth,cm,cmp:rev?cm/rev:0,info,dfPct,dfBaht,thr,nur};}
 function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};
   const cards=document.querySelectorAll('#stLines [data-sti]');
   cards.forEach(el=>{const it=stItems[+el.dataset.sti];const c=stCalc(it);if(!c)return;
     T.full+=c.full;T.rev+=c.rev;T.mat+=c.mat;T.df+=c.df;T.oth+=c.oth;T.cm+=c.cm;
     const set=(k,v)=>{const x=el.querySelector('[data-o="'+k+'"]');if(x)x.textContent=v;};
-    set('pu','฿'+F2(c.pu));set('rev','฿'+F0(c.rev));set('mat','฿'+F0(c.mat));set('df','฿'+F0(c.df));set('cm','฿'+F0(c.cm)+' ('+(c.cmp*100).toFixed(1)+'%)');
+    set('pu','฿'+F0(c.pu)+(c.pu!==c.pu0?'  (ก่อนปัด ฿'+F2(c.pu0)+')':''));set('mat','฿'+F0(c.mat));set('df','฿'+F0(c.df));set('cm','฿'+F0(c.cm)+' ('+(c.cmp*100).toFixed(1)+'%)');
     const x=el.querySelector('[data-o="cm"]');if(x)x.style.color=c.cmp>=.4?'var(--s-cm)':c.cmp>=.2?'#b07d00':'var(--crit)';});
   const q=document.getElementById('stTotals');if(!q)return;
   if(!stItems.length){q.innerHTML='<div class="muted">เลือกหัตถการจากช่องค้นหาด้านซ้าย</div>';return;}
@@ -1036,9 +1047,9 @@ function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};
   q.innerHTML=`<div style="font-size:26px;font-weight:800;color:${col}">฿${F0(T.cm)} <span style="font-size:15px">CM ${(cmp*100).toFixed(1)}%</span></div>
     <table class="tbl" style="margin-top:8px"><tbody>
     ${row('ราคาปกติรวม (JO ล่าสุด)','฿'+F0(T.full))}${row('ส่วนลดพนักงาน −'+(T.full?((1-T.rev/T.full)*100).toFixed(1):0)+'%','−฿'+F0(T.full-T.rev))}
-    ${row('ราคาพนักงานรวม','฿'+F0(T.rev),1)}${row('ต้นทุนวัสดุ','−฿'+F0(T.mat))}${row('Doctor Fee','−฿'+F0(T.df))}${row('Others '+F0(stOth)+'%','−฿'+F0(T.oth))}
+    ${row('ราคาพนักงานรวม','฿'+F0(T.rev),1)}${row('ต้นทุนวัสดุ','−฿'+F0(T.mat))}${row('DF รวม (หมอ + Therapist + Nurse)','−฿'+F0(T.df))}${row('Others '+F0(stOth)+'%','−฿'+F0(T.oth))}
     ${row('Contribution Margin','฿'+F0(T.cm),1)}</tbody></table>
-    <div class="hint" style="margin-top:6px">ช่องทางคลินิกเท่านั้น — ไม่คิดค่า TikTok / ค่าแนะนำ / ส่วนแบ่ง Lumie</div>`;}
+    ${stWho.trim()?`<div class="hint" style="margin-top:6px">👤 ผู้ขอราคา: <b style="color:var(--ink)">${esc(stWho.trim())}</b></div>`:''}<div class="hint" style="margin-top:6px">ช่องทางคลินิกเท่านั้น — ไม่คิดค่า TikTok / ค่าแนะนำ / ส่วนแบ่ง Lumie</div>`;}
 function renderStaff(){const box=document.getElementById('stLines');if(!box)return;
   document.getElementById('stDisc').value=stDisc;document.getElementById('stOth').value=stOth;
   box.innerHTML=stItems.length?stItems.map((it,i)=>{const s=byId(it.id);if(!s)return '';const c=stCalc(it);
@@ -1048,10 +1059,13 @@ function renderStaff(){const box=document.getElementById('stLines');if(!box)retu
         <div class="fld2"><label>จำนวน</label><input type="number" value="${it.qty}" data-stf="qty" data-i="${i}" step="any" min="0"></div>
         <div class="fld2"><label title="ราคาปกติ/หน่วย — ค่าเริ่มต้น = ราคา JO ล่าสุด แก้ได้">ราคาปกติ/หน่วย ฿</label><input type="number" value="${it.pn!=null?it.pn:Math.round(c.pn*100)/100}" data-stf="pn" data-i="${i}" step="any" min="0"></div>
         <div class="fld2"><label title="ว่าง = ใช้ Discount รวมด้านบน">Discount %</label><span class="suf" data-suf="%"><input type="number" value="${it.disc!=null?it.disc:''}" placeholder="${stDisc}" data-stf="disc" data-i="${i}" step="any" min="0" max="100"></span></div>
-        <div class="fld2"><label>ราคาพนักงาน/หน่วย</label><div class="cost" data-o="pu" style="color:var(--teal);font-weight:700"></div></div>
-        <div class="fld2"><label>รายได้</label><div class="cost" data-o="rev"></div></div>
+        <div class="fld2"><label title="ปัดขึ้นตามตัวเลือก 'ปัดขึ้นเป็น' ด้านบน">ราคาพนักงาน/หน่วย (ปัดขึ้น)</label><div class="cost" data-o="pu" style="color:var(--teal);font-weight:700"></div></div>
+        <div class="fld2"><label title="DF หมอ % — ค่าเริ่มต้นจาก fee master (แก้ได้)">DF หมอ %</label><span class="suf" data-suf="%"><input type="number" value="${c.dfPct}" data-stf="dfPct" data-i="${i}" step="any" min="0"></span></div>
+        <div class="fld2"><label title="DF หมอแบบคงที่ ฿/หน่วย (ถ้ามีใน master)">DF หมอ ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.dfBaht}" data-stf="dfBaht" data-i="${i}" step="any" min="0"></span></div>
+        <div class="fld2"><label title="DF ทีม Therapist ฿/หน่วย">DF Therapist ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.thr}" data-stf="thr" data-i="${i}" step="any" min="0"></span></div>
+        <div class="fld2"><label title="Nurse fee ฿/หน่วย">Nurse Fee ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.nur}" data-stf="nur" data-i="${i}" step="any" min="0"></span></div>
         <div class="fld2"><label>ต้นทุนวัสดุ</label><div class="cost" data-o="mat"></div></div>
-        <div class="fld2"><label>Doctor Fee</label><div class="cost" data-o="df"></div></div>
+        <div class="fld2"><label>DF รวม</label><div class="cost" data-o="df"></div></div>
         <div class="fld2"><label>CM</label><div class="cost" data-o="cm" style="font-weight:700"></div></div>
       </div></div>`;}).join(''):'<div class="muted">ยังไม่มีรายการ — พิมพ์ค้นหาหัตถการด้านบน</div>';
   box.querySelectorAll('input[data-stf]').forEach(inp=>inp.oninput=()=>{const it=stItems[+inp.dataset.i];const f=inp.dataset.stf;
@@ -1064,6 +1078,8 @@ function initStaff(){
   attachSuggest('stSearch','stSug',pool,key=>{if(byId(key)){stItems.push({id:key,qty:1,pn:null,disc:null});stSave();renderStaff();}document.getElementById('stSearch').value='';});
   document.getElementById('stDisc').oninput=e=>{stDisc=Math.min(100,Math.max(0,+e.target.value||0));stSave();document.querySelectorAll('#stLines input[data-stf=disc]').forEach(x=>x.placeholder=stDisc);stUpdate();};
   document.getElementById('stOth').oninput=e=>{stOth=Math.max(0,+e.target.value||0);stSave();stUpdate();};
+  document.getElementById('stRound').value=stRound;document.getElementById('stRound').onchange=e=>{stRound=e.target.value;stSave();stUpdate();};
+  document.getElementById('stWho').value=stWho;document.getElementById('stWho').oninput=e=>{stWho=e.target.value;stSave();stUpdate();};
   document.getElementById('stClear').onclick=()=>{stItems=[];stSave();renderStaff();};
   renderStaff();}
 

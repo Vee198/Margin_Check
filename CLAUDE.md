@@ -1829,6 +1829,16 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - **แท็บ `👥 ราคาพนักงาน` (`#staff`, `initStaff/renderStaff/stUpdate/stCalc`)** — mini-simulator ช่องทางคลินิกเท่านั้น (ไม่ใช่ clone เต็มของ #sim): ค้นหาหัตถการ → จำนวน, ราคาปกติ/หน่วย (default = JO ล่าสุด แก้ได้), **Discount %** รวม (`#stDisc`) + override ต่อบรรทัด (ว่าง = ใช้ค่ารวม), Others % (`#stOth`, default 10). ราคาพนักงาน = ปกติ × (1−disc). CM = รายได้ − วัสดุ (`effCost`) − DF (`feeDefaults`: dfPct% [บน rev−mat ถ้า dfNet] + ฿คงที่ + nurse/therapist) − Others. **ไม่มี TikTok / ค่าแนะนำ / Lumie split**. state เก็บ localStorage `slc_staff` (disc, oth, items). ยังไม่บันทึกลงประวัติโปร/ไม่มีเมล/พิมพ์ (ถ้าต้องการให้ถามเจ้าของ).
 - **Bug พิมพ์ % ยากในสินค้าพ่วง**: handler `input[data-i]` ของ `renderProdLines` เรียก re-render ทั้งการ์ดทุกครั้งที่พิมพ์ → focus หาย (พิมพ์ 12.5 ไม่ได้). แก้เป็น update ค่า + อัปเดตเฉพาะ `.psell` + `fillAutoPrice/renderSim` โดยไม่สร้าง DOM ใหม่. ทดสอบ type '12.5' ได้ครบ.
 
+## 👥 Staff tab v2: DF หมอ/Therapist/Nurse, ผู้ขอราคา, ปัดราคาขึ้น, ตัดกล่องรายได้ (2026-10-15)
+- ต่อบรรทัดมีช่อง **DF หมอ %**, **DF หมอ ฿/หน่วย**, **DF Therapist ฿/หน่วย**, **Nurse Fee ฿/หน่วย** (`stDefaults` ดึงค่าเริ่มต้นจาก `feeDefaults`; แก้แล้วเก็บเป็น override `it.dfPct/dfBaht/thr/nur`). DF รวม = หมอ% (บน rev หรือ rev−mat ถ้า dfNet) + ฿คงที่ + Therapist + Nurse (×จำนวน). สรุปขวาแสดง "DF รวม".
+- **รายชื่อพนักงานที่ขอราคา** `#stWho` (textarea, เก็บ `slc_staff.who`) แสดงใต้สรุป.
+- ตัดกล่อง "รายได้" ออก (ซ้ำกับราคาพนักงาน). ราคาพนักงาน/หน่วย **ปัดขึ้น** (`stRoundUp`): ตัวเลือก `#stRound` — อัตโนมัติ (<1k→10, <10k→100, <100k→1,000, ≥100k→10,000; default), ไม่ปัด, 10/100/500/1,000/5,000/10,000. ใช้ราคาที่ปัดแล้วคิดรายได้/CM; โชว์ "(ก่อนปัด ฿…)" และส่วนลดจริงในสรุป (ปัดขึ้นทำให้ลดจริงน้อยกว่าที่ใส่). ตัวอย่าง 55,384 → 56,000.
+
+## 📌 Oligio X tip pinned to PO2511-0122 (2026-10-14)
+- Owner: ราคาต้นทุน Oligio X ที่เคยเคาะ ≈ **5.18** (ไม่ใช่ 3.50 ของ JO และไม่ใช่ 12.90/13.8 จากบรรทัด Odoo ที่บิดเพราะซื้อเครื่องแถมหัว). อ้างอิง **PO2511-0122 เท่านั้น**: ยอดรวม incl. VAT ฿10,593,000.57 ÷ 2,046,000 ชิ้น = **฿5.1774/ชิ้น (incl. VAT)**; untaxed ฿9,900,000.50 ÷ 2,046,000 = **฿4.8387 (ex-VAT)**. รหัส `FM2-79-W03005-04`.
+- ทำ 2 ชั้น: (1) `build_purchase.py` → `PINNED` + `apply_pins(prices)` (ทับ ex/ex_avg/ex_max/ex_mode/incl* + `ref/refs=['PO2511-0122']`, `pinned:true`) เรียกก่อน filter/เขียน JSON ทุกครั้งแม้ไม่มีแหล่งอื่น; (2) `index.html` `PIN_PO` ใช้ซ้ำหลังโหลด `PURCH` (ถ้า JSON เก่า/ไม่มี ก็ยังได้ค่านี้ทันที). ทุกโหมด PO (ล่าสุด/เฉลี่ย/Max/Mode) ได้ค่าเดียวกัน; ฐาน JO ยังเป็น 3.50 ตามข้อมูล JO.
+- เพิ่มรหัสอื่นที่ต้อง pin ได้ที่ `PINNED` (py) + `PIN_PO` (html) — ต้องแก้ทั้งสองที่ให้ตรงกัน. หมายเหตุ: ตัวเลขเก่า 12.90/13.80 ในหัวข้อ "Cost recheck" ด้านบนเป็นประวัติ ไม่ใช้แล้วสำหรับรหัสนี้. Anchor ที่ต้องเช็กหลังแก้ pipeline: Oligio X (Odoo basis, incl VAT) = 5.18.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,
