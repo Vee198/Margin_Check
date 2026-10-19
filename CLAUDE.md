@@ -1851,6 +1851,13 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - เมื่อกดส่ง/คัดลอก: สถานะ "ร่าง" → "ส่งหัวหน้าแล้ว" อัตโนมัติ (บันทึก `statusLog` มี note 'ส่งขออนุมัติ CFO'); สถานะอื่นไม่ถูกเปลี่ยน. ทดสอบ: ติ๊ก ST-0001 + ST-0003 → เมลมีเฉพาะ 2 รายการ, ST-0002 ยังเป็น "ร่าง".
 - ยังไม่ทำ (ถามเจ้าของ): ส่งเมลขออนุมัติโปรโมชั่น (ประวัติโปรปกติ) ถึง CFO แบบติ๊ก — ตอนนี้ทำเฉพาะราคาพนักงาน; อีเมล CFO ตายตัวใน `MAIL`.
 
+## 💹 ประวัติโปร: "ถ้า Sales ยอมใช้ราคา Finance" คำนวณ CM ใหม่ + บันทึกในที่เดียว (2026-10-19)
+- ใต้ช่อง **Finance เสนอ** ในตารางประวัติโปร (`finPreviewHTML`) แสดง "ถ้าใช้ ฿F: CM x% · ฿cm · ✓ ผ่าน/✗ ต่ำกว่าเป้า" โดยไม่ต้องเปิดโปรกลับไปตัวจำลอง. F = ราคาที่พิมพ์ในช่อง Finance เสนอ (`finOffer`) ไม่งั้นใช้ราคาแนะนำจากตัวจำลอง (`finPrice`); ซ่อนเมื่อ F = ราคาปัจจุบัน. ปุ่ม **✓ Sales ยอมรับ → บันทึก** (`finUse`, confirm ก่อน) เขียนทับราคา+ตัวเลขที่ขึ้นกับราคาในโปรนั้น (`promoApplyPrice`) แล้ว `saveHist()` ทันที; เก็บของเดิมใน `p.finAccepted` (price/cm/cmp/df/others/ttFee/pass/lumie*) + `p.priceLog[]` (เวลา/ผู้ทำ/ราคา/note) และมีลิงก์ **↩ คืนราคาเดิม** (`finUndo`). **ไม่เปลี่ยนสถานะ** (เจ้าของตั้งเอง).
+- **`promoModelAt(p,x)`**: คำนวณจากสแนปช็อต — slope ต่อราคา = Σ(สัดส่วนน้ำหนักราคา × (DF% + Comm%)) (+DF% สินค้า) + Others% ; DF ฿คงที่/nurse/therapist คงที่ ; TikTok ผ่าน `ttFeeRows` (ศูนย์ใน split model; Lumie จ่าย) ; ใช้ residual ให้ตรงกับ CM ที่เก็บไว้ที่ราคาเดิมพอดี. รองรับ model split (`kOf`, CM% = CM ÷ (k·x), `lumieRev/lumieCm` อัปเดต).
+- ทดสอบ Playwright: ราคา ×1.12 เทียบกับตัวจำลองจริง (ตั้ง pkgPrice เป็น F) → CM ต่างกัน 0.00 บาททั้ง single และ split; ใช้ราคา/คืนราคาเดิมกลับค่าเดิมครบ. คอลัมน์ Finance กว้างขึ้น 110→150px.
+- **อัปเดต 2026-10-19 (ต่อ)**: กด ✓ Sales ยอมรับ → เปิด modal พร้อมช่อง **📝 หมายเหตุที่มาของราคา** (default "Sales ตกลงทางไลน์ วันที่ <วันนี้>", แก้ได้) แทน confirm เดิม; หมายเหตุเก็บใน `p.finAccepted.note` + `p.priceLog[].note` และแสดงใต้ "✅ ใช้ราคา Finance แล้ว". **สถานะไม่ถูกเปลี่ยน** (เจ้าของยืนยัน: คำนวณ margin อย่างเดียว เขา decision เอง) — ห้ามเพิ่ม auto-status ตรงนี้. ทดสอบ: สถานะ 'Finance ขอเจรจา' คงเดิมหลังยอมรับ.
+- ข้อจำกัด: ถ้าราคาที่เปลี่ยนส่งผลต่อ cap ของค่าธรรมเนียม TikTok แบบไม่เชิงเส้น คำนวณผ่าน `ttFeeRows` แล้ว (ตรง); ส่วนลดรายบริการ/ราคารายบริการในสแนปช็อตไม่ถูกแก้ (ปันส่วนจะคำนวณใหม่ตอนเปิดโปรในตัวจำลอง).
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

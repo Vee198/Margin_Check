@@ -2130,6 +2130,48 @@ function curvePeak(cmFn,P0,Pref,e,k){k=k||1;
   let best=null;for(let i=0;i<=400;i++){const x=lo+(hi-lo)*i/400;const y=cases(x)*cmFn(x);if(!best||y>best.y)best={x,y,u:cmFn(x)};}
   return best&&best.y>0?{x:best.x,cmp:best.u/(best.x*k)}:{x:null,cmp:null};   // no price makes money at all
 }
+
+/* ---------- 💹 "ถ้า Sales ยอมใช้ราคา Finance" — recompute a SAVED promo at another price, no need to open it (2026-10-19) ----------
+   promoModelAt(p,x): CM of the saved promo at price x using only what the snapshot holds. Price-linked slope = Σ weight-share × (DF% + commission %)
+   (+ product DF%) + Others % ; flat DF ฿ / nurse / therapist stay constant. TikTok rows re-priced by ttFeeRows (Lumie pays it under the split model).
+   A residual makes the model reproduce the stored CM exactly at the stored price, so rounding / dfNet / free-unit effects cancel.
+   promoApplyPrice(p,x) rewrites price/df/others/ttFee/cm/cmp/pass(+lumie) in place; p.finAccepted keeps the old figures for ↩ undo. */
+function promoModelAt(p,x){const P=+p.price||0;if(!(P>0)||!(x>0))return null;const k=kOf(p);
+  let wT=0,fW=0;(p.items||[]).forEach(it=>{const w=(+it.price||0)*Math.max(0,(+it.qty||0)-(+it.free||0));wT+=w;fW+=w*(((+it.feePct||0)+(+it.comPct||0))/100);});
+  (p.prods||[]).forEach(it=>{const w=(+it.sell||0)*(+it.qty||0);wT+=w;fW+=w*(((+it.feePct||0)+(+it.dfPct||0))/100);});
+  const f=wT>0?fW/wT:(p.df||0)/P, oth=(p.othp!=null?+p.othp:(p.others||0)/P);
+  const tt0=y=>p.tt?ttFeeRows(p.tt,y):(y===P?(p.ttFee||0):(p.ttFee||0)/P*y);
+  const base=y=>y*k-(p.cost||0)-f*y-oth*y-(k<1?0:tt0(y));
+  const res=(p.cm||0)-base(P),cm=base(x)+res;const dfFlat=(p.df||0)-f*P;
+  return {x,k,cm,cmp:x*k?cm/(x*k):0,df:f*x+dfFlat,others:oth*x,ttFee:tt0(x),lumieRev:k<1?(1-k)*x:0,lumieCm:k<1?(1-k)*x-tt0(x):null};}
+const finPriceOf=p=>p.finOffer>0?+p.finOffer:(p.finPrice>0?+p.finPrice:0);
+function finPreviewHTML(p){const F=finPriceOf(p),acc=p.finAccepted;const col=c=>c>=(p.target||.4)?'var(--s-cm)':c>=.2?'#b07d00':'var(--crit)';
+  let h='';
+  if(acc)h+=`<div class="hint" style="margin:3px 0 0;font-size:11px;text-align:right" title="ใช้ราคา Finance เมื่อ ${esc(fmtDT(acc.at))} โดย ${esc(acc.by||'')}">✅ ใช้ราคา Finance แล้ว (เดิม ฿${F0(acc.from)} · CM ${(acc.cmpFrom*100).toFixed(1)}%)${acc.note?'<br><i>📝 '+esc(acc.note)+'</i>':''}<br><a href="#" data-finundo="${esc(p.id)}">↩ คืนราคาเดิม</a></div>`;
+  if(!(F>0)||Math.round(F)===Math.round(p.price))return h;
+  const m=promoModelAt(p,F);if(!m)return h;const c=col(m.cmp);
+  return h+`<div style="margin-top:3px;font-size:11.5px;text-align:right;white-space:nowrap" title="คำนวณจากสแนปช็อตของโปรนี้ ที่ราคา ฿${F0(F)} (${p.finOffer>0?'ราคาที่ Finance เสนอ':'ราคาแนะนำจากตัวจำลอง'}) — ยังไม่เปลี่ยนค่าใด ๆ จนกว่าจะกดใช้">ถ้าใช้ ฿${F0(F)}: <b style="color:${c}">CM ${(m.cmp*100).toFixed(1)}%</b><br><span class="hint" style="margin:0">฿${F0(m.cm)} · ${m.cmp>=(p.target||.4)?'✓ ผ่าน':'✗ ต่ำกว่า '+Math.round((p.target||.4)*100)+'%'}</span><br><button class="btn mini" data-finuse="${esc(p.id)}" style="margin-top:2px">✓ Sales ยอมรับ → บันทึก</button></div>`;}
+function promoApplyPrice(p,x,note){const m=promoModelAt(p,x);if(!m)return false;
+  Object.assign(p,{price:x,cm:m.cm,cmp:m.cmp,df:m.df,others:m.others,ttFee:m.ttFee,pass:m.cmp>=(p.target||.4)});
+  if(m.k<1){p.lumieRev=m.lumieRev;p.lumieCm=m.lumieCm;}
+  p.updated=new Date().toISOString();delete p.sig;(p.priceLog=p.priceLog||[]).push({at:p.updated,by:(localStorage.getItem('slc_cmt_by')||'Veerachai'),to:x,note:note||''});return true;}
+function finUse(id){const p=promoLog.find(x=>x.id===id);if(!p)return;const F=finPriceOf(p);if(!(F>0))return;const m=promoModelAt(p,F);if(!m)return;
+  const d=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('modalBox').innerHTML=`<div class="row" style="justify-content:space-between"><h3>✓ Sales ยอมรับราคา Finance — ${esc(p.id)}</h3><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
+    <div style="margin:8px 0">ราคา <b>฿${F0(p.price)}</b> (CM ${(p.cmp*100).toFixed(1)}%) → <b>฿${F0(F)}</b> (CM <b>${(m.cmp*100).toFixed(1)}%</b> · ฿${F0(m.cm)})<div class="hint">คำนวณ CM ใหม่และบันทึกให้ — <b>ไม่เปลี่ยนสถานะ</b> (คุณตัดสินใจเอง) · กด ↩ คืนราคาเดิม ได้ภายหลัง</div></div>
+    <div class="fld2"><label>📝 หมายเหตุที่มาของราคา</label><textarea id="finNote" rows="3" style="width:100%;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font:inherit">Sales ตกลงทางไลน์ วันที่ ${esc(d)}</textarea></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="finOk">✓ ยืนยัน + บันทึก</button><button class="btn ghost" onclick="document.getElementById('modal').classList.remove('on')">ยกเลิก</button></div>`;
+  document.getElementById('modal').classList.add('on');
+  document.getElementById('finOk').onclick=()=>{const note=(document.getElementById('finNote').value||'').trim();
+    const from={at:null,by:localStorage.getItem('slc_cmt_by')||'Veerachai',note,from:p.price,cmFrom:p.cm,cmpFrom:p.cmp,dfFrom:p.df,othFrom:p.others,ttFrom:p.ttFee,passFrom:p.pass,lumieRevFrom:p.lumieRev,lumieCmFrom:p.lumieCm};
+    if(!promoApplyPrice(p,F,'Sales ยอมรับราคา Finance'+(note?' · '+note:'')))return;from.at=p.updated;p.finAccepted=from;saveHist();
+    document.getElementById('modal').classList.remove('on');
+    toast('✓ '+p.id+' ใช้ราคา Finance ฿'+F0(F)+' · CM '+(p.cmp*100).toFixed(1)+'% (บันทึกแล้ว · สถานะไม่เปลี่ยน)');const k=window.scrollY;renderHist();window.scrollTo(0,k);};}
+function finUndo(id){const p=promoLog.find(x=>x.id===id);const a=p&&p.finAccepted;if(!a)return;
+  Object.assign(p,{price:a.from,cm:a.cmFrom,cmp:a.cmpFrom,df:a.dfFrom,others:a.othFrom,ttFee:a.ttFrom,pass:a.passFrom});
+  if(a.lumieRevFrom!=null)p.lumieRev=a.lumieRevFrom;if(a.lumieCmFrom!==undefined)p.lumieCm=a.lumieCmFrom;
+  delete p.finAccepted;p.updated=new Date().toISOString();delete p.sig;(p.priceLog=p.priceLog||[]).push({at:p.updated,by:(localStorage.getItem('slc_cmt_by')||'Veerachai'),to:a.from,note:'คืนราคาเดิม'});
+  saveHist();toast('↩ '+p.id+' คืนราคาเดิม ฿'+F0(a.from));const k=window.scrollY;renderHist();window.scrollTo(0,k);}
 function promoReprice(p){
   const P=+p.price||0; if(!(P>0))return null;
   const t=p.target||0.4, dfr=(p.df||0)/P, oth=(p.othp!=null?p.othp:(p.others||0)/P);
@@ -2463,7 +2505,7 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
       <td class="l"><input type="text" list="promoCatList" value="${esc(p.cat||'')}" data-cat="${esc(p.id)}" placeholder="—" title="ประเภท (แก้ได้)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
       <td class="l"><input type="text" list="promoGrpList" value="${esc(p.grp||'')}" data-grp="${esc(p.id)}" placeholder="—" title="กลุ่มโปร / Package (แก้ได้ · กรองด้านบน)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
       <td style="white-space:nowrap"><button class="btn ghost mini" data-open="${esc(p.id)}" title="เปิดในตัวจำลอง แก้ตัวเลข แล้วกด 💾 บันทึกโปร → ทับรหัสเดิม (v+1)">✎ แก้ไข</button> <button class="btn ghost mini" data-dup="${esc(p.id)}" title="ทำสำเนาเป็นรหัสใหม่">⧉</button> <button class="btn ghost mini" data-del="${esc(p.id)}" title="ลบ (กด 2 ครั้ง)">✕</button></td>
-      <td class="l hint">${esc(cut(svc,60))}</td><td class="tabnum">${F0(p.price)}</td><td class="tabnum"><input type="number" min="0" step="1" data-fin="${esc(p.id)}" value="${p.finOffer>0?p.finOffer:''}" placeholder="${p.finPrice>0?F0(p.finPrice):'—'}" title="ราคาที่ Finance เสนอ (฿) — จะแสดงเป็นคอลัมน์ 'Finance proposal' ในเมลสรุป${p.finOfferAt?' · แก้ล่าสุด '+fmtDT(p.finOfferAt):''}${p.finPrice>0?' · ช่องว่างแสดงราคาแนะนำจากตัวจำลอง ฿'+F0(p.finPrice):''}" style="width:100%;box-sizing:border-box;text-align:right;padding:3px 6px;border:1px solid var(--hair);border-radius:6px;font:inherit${p.finOffer>0?';color:var(--teal-d);font-weight:700':''}"></td><td class="tabnum">${F0(p.cost)}</td><td class="tabnum">${F0(p.df)}</td><td class="tabnum b">${F0(p.cm)}</td><td class="tabnum ${cmClass(p.cmp)}">${(p.cmp*100).toFixed(1)}%</td><td>${p.pass?'<span class="st st-in">✓ ผ่าน ≥'+Math.round(p.target*100)+'%</span>':'<span class="st st-miss">✗ ต่ำกว่า '+Math.round(p.target*100)+'%</span>'}</td>
+      <td class="l hint">${esc(cut(svc,60))}</td><td class="tabnum">${F0(p.price)}</td><td class="tabnum"><input type="number" min="0" step="1" data-fin="${esc(p.id)}" value="${p.finOffer>0?p.finOffer:''}" placeholder="${p.finPrice>0?F0(p.finPrice):'—'}" title="ราคาที่ Finance เสนอ (฿) — จะแสดงเป็นคอลัมน์ 'Finance proposal' ในเมลสรุป${p.finOfferAt?' · แก้ล่าสุด '+fmtDT(p.finOfferAt):''}${p.finPrice>0?' · ช่องว่างแสดงราคาแนะนำจากตัวจำลอง ฿'+F0(p.finPrice):''}" style="width:100%;box-sizing:border-box;text-align:right;padding:3px 6px;border:1px solid var(--hair);border-radius:6px;font:inherit${p.finOffer>0?';color:var(--teal-d);font-weight:700':''}">${finPreviewHTML(p)}</td><td class="tabnum">${F0(p.cost)}</td><td class="tabnum">${F0(p.df)}</td><td class="tabnum b">${F0(p.cm)}</td><td class="tabnum ${cmClass(p.cmp)}">${(p.cmp*100).toFixed(1)}%</td><td>${p.pass?'<span class="st st-in">✓ ผ่าน ≥'+Math.round(p.target*100)+'%</span>':'<span class="st st-miss">✗ ต่ำกว่า '+Math.round(p.target*100)+'%</span>'}</td>
       <td class="l"><select data-st="${esc(p.id)}" style="padding:4px 6px">${['ร่าง','ส่งหัวหน้าแล้ว','Finance ขอเจรจา','อนุมัติ','ไม่อนุมัติ','ใช้งานจริง','ยกเลิก'].map(s=>`<option${p.status===s?' selected':''}>${s}</option>`).join('')}</select>${p.statusAt?'<div class="cmtmeta" title="บันทึกอัตโนมัติเมื่อเปลี่ยนสถานะ">✓ '+fmtDT(p.statusAt)+' · '+esc(p.statusBy||'')+'</div>':''}</td><td class="l" style="white-space:normal" data-cmtcell="${esc(p.id)}">${lastCommentEditHTML(p)}</td><td class="l hint">${fmtDT(p.updated||p.created)}</td></tr>`;
     }catch(err){   // one broken record must never take the rest of the table (and its buttons) down with it
       h+=`<tr data-pid="${esc(p.id||'?')}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id||'?')}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id||'?')}</b></td><td class="l">—</td><td class="l">—</td><td class="l">—</td><td class="l">—</td>
@@ -2494,6 +2536,8 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
   tb.querySelectorAll('[data-cat]').forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};
     inp.onchange=()=>{const p=promoLog.find(x=>x.id===inp.dataset.cat);if(!p)return;p.cat=inp.value.trim();p.updated=new Date().toISOString();delete p.sig;saveHist();if(curPromoId===p.id)setSimCat(p.cat);renderHist();};});
   tb.querySelectorAll('[data-co]').forEach(s=>{s.onclick=e=>e.stopPropagation();s.onchange=()=>{const p=promoLog.find(x=>x.id===s.dataset.co);if(!p)return;p.company=s.value;p.updated=new Date().toISOString();delete p.sig;saveHist();if(curPromoId===p.id)setSimCo(p.company);toast(p.id+' → บริษัท '+p.company);renderHist();};});
+  tb.querySelectorAll('[data-finuse]').forEach(b=>b.onclick=e=>{e.stopPropagation();finUse(b.dataset.finuse);});
+  tb.querySelectorAll('[data-finundo]').forEach(a=>a.onclick=e=>{e.preventDefault();e.stopPropagation();finUndo(a.dataset.finundo);});
   tb.querySelectorAll('[data-fin]').forEach(inp=>{inp.onclick=e=>e.stopPropagation();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')inp.blur();};
     inp.onchange=()=>{const p=promoLog.find(x=>x.id===inp.dataset.fin);if(!p)return;const v=Math.round(+inp.value||0);
       if(v>0){p.finOffer=v;p.finOfferAt=new Date().toISOString();p.finOfferBy=localStorage.getItem('slc_cmt_by')||'';}else{delete p.finOffer;delete p.finOfferAt;delete p.finOfferBy;}
@@ -2516,7 +2560,7 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
   tb.querySelectorAll('tr[data-pid]').forEach(tr=>tr.onclick=()=>openHistDetail(tr.dataset.pid));}
 /* ---- ↔ column width / collapse for the history table (owner 2026-10-09) ----
    Drag the right edge of a header to resize; double-click the edge to collapse/expand. Saved in localStorage `slc_hist_cw`. */
-const HCOLS=[['sel',26],['id',120],['name',280],['co',110],['cat',130],['grp',170],['act',140],['svc',240],['price',90],['fin',110],['cost',90],['df',80],['cm',80],['cmp',80],['pass',130],['status',130],['cmt',320],['date',140]];
+const HCOLS=[['sel',26],['id',120],['name',280],['co',110],['cat',130],['grp',170],['act',140],['svc',240],['price',90],['fin',150],['cost',90],['df',80],['cm',80],['cmp',80],['pass',130],['status',130],['cmt',320],['date',140]];
 const HCOL_MIN=60,HCOL_COLLAPSED=26;
 function hcLoad(){try{return JSON.parse(localStorage.getItem('slc_hist_cw')||'{}')||{};}catch(e){return {};}}
 function hcSave(o){try{localStorage.setItem('slc_hist_cw',JSON.stringify(o));}catch(e){}}
