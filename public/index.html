@@ -654,8 +654,10 @@ datalist{color:var(--ink)}
   <section class="view" id="surgery">
     <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
       <div class="card">
-        <h2>🏥 ศัลยกรรม / งานโรงพยาบาล — ต้นทุนจาก JO จริง</h2>
-        <div class="row" style="margin-top:8px"><div class="sugwrap" style="flex:1"><input type="text" id="sgSearch" placeholder="🔎 ค้นหาหัตถการ เช่น จมูก, Motiva, ยกคิ้ว, ดูดไขมัน" autocomplete="off"><div class="suglist" id="sgSug" hidden></div></div></div>
+        <h2>🏥 ศัลยกรรม / งานโรงพยาบาล</h2>
+        <div class="row" style="margin-top:6px;gap:8px;flex-wrap:wrap;align-items:center"><span class="hint" style="margin:0">แหล่งข้อมูล:</span><div class="seg" id="sgMode"><button data-sgmode="jo" class="on" title="เคสจริงใน JO — ราคาที่ขายได้จริง + วัสดุที่เบิกจริง (ข้อมูลเดิม)">🧾 JO (เคสจริง)</button><button data-sgmode="mp" title="Revones › Master Package — แพ็กเกจที่ตั้งราคาไว้ (สถานะใช้งานเท่านั้น) + บริการที่อยู่ในแพ็กเกจ">📦 Master Package</button></div><span class="hint" id="mpSrc" style="margin:0"></span></div>
+        <div class="row" id="mpRow" style="margin-top:8px;gap:8px;display:none"><div class="sugwrap" style="flex:1"><input type="text" id="mpSearch" placeholder="🔎 ค้นหาแพ็กเกจ (ใช้งานเท่านั้น) เช่น Motiva, จมูก, ดูดไขมัน, PKHP…" autocomplete="off"><div class="suglist" id="mpSug" hidden></div></div><select id="mpGrp" title="กลุ่มแพ็กเกจ" style="padding:6px 8px"></select></div>
+        <div class="row" id="sgRow" style="margin-top:8px"><div class="sugwrap" style="flex:1"><input type="text" id="sgSearch" placeholder="🔎 ค้นหาหัตถการ เช่น จมูก, Motiva, ยกคิ้ว, ดูดไขมัน" autocomplete="off"><div class="suglist" id="sgSug" hidden></div></div></div>
         <div class="hint" id="sgSrc" style="margin-top:6px"></div>
         <div id="sgBody" style="margin-top:10px"><div class="muted">เลือกหัตถการจากช่องค้นหาด้านบน — ระบบจะดึงทุกเคสใน JO มาแยกต้นทุนให้</div></div>
       </div>
@@ -939,11 +941,13 @@ async function boot(){
     basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
   else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=await q.json();}catch(e){JOSTAT=null;}}
+  if(window.MASTERPKG_DATA)MPK=window.MASTERPKG_DATA;
+  else{try{const q=await fetch('./master_package.json');if(q.ok)MPK=await q.json();}catch(e){MPK=null;}}
   if(window.SURGERY_DATA)SURG=window.SURGERY_DATA;
   else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=await q.json();}catch(e){SURG=null;}}
   const R1=x=>Math.round(x*1000)/10;
   document.getElementById('genfoot').textContent='ข้อมูล ณ '+ (DATA.generated_at||'') +' · '+DATA.n_services+' บริการ · DF/Fee ราย machine จาก fee_master.csv · Others ค่าเริ่มต้น '+R1(DATA.defaults.others_pct)+'% (รวม wastage แล้ว)';
-  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initBranch(); initSurgery(); renderOvrPanel(); initHist(); initFees(); initTraffic();
+  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initBranch(); initSurgery(); initMasterPackage(); renderOvrPanel(); initHist(); initFees(); initTraffic();
   document.getElementById('savePromo').onclick=()=>savePromo(false);
   document.getElementById('newPromo').onclick=startNewPromo;
   document.getElementById('saveAsNew').onclick=savePromoAsNew;
@@ -1204,6 +1208,98 @@ function initStLog(){document.getElementById('stSaveBtn').onclick=stSaveHist;doc
    typed-service lines so it can be saved / mailed / PDF'd like any promo. */
 let SG=null; const SGQ={price:null,dfPct:null,dfBaht:0,oth:10,mat:null,co:{},mats:{},add:[]};
 function sgProc(sid){return SURG&&(SURG.procedures||[]).find(p=>p.sid===sid);}
+
+/* ---------- 📦 MASTER PACKAGE source for the surgery / hospital tab (2026-10-21) ----------
+   Owner: "เพิ่มอีกช่องทางนึงคือเอามาจาก Master Package (Revones) … จะได้รู้ราคาที่ขาย และ Service ที่ทำ เพื่อคำนวนต้นทุนแม่นขึ้น
+   ใช้สถานะ 'ใช้งาน' เท่านั้น · ข้อมูล JO เดิมไม่ต้องลบ เก็บไว้เปรียบเทียบ".
+   MPK = build_master_package.py → master_package.json {generated, src, n, n_lines, pk:[{id,name,price,mpl,remark,cat,grp,type,start,end,
+   lines:[[code,name,transtype SV|PD,qty,linePrice(PackageUnitPrice = the line's share of the package; Σ = package price),mplPerUnit(list price per unit),unit,fixQty]]}]} — isvoid=0 only.
+   Per line: revenue = allocated price × qty; cost/unit default = JO surgery case avg (surgery.json, same ServiceID) → BOM (effCost) →
+   product cost (PD) → 0 with ⚠ (type it); DF default = feeDefaults (DF% on the allocated price + ฿ flat). Package Others % on the total.
+   "เทียบกับ JO" shows the JO median price / material for any component ServiceID that has JO cases. ➡ ส่งเข้าตัวจำลอง = one typed
+   service per line (like the JO flow) so it can be saved / mailed. */
+let MPK=null, MP=null, sgMode='jo'; const MPQ={price:0,oth:10,ln:[]};
+try{sgMode=localStorage.getItem('slc_sg_mode')==='mp'?'mp':'jo';}catch(e){}
+const mpOf=id=>MPK&&(MPK.pk||[]).find(p=>p.id===id);
+function mpLineDefault(l){const [code,name,tt,qty,up,mpl]=l;const s=byId(code);const q=+qty||0;
+  let cost=0,src='⚠ ไม่มีต้นทุน',dfPct=0,dfBaht=0;
+  if(tt==='PD'){const p=(DATA.products||{})[code];if(p){cost=prodCost(p);src=cost>0?'สินค้า ('+prodCostSrc(p)+')':src;}}
+  else{const jo=sgProc(code);if(jo&&jo.mat_cost&&jo.mat_cost.avg>0){cost=jo.mat_cost.avg;src='JO เคส ('+jo.n_costed+')';}
+    else if(s){const c=effCost({id:code,qty:Math.max(1,q),premium:0,baseOverride:null});if(c>0){cost=c;src='BOM';}}
+    if(s){try{const fd=feeDefaults(s);dfPct=+fd.dfPct||0;dfBaht=+fd.baht||0;}catch(e){}}}
+  return {on:true,cost,src,dfPct,dfBaht};}
+function openMP(id){const p=mpOf(id);if(!p)return;MP=p;MPQ.price=+p.price||0;MPQ.oth=10;MPQ.ln=p.lines.map(mpLineDefault);renderMP();}
+function mpCalc(){const p=MP;const lines=p.lines.map((l,i)=>{const o=MPQ.ln[i];const q=+l[3]||0;const alloc0=+l[4]||0;return {l,o,q,alloc0};   /* l[4] = PackageUnitPrice = the LINE's share (verified: Σ = package price in 1,094/1,096 packages; qty>1 lines are NOT per unit) */});
+  const base=lines.reduce((a,x)=>a+(x.o.on?x.alloc0:0),0)||1;const scale=(+MPQ.price||0)/base;   // typed package price re-allocated pro-rata
+  let rev=0,mat=0,df=0;lines.forEach(x=>{if(!x.o.on){x.alloc=0;x.mat=0;x.df=0;x.cm=0;return;}x.alloc=x.alloc0*scale;x.mat=(+x.o.cost||0)*x.q;x.df=(+x.o.dfPct||0)/100*x.alloc+(+x.o.dfBaht||0)*x.q;
+    x.cm=x.alloc-x.mat-x.df-x.alloc*(+MPQ.oth||0)/100;rev+=x.alloc;mat+=x.mat;df+=x.df;});
+  const oth=rev*(+MPQ.oth||0)/100,cm=rev-mat-df-oth;return {lines,rev,mat,df,oth,cm,cmp:rev?cm/rev:0,miss:lines.filter(x=>x.o.on&&x.l[2]!=='PD'&&!(+x.o.cost>0)).length};}
+function renderMP(){const p=MP,b=document.getElementById('sgBody');if(!b)return;if(!p){b.innerHTML='<div class="muted">เลือกแพ็กเกจจากช่องค้นหาด้านบน (เฉพาะสถานะ "ใช้งาน")</div>';document.getElementById('sgQuote').innerHTML='<div class="muted">เลือกแพ็กเกจก่อน</div>';return;}
+  const r=mpCalc();const tile=(l,v,sub)=>`<div class="subcard" style="flex:1;min-width:150px;padding:10px 12px"><div class="hint" style="margin:0">${l}</div><div style="font-size:20px;font-weight:800">${v}</div>${sub?'<div class="hint" style="margin:0">'+sub+'</div>':''}</div>`;
+  const jo=p.lines.map(l=>sgProc(l[0])).filter(Boolean);
+  const same=(MPK.pk||[]).filter(x=>x.id!==p.id&&x.name.replace(/^\([^)]*\)\s*/,'')===p.name.replace(/^\([^)]*\)\s*/,''));
+  b.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><div><b style="font-size:16px">${esc(p.name)}</b> <span class="tag">${esc(p.id)}</span> <span class="tag">${esc(p.grp)} · ${esc(p.type)}</span> <span class="tag" style="color:#0d7a5a">ใช้งาน</span></div>
+      <span class="hint" style="margin:0">${p.remark?'หมายเหตุ: '+esc(p.remark)+' · ':''}${p.start?'เริ่ม '+esc(p.start)+' · ':''}${p.end?'หมดอายุ '+esc(p.end):'ไม่มีวันหมดอายุ'}</span></div>
+    <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">
+      ${tile('ราคาแพ็กเกจ (Master)','฿'+F0(p.price),p.mpl&&Math.round(p.mpl)!==Math.round(p.price)?'มูลค่าแพ็กเกจ ฿'+F0(p.mpl):'')}
+      ${tile('ราคาปกติรวม (MPL)','฿'+F0(p.lines.reduce((a,l)=>a+(+l[5]||0)*(+l[3]||0),0)),'ส่วนลดในแพ็กเกจ '+(()=>{const m=p.lines.reduce((a,l)=>a+(+l[5]||0)*(+l[3]||0),0);return m?((1-p.price/m)*100).toFixed(1)+'%':'—';})())}
+      ${tile('ส่วนประกอบ',p.lines.length+' รายการ',r.miss?'<span style="color:var(--crit)">⚠ ไม่มีต้นทุน '+r.miss+' รายการ — ใส่เอง</span>':'มีต้นทุนครบ')}
+      ${tile('CM แพ็กเกจ','<span class="'+cmClass(r.cmp)+'">'+(r.cmp*100).toFixed(1)+'%</span>','฿'+F0(r.cm))}</div>
+    ${same.length?`<div class="hint" style="margin-top:6px">ชื่อเดียวกันในช่องทางอื่น: ${same.map(x=>`<a href="#" data-mpopen="${esc(x.id)}">${esc((x.name.match(/^\(([^)]*)\)/)||[])[1]||x.id)} ฿${F0(x.price)}</a>`).join(' · ')}</div>`:''}
+    <h3 style="margin:14px 0 6px">🧩 ส่วนประกอบแพ็กเกจ → ต้นทุน / DF / CM ต่อรายการ</h3>
+    ${MPQ.ln.filter(o=>o.on&&/^JO เคส/.test(o.src)).length>1?'<div class="hint" style="margin:0 0 6px;color:#b07d00">⚠ มีหลายรายการที่ดึงต้นทุนจาก "JO เคส" — ต้นทุนต่อเคสใน JO คือวัสดุทั้ง JO (อาจรวมหัตถการอื่นในเคสเดียวกัน) ระวังนับซ้ำ: ติ๊ก/แก้ต้นทุนรายการที่ซ้ำเป็น 0</div>':''}
+    <div style="overflow-x:auto"><table><thead><tr><th></th><th class="l">รายการ</th><th>จำนวน</th><th>ราคาปันส่วน ฿</th><th>ราคาปกติ ฿</th><th>ต้นทุน/หน่วย ฿</th><th>DF %</th><th>DF ฿/หน่วย</th><th>CM ฿</th></tr></thead><tbody>
+    ${r.lines.map((x,i)=>{const [code,name,tt,qty,up,mpl,unit]=x.l;const o=x.o;return `<tr${o.on?'':' style="opacity:.45"'}><td><input type="checkbox" data-mpon="${i}"${o.on?' checked':''} style="width:auto;margin:0"></td>
+      <td class="l">${esc(name)}<div class="hint" style="margin:0">${esc(code)} · ${tt==='PD'?'สินค้า':'บริการ'} · ${esc(unit||'')} · ต้นทุน: <span style="${/⚠/.test(o.src)&&!(+o.cost>0)?'color:var(--crit)':''}">${esc(+o.cost>0&&/⚠/.test(o.src)?'ใส่เอง':o.src)}</span></div></td>
+      <td class="tabnum">${F2(+qty)}</td><td class="tabnum">${F0(x.alloc||x.alloc0)}</td><td class="tabnum hint">${F0((+mpl||0)*(+qty||0))}</td>
+      <td><input type="number" data-mpf="cost" data-i="${i}" value="${Math.round((+o.cost||0)*100)/100}" step="any" min="0" style="width:100px;text-align:right${!(+o.cost>0)&&tt!=='PD'?';border-color:var(--crit)':''}"></td>
+      <td><input type="number" data-mpf="dfPct" data-i="${i}" value="${o.dfPct}" step="0.5" min="0" style="width:64px;text-align:right"></td>
+      <td><input type="number" data-mpf="dfBaht" data-i="${i}" value="${o.dfBaht}" step="any" min="0" style="width:84px;text-align:right"></td>
+      <td class="tabnum ${cmClass(x.alloc?x.cm/x.alloc:0)}">${o.on?F0(x.cm):'—'}</td></tr>`;}).join('')}</tbody></table></div>
+    <div class="hint" style="margin-top:4px">ราคาปันส่วน = PackageUnitPrice ใน Master Package = ส่วนแบ่งของทั้งบรรทัด (รวมกัน = ราคาแพ็กเกจ, ไม่ใช่ต่อหน่วย) · ราคาปกติ = MPL · DF คิดจากราคาปันส่วน · CM ต่อรายการหัก Others ${MPQ.oth}% แล้ว</div>
+    <details ${jo.length?'open':''} style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">🧾 เทียบกับ JO (เคสจริง) — ${jo.length?jo.length+' รายการมีเคส':'ไม่พบเคส JO ที่ใช้รหัสเดียวกัน'}</summary>
+      ${jo.length?`<table><thead><tr><th class="l">หัตถการ (JO)</th><th>เคส</th><th>ราคา JO median</th><th>บิลทั้ง JO median</th><th>วัสดุ/เคส</th><th></th></tr></thead><tbody>${jo.map(j=>`<tr><td class="l">${esc(j.name)}<div class="hint" style="margin:0">${esc(j.sid)}</div></td><td class="tabnum">${j.n_cases}</td><td class="tabnum">฿${F0(j.price.med)}</td><td class="tabnum">฿${F0(j.jo_total.med)}</td><td class="tabnum">฿${F0(j.mat_cost.avg)}</td><td><a href="#" data-mpjo="${esc(j.sid)}">เปิดแบบ JO</a></td></tr>`).join('')}</tbody></table>`:'<div class="hint">รหัสบริการในแพ็กเกจนี้ไม่ตรงกับหัตถการในข้อมูล JO — ลองค้นชื่อในโหมด 🧾 JO เพื่อเทียบ</div>'}</details>`;
+  b.querySelectorAll('[data-mpon]').forEach(c=>c.onchange=()=>{MPQ.ln[+c.dataset.mpon].on=c.checked;renderMP();});
+  b.querySelectorAll('[data-mpf]').forEach(inp=>inp.onchange=()=>{const o=MPQ.ln[+inp.dataset.i];o[inp.dataset.mpf]=+inp.value||0;if(inp.dataset.mpf==='cost')o.src=(+inp.value>0)?'ใส่เอง':'⚠ ไม่มีต้นทุน';renderMP();});
+  b.querySelectorAll('[data-mpopen]').forEach(a=>a.onclick=e=>{e.preventDefault();openMP(a.dataset.mpopen);});
+  b.querySelectorAll('[data-mpjo]').forEach(a=>a.onclick=e=>{e.preventDefault();setSgMode('jo');openSurgery(a.dataset.mpjo);});
+  renderMPQuote(r);}
+function renderMPQuote(r){const q=document.getElementById('sgQuote');const tgt=passTarget();
+  q.innerHTML=`<table><tbody>
+    <tr><td class="l"><b>${esc(cut(MP.name,44))}</b><div class="hint" style="margin:0">ราคาแพ็กเกจ (แก้ได้ — ปันส่วนใหม่ตามสัดส่วนเดิม)</div></td><td style="text-align:right"><input type="number" id="mpPrice" value="${Math.round(MPQ.price)}" step="100" style="width:120px"></td></tr>
+    <tr><td class="l">Others %</td><td style="text-align:right"><input type="number" id="mpOth" value="${MPQ.oth}" step="0.5" style="width:80px"> %</td></tr></tbody></table>
+  <div class="subcard" style="margin-top:12px"><table><tbody>
+    <tr><td class="l">ราคาขายรวม</td><td class="tabnum b">฿${F0(r.rev)}</td></tr>
+    <tr><td class="l">− ต้นทุนวัสดุ / บริการ</td><td class="tabnum">−฿${F0(r.mat)}</td></tr>
+    <tr><td class="l">− DF</td><td class="tabnum">−฿${F0(r.df)}</td></tr>
+    <tr><td class="l">− Others ${MPQ.oth}%</td><td class="tabnum">−฿${F0(r.oth)}</td></tr>
+    <tr style="border-top:2px solid var(--hair)"><td class="l"><b>= Contribution Margin</b></td><td class="tabnum"><b class="${cmClass(r.cmp)}">฿${F0(r.cm)} (${(r.cmp*100).toFixed(1)}%)</b></td></tr></tbody></table>
+  <div style="margin-top:6px">${r.cmp>=tgt?'<span class="tag" style="color:#0d7a5a">✓ ผ่านเกณฑ์ '+Math.round(tgt*100)+'%</span>':'<span class="tag" style="color:var(--crit)">✗ ต่ำกว่า '+Math.round(tgt*100)+'%</span>'}
+  ${r.miss?'<div class="hint" style="margin-top:6px;color:var(--crit)">⚠ มี '+r.miss+' บริการที่ยังไม่มีต้นทุน (เช่น ค่าซิลิโคน/รพ.) — CM ยังสูงเกินจริง ใส่ต้นทุนในตารางซ้ายก่อนตัดสินใจ</div>':''}</div></div>
+  <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="mpToSim" title="สร้างเป็นแพ็กเกจในตัวจำลอง (หนึ่งบริการพิมพ์เองต่อหนึ่งรายการ) → บันทึก/ส่งเมล/PDF ได้">➡ ส่งเข้าตัวจำลอง</button></div>`;
+  document.getElementById('mpPrice').onchange=e=>{MPQ.price=+e.target.value||0;renderMP();};
+  document.getElementById('mpOth').onchange=e=>{MPQ.oth=+e.target.value||0;renderMP();};
+  document.getElementById('mpToSim').onclick=mpToSim;}
+function mpToSim(){if(!MP)return;const r=mpCalc();simItems=[];simProds=[];priceManual=false;newPromoSession();
+  r.lines.forEach(x=>{if(!x.o.on)return;const q=Math.max(1,x.q);const s=addCustomSvc(x.l[1]+' ['+x.l[0]+']',x.alloc/q,+x.o.cost||0);const it=simItems[simItems.length-1];it.qty=q;it.feePct=+x.o.dfPct||0;it.feeBaht=+x.o.dfBaht||0;it.comPct=0;});
+  document.getElementById('promoName').value=MP.name;setSimCat('ศัลยกรรม');document.getElementById('othPct').value=MPQ.oth;
+  renderSimLines();document.getElementById('pkgPrice').value=Math.round(r.rev);priceManual=true;renderSim();
+  document.querySelector('.tab[data-v="sim"]').click();toast('ส่ง '+MP.id+' เข้าตัวจำลองแล้ว — ตรวจตัวเลข แล้วกด 💾 บันทึกโปร');}
+function setSgMode(m){sgMode=m;try{localStorage.setItem('slc_sg_mode',m);}catch(e){}
+  document.querySelectorAll('#sgMode [data-sgmode]').forEach(b=>b.classList.toggle('on',b.dataset.sgmode===m));
+  document.getElementById('mpRow').style.display=m==='mp'?'flex':'none';document.getElementById('sgRow').style.display=m==='mp'?'none':'flex';
+  document.getElementById('sgSrc').style.display=m==='mp'?'none':'';
+  if(m==='mp'){if(!MP&&MPK&&MPK.pk&&MPK.pk.length){const g=(document.getElementById('mpGrp')||{}).value;const d=MPK.pk.find(p=>/Motiva Preserve/i.test(p.name))||MPK.pk.find(p=>!g||p.type===g)||MPK.pk[0];openMP(d.id);}else renderMP();}
+  else if(SG)renderSurgery();}
+function initMasterPackage(){const src=document.getElementById('mpSrc');if(!src)return;
+  document.querySelectorAll('#sgMode [data-sgmode]').forEach(b=>b.onclick=()=>setSgMode(b.dataset.sgmode));
+  if(!MPK||!(MPK.pk||[]).length){src.innerHTML='📦 Master Package: ยังไม่มีข้อมูล — ดู <code>tools\\revones_master_package_export.js</code> แล้วรัน .\\RUN.bat';}
+  else{src.innerHTML=`📦 ${F0(MPK.pk.length)} แพ็กเกจ (ใช้งาน) · ${F0(MPK.n_lines)} ส่วนประกอบ · ดึง ${esc(MPK.generated||'')}`;
+    const gs=[...new Set(MPK.pk.map(p=>p.type))].sort();const sel=document.getElementById('mpGrp');
+    sel.innerHTML='<option value="">ทุกกลุ่ม</option>'+gs.map(g=>`<option${/SLCH/.test(g)?' selected':''}>${esc(g)}</option>`).join('');
+    const pool=()=>{const g=sel.value;return MPK.pk.filter(p=>!g||p.type===g).map(p=>({key:p.id,name:p.name,code:p.id,alt:p.grp+' '+p.type+' '+p.lines.map(l=>l[0]+' '+l[1]).join(' '),meta:`${esc(p.type)} · ฿${F0(p.price)} · ${p.lines.length} รายการ`,w:p.price}));};
+    attachSuggest('mpSearch','mpSug',pool,key=>openMP(key));}
+  if(sgMode==='mp')setSgMode('mp');}
 function initSurgery(){
   const src=document.getElementById('sgSrc'); if(!src)return;
   if(!SURG||!(SURG.procedures||[]).length){src.innerHTML='ยังไม่มีข้อมูล — รัน <code>.\\RUN.bat</code> (build_surgery.py อ่าน JO_Inventory + Revones) แล้วเปิดใหม่';return;}
@@ -3471,7 +3567,8 @@ function loadCustomSvc(){try{customSvc=JSON.parse(localStorage.getItem(CUS_KEY)|
 function saveCustomSvc(){try{localStorage.setItem(CUS_KEY,JSON.stringify(customSvc));}catch(e){}}
 function customRec(c){return {service_id:c.id,service_name:c.name,company:c.company||'SLC',custom:true,price:+c.price||0,revenue:0,sessions:0,n_jo:0,has_bom:false,
   act_material_cost:0,avg_material_cost:0,std_material_cost:0,bom_detail:[],machine:'(กำหนดเอง)',group:'อื่นๆ',subgroup:'กำหนดเอง',fee_df_opts:[],fee_source:'',data_flag:'ok',cost_tier:'no_bom'};}
-function addCustomSvc(name,price,cost){const c={id:'CUS-'+Date.now().toString(36).toUpperCase(),name:name.trim(),company:simCo(),price:+price||0};
+let _cusSeq=0;   /* 2026-10-21 fix: ids made in the same millisecond (sgToSim / mpToSim loops) collided → byId returned the first record */
+function addCustomSvc(name,price,cost){let id;do{id='CUS-'+Date.now().toString(36).toUpperCase()+(_cusSeq++?'-'+_cusSeq:'');}while(SVC.some(x=>x.service_id===id));const c={id,name:name.trim(),company:simCo(),price:+price||0};
   customSvc.push(c);saveCustomSvc();const s=customRec(c);SVC.push(s);
   const fd=feeDefaults(s);simItems.push({id:s.service_id,qty:1,premium:0,baseOverride:+cost||0,feePct:fd.dfPct,comPct:fd.comPct,feeBaht:fd.baht,nurse:fd.nurse||0,therapist:fd.therapist||0,dfNet:!!fd.dfNet});
   return s;}

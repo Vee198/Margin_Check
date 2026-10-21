@@ -1858,6 +1858,38 @@ rejected promo to status ไม่อนุมัติ — overwriting the owne
 - **อัปเดต 2026-10-19 (ต่อ)**: กด ✓ Sales ยอมรับ → เปิด modal พร้อมช่อง **📝 หมายเหตุที่มาของราคา** (default "Sales ตกลงทางไลน์ วันที่ <วันนี้>", แก้ได้) แทน confirm เดิม; หมายเหตุเก็บใน `p.finAccepted.note` + `p.priceLog[].note` และแสดงใต้ "✅ ใช้ราคา Finance แล้ว". **สถานะไม่ถูกเปลี่ยน** (เจ้าของยืนยัน: คำนวณ margin อย่างเดียว เขา decision เอง) — ห้ามเพิ่ม auto-status ตรงนี้. ทดสอบ: สถานะ 'Finance ขอเจรจา' คงเดิมหลังยอมรับ.
 - ข้อจำกัด: ถ้าราคาที่เปลี่ยนส่งผลต่อ cap ของค่าธรรมเนียม TikTok แบบไม่เชิงเส้น คำนวณผ่าน `ttFeeRows` แล้ว (ตรง); ส่วนลดรายบริการ/ราคารายบริการในสแนปช็อตไม่ถูกแก้ (ปันส่วนจะคำนวณใหม่ตอนเปิดโปรในตัวจำลอง).
 
+## 📦 Surgery tab: second source = Revones Master Package (active only) beside the JO case book (2026-10-21)
+Owner: *"Feature ศัลยกรรม/รพ ปกติ Data เอามาจาก JO ใช่ไหม ขอเพิ่มอีกช่องทางนึงคือ Master Package (clinic.revones.com/smartclinic/en/MasterPackage)
+… จะได้รู้ราคาที่มันขาย และ Service ที่ทำ เพื่อคำนวนต้นทุนได้แม่นขึ้น · ใช้สถานะ 'ใช้งาน' เท่านั้น · ข้อมูล JO เดิมไม่ต้องลบ เก็บไว้เปรียบเทียบ"* (ตัวอย่าง Motiva Preserve Set: (PR) ฿320,000 / (RV) ฿310,000, 5 ส่วนประกอบ).
+- **Revones endpoints (read-only, same calls the page makes; need the logged-in session + CSRF meta `_token` as `X-CSRF-TOKEN`)**:
+  `POST package_search {p_CatID:''}` → every package (7,203; fields packageid, packagename, packageprice, productpricetotal, packageremark,
+  **isvoid** (0 = "ใช้งาน" → 3,289), startdate, enddate, packagecategoryname, packagegroupname, packagestypename …);
+  `POST packageproduct_search {p_packageid}` → components (productid = ServiceID / product code, productname, **transtype SV|PD**, qty,
+  **packageunitprice = the LINE's share of the package (Σ = package price; NOT per unit — Botox Hutox 50 u → 2,900 = whole line)**,
+  mpl_perunit (normal list price / unit), unitname, fix_qty, isvoid, discount …). Never call package_add/edit/delete/packageproduct_add/delete.
+- **Load**: Revones answers a component call in 1–6 s and returned **HTTP 520** when hit with 4 parallel calls in office hours (2026-10-21).
+  Use ≤ 2 parallel + 0.4 s pause + back-off; full pull of 3,289 active packages ≈ 1–2 h → run after hours.
+- **Pipeline**: `tools/revones_master_package_export.js` (paste in Chrome DevTools console on the MasterPackage page; `ONLY_TYPE` filter) →
+  downloads `master_package_raw.json` → put in `data/revones/` → `build_master_package.py` (RUN.bat, after build_cost_override) →
+  `public/master_package.json` {generated, src, n, n_lines, n_missing, failed, pk:[{id,name,price,mpl,remark,cat,grp,type,start,end,
+  lines:[[code,name,transtype,qty,line_price,mpl_per_unit,unit,fix_qty]]}]} — active packages that have fetched components only
+  (`n_missing` = active packages whose components were not fetched). `build_standalone.py` inlines it as `window.MASTERPKG_DATA`.
+- **First pull (2026-10-21, via Claude in Chrome, partial)**: 1,120+ of 3,289 active packages (all SLCH fetched first; SLCC 444, Hair 43,
+  S'rene 0). Re-run the exporter after hours for the rest.
+- **App (`#surgery`)**: toggle **🧾 JO (เคสจริง) | 📦 Master Package** (`setSgMode`, localStorage `slc_sg_mode`); JO flow untouched.
+  MP mode: search (`#mpSearch`, filter `#mpGrp` default SLCH Package) → `openMP` → card (price, MPL total + discount, # lines,
+  missing-cost count, CM) + same-name packages in other channels ((PR)/(RV)/…) + components table (on/off, qty, allocated price, MPL,
+  **editable cost/unit, DF %, DF ฿/unit**, line CM after Others) + "🧾 เทียบกับ JO" (JO median price / bill / material for component
+  ServiceIDs that have JO cases, link to open in JO mode). Right card (`renderMPQuote`): editable package price (re-allocated pro-rata),
+  Others %, CM waterfall, ⚠ when services have no cost. **➡ ส่งเข้าตัวจำลอง** (`mpToSim`) = one typed service per line → CM matches exactly.
+- **Cost defaults (`mpLineDefault`)**: SV → JO case avg material (`surgery.json`, same ServiceID; ⚠ that is the whole JO's materials — the
+  card warns when ≥ 2 lines take it, possible double count) → BOM `effCost` → 0 ⚠ (type it, e.g. implant / hospital). PD → `prodCost`
+  (most Revones product codes `IN…` are not in DATA.products → ⚠). DF → `feeDefaults` (% on the line's allocated price + ฿ flat).
+- **Bug fixed on the way**: `addCustomSvc` made ids from `Date.now()` → several services added in the same millisecond (sgToSim / mpToSim
+  loops) shared one id and `byId` returned the first → the JO-mode "ส่งเข้าตัวจำลอง" could mis-price lines. Now unique (`_cusSeq`).
+- Device note: the device's `build_standalone.py` / `RUN.bat` also carry `cost_override.json` → `window.COSTOVR_DATA` (build_cost_override.py)
+  which is NOT in the cloud copy — always stage the device file before editing those two.
+
 ## Branding / design
 Brand colour is the SLC logo cyan **#28A8C8** (`--teal`), with a pastel-luxe palette (blush/lavender/mint/
 peach/sky) and soft layered shadows — the audience is the (female) executive team, so the look is elegant,

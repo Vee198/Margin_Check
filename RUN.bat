@@ -4,6 +4,7 @@ REM  SLC Margin Studio - regenerate margin data + rebuild app
 REM  Usage (PowerShell):  .\RUN.bat            (rebuild from files in this folder)
 REM                       .\RUN.bat odoo       (pull Odoo product/service master first, then rebuild)
 REM                       .\RUN.bat discover   (list Odoo models about package/service/bom -> data\odoo\_discovery.txt)
+REM  Also: data\revones\master_package_raw.json -> public\master_package.json (Revones Master Package, active only; see tools\revones_master_package_export.js)
 REM  Also: cost_override.csv -> public\cost_override.json (owner-decided unit cost, e.g. Oligio X PO2511-0122)
 REM  Also: lumie_catalog.csv + lumie_packages.csv -> public\lumie.json (build_lumie.py)
 REM  Reads the 3 files in this folder + the Revones parquet in
@@ -40,6 +41,7 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
 %PY% build_purchase.py
 %PY% build_surgery.py
 %PY% build_cost_override.py
+%PY% build_master_package.py
 %PY% build_standalone.py
 if errorlevel 1 (echo ERROR: bundle failed & exit /b 1)
 %PY% cost_recheck.py
