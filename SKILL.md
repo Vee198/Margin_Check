@@ -535,3 +535,9 @@ Owner's 6-point request, all in `public/index.html` except #3 (data).
    Verified (browser): Lazada @ ฿999 → fee ฿196.91 = 18.71% + ฿10.
 6. Shopee still starts as a TikTok copy — owner has not supplied its rates.
 - Delivered: `public/index.html`, `fee_service.csv`, `CLAUDE.md`, `SKILL.md`. Run `.\RUN.bat` (fee_service.csv is read by build_margin_data), then push, Ctrl+F5.
+6. Shopee still starts as a TikTok copy — owner has not supplied its rates.
+- Delivered: `public/index.html`, `fee_service.csv`, `CLAUDE.md`, `SKILL.md`. Run `.\RUN.bat` (fee_service.csv is read by build_margin_data), then push, Ctrl+F5.
+
+## 🛍 2026-10-26 (3) — Lazada fee table fixed (owner confirmation)
+Owner: Lazada = **Commission 15.5% + Payment fee 3.21% + Packaging ฿10** only — FIXED for now, he will say when Lazada changes; keep the "+ เพิ่มค่าธรรมเนียม" button (add custom rows) as before.
+Already the shape of `TT_DEF_LZ` from (2); this round only renamed the rows to `Commission` / `Payment fee` (notes say VAT included, fixed until Lazada tells otherwise). Add-row button works on Lazada (shared `ttAdd`); ↺ ค่าโรงงาน restores exactly these 3 rows. Total ≈ 18.71% + ฿10. No data/Python change; just RUN.bat + push + Ctrl+F5.
