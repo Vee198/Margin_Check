@@ -1903,3 +1903,33 @@ in `public/index.html` (re-encode via PIL: trim transparent bbox, resize ~140px 
 - Deploy target (his pattern): Cloudflare Pages, `wrangler pages deploy public --project-name slc-margin-studio`.
 - Laptop is behind an HTTPS-inspecting proxy and blocks pyarrow's _parquet.pyd — never rely on pyarrow; the
   csvparts sidecar path is the safe one.
+
+## 🪡 2026-10-22 — Observed-BOM gap fix: Long Hair Transplant FUE (HHT0103004) was missing the Punch Needle (฿4.4k)
+**Owner report**: hair transplant cost should be ≈ ฿6,800 but the card showed 1,035.59 (JO Max). JO JOLH026070142 had
+`Single Window Punch Needles FM2-79-M41012-04` ฿4,391.78 that the BOM does not contain.
+- **Root causes (3)**:
+  1. `bom_gap.py` kept only the top-15 observed materials per service (`TOP_ITEMS`) ranked by share → the needle (53% of JOs, ฿2.4k/unit) was cut
+     because many small items outrank it. Fix: `MAX_ITEMS = 45`; keep ALL rows with share ≥ GAP_SHARE (0.5) first (`core`), then fill the rest
+     with rare rows ranked by **฿ per unit** (`val_per_unit` = Σ`Total Value` ÷ Σ sessions), so expensive-but-rare consumables are not lost.
+  2. The service's BOM never had the needle (it is only drawn in ~53% of JOs; branches post it inconsistently: Pakkret 100%, Onnut 89%,
+     LaSalle 51%, Silom 34% → likely under-recorded). Fix: owner decision → `bom_overrides.csv` row HHT0103004 / FM2-79-M41012-04, qty 1 per case, mode fix, apply Y
+     (if following actual draw rate use qty 0.5625).
+  3. **`qty_per_unit` denominator bug**: Σsessions was taken over ALL JOs (incl. 2025, which are not in the 2026-only JO Inventory xlsx) → every observed `qty_per_unit`
+     was understated ~2–3×. Now `sess_by_svc` counts only JOs present in the inventory (`in_inv`). Needle 0.27 → 0.5625.
+- **App**: `observedHTML` ฿/หน่วย falls back to `val_per_unit` (marked `*`) when no product price exists.
+- **Numbers (after RUN.bat)**: HHT0103004 act cost 988.73 → 5,380.51; JO Max 1,035.59 → 5,427.38; with "💾 บันทึกช่องว่างทั้งหมด" (7 meds/consumables) ≈ +327 → ≈ 5,755.
+  JO actuals: needle-JOs avg 6,556 (median 5,900); all JOs avg 4,539. Gap to owner's ≈6,800 (~1,050) still unexplained → asked owner.
+- Existing 84 override rows unaffected. Observed `qty_per_unit` values on every service change ~2–3× after the next RUN.bat (expected; BOM_Gap.xlsx rows carry `val_per_unit`).
+- **Open**: sibling services also lack the needle (HHT0102007 FUE เหมากราฟ ไม่จำกัด, HHT0102005, HHT0202001/HHT0203001 eyebrow FUE …) — ask owner before adding.
+- **Master Package update**: full pull done 2026-10-21/22 — 3,289 active packages, failed 0, file `data\revones\master_package_raw.json` (~6.2 MB). Earlier "partial 1,120+ of 3,289" notes are obsolete.
+- Files: `proj/bom_gap.py` (CRLF kept), `proj/bom_overrides.csv` (CRLF+BOM), `public/index.html`.
+
+## ⛳ 2026-10-26 — "ใช้เพดาน" checkbox on fee caps (Commerce Growth Fee ฿199)
+**Owner**: TikTok may enforce the ฿199 Commerce Growth Fee ceiling but other platforms may not → wants a checkbox to use the ceiling or not, so he can price the worst case (full 8%).
+- Each fee row with a cap now has `capOn` (default true; legacy saved rows without it behave as ON). New helper `capOf(r)` returns `null` when `capOn===false` or cap blank, else the cap — used by
+  `ttCalc`, `ttCellHTML`, `ttFeeRows` (promo-history/mail recompute), so break-even (`solveP`), tornado, quotes and promo snapshots all follow it.
+- UI: in the "เพดาน ฿" column of the fee table a checkbox sits left of the cap number (tooltip: ติ๊ก = ใช้เพดาน, ติ๊กออก = คิดเต็มตาม %). Header renamed "ใช้เพดาน ฿". Unticked → no ⛳ badge, row text shows plain `8%`.
+- `TT_DEF` cgf row: `cap:199, capOn:true`. Persisted in `localStorage['slc_tiktok_fee']` inside each row (rows / rows_lz / rows_sp, so each platform keeps its own tick). `↺ ค่าเริ่มต้น` restores ticked.
+- Tested (node, ttCalc @ price 15,900): ticked → fee 199 (1 capped); unticked → 1,272 (0 capped); legacy row w/o capOn → 199. `node --check` OK.
+- Note: the checkbox shows only when the row has a cap value (blank cap = no checkbox, nothing to toggle).
+- File: `public/index.html` only (no Python change; no RUN.bat step needed beyond rebuilding the dist).

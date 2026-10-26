@@ -1767,11 +1767,13 @@ const TT_DEF=[
   {k:'mall',  label:'Marketplace Commission (Mall)',   kind:'pct',  val:13.9, on:true, note:'ค่าคอมมิชชั่นร้าน Mall'},
   {k:'aff',   label:'Affiliate Commission',            kind:'pct',  val:5.0,  on:true, note:'ส่วนแบ่งให้ครีเอเตอร์/affiliate ที่พาออเดอร์เข้ามา — ติ๊กออกถ้าออเดอร์นี้ไม่ได้มาจาก affiliate'},
   {k:'otf',   label:'Order Transaction Fee',           kind:'pct',  val:3.2,  on:true, note:'ค่าธุรกรรมต่อออเดอร์'},
-  {k:'cgf',   label:'Commerce Growth Fee',             kind:'pct',  val:8.0,  cap:199, on:true, note:'ค่าธรรมเนียมส่งเสริมการขายของแพลตฟอร์ม · เพดาน ฿199 ต่อออเดอร์'},
+  {k:'cgf',   label:'Commerce Growth Fee',             kind:'pct',  val:8.0,  cap:199, capOn:true, on:true, note:'ค่าธรรมเนียมส่งเสริมการขายของแพลตฟอร์ม · เพดาน ฿199 ต่อออเดอร์'},
   {k:'lsp',   label:'LIVE Specials (LSP)',             kind:'pct',  val:4.3,  on:true, note:'เข้าร่วมดีลไลฟ์ — ติ๊กออกถ้าไม่ได้เข้าร่วม'},
   {k:'flash', label:'Brand Crazy Deals / Flash Sale',  kind:'pct',  val:3.2,  on:true, note:'เข้าร่วมแคมเปญ Flash Sale — ติ๊กออกถ้าไม่ได้เข้าร่วม'},
   {k:'payday',label:'Payday / Double Digits',          kind:'pct',  val:1.0,  on:true, note:'แคมเปญวันเงินเดือนออก / 9.9 11.11 — ติ๊กออกถ้าไม่ได้เข้าร่วม'},
 ];
+/* cap on/off per row (owner 2026-10-26): TikTok may enforce the ฿199 Commerce Growth Fee ceiling but other platforms may not → un-tick to charge the full % (worst case). capOn:false ⇒ no cap. */
+const capOf=r=>(r.capOn===false||r.cap===''||r.cap==null)?null:(+r.cap||0);
 let ttOn=false, ttRows=[];
 /* Online platform (2026-09-30, owner: "เพิ่มช่องทาง Lazada live เอาต้นทุนเหมือน tiktok ไปก่อน"): ttOn = sold on a platform,
    ttPlat = which one. Each platform keeps its OWN editable fee table (TT_ROWS[plat]); Lazada starts as a copy of the
@@ -1800,7 +1802,7 @@ function ttCalc(price){
   if(!ttOn)return {on:false,pct:0,baht:0,fee:0,lines:[],capped:0};
   let pct=0,baht=0,lines=[],capped=0;
   const P=+price||0;
-  ttRows.forEach(r=>{ if(!r.on)return; const v=+r.val||0; const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
+  ttRows.forEach(r=>{ if(!r.on)return; const v=+r.val||0; const cap=capOf(r);
     if(r.kind==='pct'){
       if(!v&&!cap)return;
       const raw=v/100*P, hit=(cap!=null&&raw>cap);
@@ -1831,7 +1833,7 @@ function syncChan(){
 }
 /* one ฿ cell of the fee table — shows the ⛳ badge when the cap is what is actually charged */
 function ttCellHTML(r,P){
-  const v=+r.val||0, cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
+  const v=+r.val||0, cap=capOf(r);
   const raw=r.kind==='pct'?v/100*(+P||0):v*(+r.qty||1);
   if(cap!=null&&raw>cap)return F0(cap)+' <span class="capbadge" title="ถ้าไม่มีเพดานจะเป็น ฿'+F0(raw)+'">⛳ เพดาน</span>';
   return F0(raw);
@@ -1860,7 +1862,7 @@ function renderTT(){
     <td class="l">${r.custom?`<input type="text" data-tt="${i}" data-f="label" value="${esc(r.label)}">`:esc(r.label)}<div class="hint" style="margin:0">${esc(r.note||'')}</div></td>
     <td style="text-align:right"><input type="number" data-tt="${i}" data-f="val" value="${r.val}" step="${r.kind==='pct'?0.1:1}"><span class="hint"> ${r.kind==='pct'?'%':'฿'}</span></td>
     <td style="text-align:right">${r.kind==='baht'?`<input type="number" data-tt="${i}" data-f="qty" value="${r.qty!=null?r.qty:1}" step="1" style="width:56px" title="จำนวนออเดอร์/ชิ้น">`:'<span class="hint">—</span>'}</td>
-    <td style="text-align:right"><input type="number" data-tt="${i}" data-f="cap" value="${r.cap==null?'':r.cap}" step="1" style="width:66px" placeholder="—" title="เพดานสูงสุด ฿ ต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน"></td>
+    <td style="text-align:right;white-space:nowrap">${(r.cap!=null&&r.cap!=='')?`<input type="checkbox" data-tt="${i}" data-f="capOn"${r.capOn===false?'':' checked'} style="width:auto;margin:0 4px 0 0;vertical-align:middle" title="ติ๊ก = ใช้เพดาน (TikTok) · ติ๊กออก = ไม่ใช้เพดาน คิดเต็มตาม % (worst case สำหรับแพลตฟอร์มที่ไม่มีเพดาน)">`:''}<input type="number" data-tt="${i}" data-f="cap" value="${r.cap==null?'':r.cap}" step="1" style="width:66px" placeholder="—" title="เพดานสูงสุด ฿ ต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน"></td>
     <td class="tabnum b" style="text-align:right" data-ttamt="${i}">${r.on?ttCellHTML(r,P):'—'}</td>
     <td style="width:22px">${r.custom?`<button class="btn ghost mini" data-ttdel="${i}" title="ลบรายการนี้">✕</button>`:''}</td></tr>`).join('');
   box.innerHTML=`<details class="ttbox" id="ttDet"${TT_OPEN?' open':''}><summary style="cursor:pointer;list-style:revert">
@@ -1868,7 +1870,7 @@ function renderTT(){
     <div class="row" style="justify-content:space-between;align-items:baseline;margin-top:6px">
       <span></span>
       <span class="hint" style="margin:0">หักจาก <b>GMV (ราคาขายแพ็กเกจ)</b> ก่อนเงินเข้าร้าน · แก้ตัวเลขได้ทุกช่อง (จำไว้ให้ครั้งหน้า)</span></div>
-    <table><thead><tr><th></th><th class="l">รายการ</th><th style="text-align:right">อัตรา</th><th style="text-align:right">จำนวน</th><th style="text-align:right" title="เพดานสูงสุดต่อออเดอร์ — เว้นว่าง = ไม่มีเพดาน">เพดาน ฿</th><th style="text-align:right">฿ ที่ถูกหัก</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <table><thead><tr><th></th><th class="l">รายการ</th><th style="text-align:right">อัตรา</th><th style="text-align:right">จำนวน</th><th style="text-align:right" title="ติ๊ก = ใช้เพดาน · ติ๊กออก/เว้นว่าง = ไม่มีเพดาน">ใช้เพดาน ฿</th><th style="text-align:right">฿ ที่ถูกหัก</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <div class="ttsum"><span>รวมค่าธรรมเนียม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} ของราคา ฿${F0(P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย)':''}</span></div>
     <div class="row" style="margin-top:6px;gap:8px">
       <button class="btn ghost mini" id="ttAdd">+ เพิ่มค่าธรรมเนียม</button>
@@ -1878,11 +1880,11 @@ function renderTT(){
     const hn=det.querySelector('summary .hint');if(hn)hn.textContent='(คลิกเพื่อ'+(TT_OPEN?'ซ่อน':'ดู/แก้')+'รายละเอียด)';});
   box.querySelectorAll('[data-tt]').forEach(el=>{
     const i=+el.dataset.tt,f=el.dataset.f;
-    const h=()=>{ttRows[i][f]= f==='on'?el.checked : f==='label'?el.value
+    const h=()=>{ttRows[i][f]= (f==='on'||f==='capOn')?el.checked : f==='label'?el.value
                                 : f==='cap'?(el.value.trim()===''?null:(+el.value||0))   // blank = ไม่มีเพดาน
                                 : (+el.value||0);
       saveTT(); renderSim();};
-    el.addEventListener(f==='on'?'change':'input',h);});
+    el.addEventListener((f==='on'||f==='capOn')?'change':'input',h);});
   box.querySelectorAll('[data-ttdel]').forEach(b=>b.onclick=()=>{ttRows.splice(+b.dataset.ttdel,1);saveTT();renderSim();});
   const a=document.getElementById('ttAdd');
   if(a)a.onclick=()=>{ttRows.push({k:'x'+Date.now(),label:'ค่าธรรมเนียมอื่น',kind:'pct',val:0,on:true,custom:true,note:'ใส่เอง'});saveTT();renderSim();};
@@ -2210,7 +2212,7 @@ Prepared automatically by the Finance and Demand Planning Bot \u00b7 SLC Margin 
    editable in the history bulk bar and the Finance-price card, remembered in localStorage['slc_raise_cap']. */
 const RAISE={cap:25};try{const v=+localStorage.getItem('slc_raise_cap');if(v>0)RAISE.cap=v;}catch(e){}
 const setRaiseCap=v=>{v=+v;if(!(v>0))return;RAISE.cap=v;try{localStorage.setItem('slc_raise_cap',String(v));}catch(e){}};
-function ttFeeRows(tt,P){if(!tt||!tt.on)return 0;let fee=0;(tt.rows||[]).forEach(r=>{if(!r.on)return;const v=+r.val||0;const cap=(r.cap===''||r.cap==null)?null:(+r.cap||0);
+function ttFeeRows(tt,P){if(!tt||!tt.on)return 0;let fee=0;(tt.rows||[]).forEach(r=>{if(!r.on)return;const v=+r.val||0;const cap=capOf(r);
   if(r.kind==='pct'){const raw=v/100*P;fee+=(cap!=null&&raw>cap)?cap:raw;}else{let a=v*(+r.qty||1);if(cap!=null&&a>cap)a=cap;fee+=a;}});return fee;}
 /* ---- จุดสูงสุดของเส้นโค้งราคาต้องได้ CM ≥ 30% ไม่งั้นปัดตก (owner 2026-09-21: "อันไหนที่จุดสูงสุดในกราฟพาราโบล่ามันไม่เลย 30%
    ปัดตกลงเลย เสียเวลาทำราคา เพราะนี่แค่ Cont Margin ยังไม่เจอ OPEX … ต่ำกว่า 40 ก็ไม่ค่อยสบายใจ") ----
@@ -4139,7 +4141,7 @@ function observedHTML(s){
     <div style="overflow-x:auto"><table style="margin-top:6px;width:100%"><thead><tr><th class="l">วัสดุ (JO)</th><th title="% ของ JO ที่มีวัสดุนี้">share</th><th>qty/JO</th><th title="Σเบิก ÷ Σหน่วยที่ขาย">qty/หน่วย</th><th title="ต้นทุนต่อหน่วยขาย">฿/หน่วย</th><th class="l">สถานะ</th><th></th></tr></thead><tbody>`;
   ob.items.forEach(it=>{const p=prodOf(it.code);const uc=prodCost(p);const st=hasOvr(s.service_id,it.code)?'override':(it.status||'rare');const L=lbl[st]||lbl.rare;
     const canSave=st==='missing'||(st==='rare'&&it.share>=0.2);
-    h+=`<tr><td class="l">${esc(cut(it.name||it.code,36))} <span class="tag">${esc(it.code)}</span></td><td class="tabnum">${Math.round(it.share*100)}%</td><td class="tabnum">${F2(it.qty_per_jo)}</td><td class="tabnum">${it.qty_per_unit<0.01?it.qty_per_unit.toFixed(5):F2(it.qty_per_unit)}</td><td class="tabnum">${uc?F2(uc*it.qty_per_unit):'—'}</td><td class="l">${st==='override'?`<label class="st ${isOvrOff(s.service_id,it.code)?'st-rare':'st-ovr'}" style="cursor:pointer;display:inline-flex;gap:4px;align-items:center" title="ติ๊ก = คิดวัสดุนี้ในต้นทุน (BOM เสริม) · เอาติ๊กออก = ไม่ใช้แล้ว"><input type="checkbox" data-ovroff="${esc(s.service_id)}|${esc(it.code)}"${isOvrOff(s.service_id,it.code)?'':' checked'} style="width:auto;margin:0"> 📝 BOM เสริม ${isOvrOff(s.service_id,it.code)?'(ไม่ใช้)':'(ใช้)'}</label>`:`<span class="st ${L[1]}">${L[0]}</span>`}</td>
+    h+=`<tr><td class="l">${esc(cut(it.name||it.code,36))} <span class="tag">${esc(it.code)}</span></td><td class="tabnum">${Math.round(it.share*100)}%</td><td class="tabnum">${F2(it.qty_per_jo)}</td><td class="tabnum">${it.qty_per_unit<0.01?it.qty_per_unit.toFixed(5):F2(it.qty_per_unit)}</td><td class="tabnum">${uc?F2(uc*it.qty_per_unit):(it.val_per_unit!=null?`<span title="ไม่มีราคาสินค้าในแอป — ใช้มูลค่าที่ Odoo ตัด stock จริงใน JO ÷ หน่วยที่ขาย">${F2(it.val_per_unit)}*</span>`:'—')}</td><td class="l">${st==='override'?`<label class="st ${isOvrOff(s.service_id,it.code)?'st-rare':'st-ovr'}" style="cursor:pointer;display:inline-flex;gap:4px;align-items:center" title="ติ๊ก = คิดวัสดุนี้ในต้นทุน (BOM เสริม) · เอาติ๊กออก = ไม่ใช้แล้ว"><input type="checkbox" data-ovroff="${esc(s.service_id)}|${esc(it.code)}"${isOvrOff(s.service_id,it.code)?'':' checked'} style="width:auto;margin:0"> 📝 BOM เสริม ${isOvrOff(s.service_id,it.code)?'(ไม่ใช้)':'(ใช้)'}</label>`:`<span class="st ${L[1]}">${L[0]}</span>`}</td>
       <td style="white-space:nowrap">${canSave?`<button class="btn ghost mini" data-ovradd="${esc(s.service_id)}|${esc(it.code)}|${it.qty_per_unit}" title="จำไว้ว่าบริการนี้ใช้วัสดุนี้ ${it.qty_per_unit} ต่อหน่วยขาย — คิดต้นทุนทันที + export ไป bom_overrides.csv">💾 บันทึก</button>`:''} <button class="btn ghost mini" data-prodadd="${esc(it.code)}|${it.qty_per_jo}" title="ใส่เป็นสินค้าพ่วงในแพ็กเกจ (${F2(it.qty_per_jo)} ชิ้น)">➕</button></td></tr>`;});
   h+='</tbody></table></div></div>';
   return h;
