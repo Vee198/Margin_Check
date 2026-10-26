@@ -1950,3 +1950,9 @@ Owner's 6-point request, all in `public/index.html` except #3 (data).
 ## 🛍 2026-10-26 (3) — Lazada fee table fixed (owner confirmation)
 Owner: Lazada = **Commission 15.5% + Payment fee 3.21% + Packaging ฿10** only — FIXED for now, he will say when Lazada changes; keep the "+ เพิ่มค่าธรรมเนียม" button (add custom rows) as before.
 Already the shape of `TT_DEF_LZ` from (2); this round only renamed the rows to `Commission` / `Payment fee` (notes say VAT included, fixed until Lazada tells otherwise). Add-row button works on Lazada (shared `ttAdd`); ↺ ค่าโรงงาน restores exactly these 3 rows. Total ≈ 18.71% + ฿10. No data/Python change; just RUN.bat + push + Ctrl+F5.
+
+## 🔁 2026-10-26 (4) — Saved Lazada promos did not pick up the new Lazada fee table
+**Symptom (owner screenshot)**: Lazada promo opened from the history still showed the old TikTok-style rows (Mall 13.9 / Affiliate 5 / OTF 3.2 / Commerce Growth 8 …, 30.1% + ฿10).
+**Cause**: `loadPromo` restores the promo's own frozen `tt.rows` snapshot (by design, so old numbers reload identically) and those promos were saved while Lazada was a TikTok copy. `saveTT`/💾 could also re-persist those rows.
+**Fix**: `LZ_LEGACY=['mall','aff','otf','cgf','lsp','flash','payday']`; `mergeRows(saved, TT_DEF_LZ)` now drops those keys (keeps packaging, Commission, Payment fee and any custom rows) — applies to the working draft, the 💾 snapshot and `↺ ค่าที่บันทึกไว้`. `loadPromo` of a Lazada promo carrying legacy rows migrates them to the new table and toasts "กด 💾 บันทึกโปร เพื่อทับ (v+1)". Promos on TikTok/Shopee still reload frozen.
+**Note**: the history LIST numbers (price/cost/CM%) are snapshots taken at save time and do NOT change by themselves — open the promo (✎ แก้ไข) and press 💾 บันทึกโปร to refresh it (v+1). A bulk "recalculate selected promos" button does not exist yet (offered to owner).

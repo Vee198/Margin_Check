@@ -1790,7 +1790,10 @@ const PLATS={tiktok:{name:'TikTok Shop',short:'TikTok',icon:'🛒'},lazada:{name
 let ttPlat='tiktok'; const TT_ROWS={tiktok:[],lazada:[],shopee:[]};
 const platName=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).name, platShort=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).short, platIcon=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).icon;
 function setPlat(pl){TT_ROWS[ttPlat]=ttRows;ttPlat=PLATS[pl]?pl:'tiktok';ttRows=TT_ROWS[ttPlat];}
-function mergeRows(saved,defs){defs=defs||TT_DEF;const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=defs.map(d=>Object.assign({},d,by[d.k]||{}));
+/* Lazada used to be a TikTok copy (before 2026-10-26). Any saved Lazada table — working draft, 💾 snapshot or a promo in the history — that still
+   carries those TikTok rows is migrated: the legacy rows are dropped, the rest (packaging, Commission, Payment fee, custom rows) is kept. */
+const LZ_LEGACY=['mall','aff','otf','cgf','lsp','flash','payday'];
+function mergeRows(saved,defs){defs=defs||TT_DEF;if(defs===TT_DEF_LZ)saved=(saved||[]).filter(r=>!LZ_LEGACY.includes(r.k));const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=defs.map(d=>Object.assign({},d,by[d.k]||{}));
   (saved||[]).forEach(r=>{if(!defs.some(d=>d.k===r.k))out.push(Object.assign({},r));});return out;}
 function loadTT(){try{const o=JSON.parse(localStorage.getItem(TT_KEY)||'null');
     ttOn=!!(o&&o.on);
@@ -2106,7 +2109,10 @@ function loadPromo(id){const p=normPromo(promoLog.find(x=>x.id===id));if(!p){toa
   if(p.lumieCost==='lumie'&&p.items.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';}))setTimeout(()=>toast('ℹ โปรนี้เคยบันทึกด้วยต้นทุน "ตามไฟล์ Lumie" — ตอนนี้แสดงตาม JO SLC (กดสวิตช์ 🏢 ต้นทุน Lumie ถ้าอยากเทียบ)'),1200);
   setLumieCost('slc');   // always reopen on JO SLC — the file view is only a comparison   // a promo saved before this field has none → 0, numbers reload byte-identical
   // a promo saved before TikTok existed has no `tt` → the channel goes OFF, so its numbers reload byte-identical
-  ttOn=!!(p.tt&&p.tt.on); setPlat((p.tt&&p.tt.plat)||'tiktok'); if(p.tt&&p.tt.rows&&p.tt.rows.length)ttRows=JSON.parse(JSON.stringify(p.tt.rows));
+  ttOn=!!(p.tt&&p.tt.on); setPlat((p.tt&&p.tt.plat)||'tiktok'); if(p.tt&&p.tt.rows&&p.tt.rows.length){
+    if(ttPlat==='lazada'&&p.tt.rows.some(r=>LZ_LEGACY.includes(r.k))){ttRows=mergeRows(JSON.parse(JSON.stringify(p.tt.rows)),TT_DEF_LZ);TT_ROWS.lazada=ttRows;
+      setTimeout(()=>toast('โปร Lazada นี้เซฟด้วยตาราง Fee เก่า (แบบ TikTok) → ปรับเป็น Commission 15.5% + Payment 3.21% + ฿10 แล้ว · กด 💾 บันทึกโปร เพื่อทับ (v+1)'),300);}
+    else ttRows=JSON.parse(JSON.stringify(p.tt.rows));}
   saveTT(); syncChan();
   FIN={price:p.finPrice||null,manual:!!(p.finManual&&p.finPrice)};
   priceManual=true;renderSimLines();renderProdLines();document.getElementById('pkgPrice').value=Math.round(p.price);renderSim();
