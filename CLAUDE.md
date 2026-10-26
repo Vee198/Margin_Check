@@ -1956,3 +1956,8 @@ Already the shape of `TT_DEF_LZ` from (2); this round only renamed the rows to `
 **Cause**: `loadPromo` restores the promo's own frozen `tt.rows` snapshot (by design, so old numbers reload identically) and those promos were saved while Lazada was a TikTok copy. `saveTT`/💾 could also re-persist those rows.
 **Fix**: `LZ_LEGACY=['mall','aff','otf','cgf','lsp','flash','payday']`; `mergeRows(saved, TT_DEF_LZ)` now drops those keys (keeps packaging, Commission, Payment fee and any custom rows) — applies to the working draft, the 💾 snapshot and `↺ ค่าที่บันทึกไว้`. `loadPromo` of a Lazada promo carrying legacy rows migrates them to the new table and toasts "กด 💾 บันทึกโปร เพื่อทับ (v+1)". Promos on TikTok/Shopee still reload frozen.
 **Note**: the history LIST numbers (price/cost/CM%) are snapshots taken at save time and do NOT change by themselves — open the promo (✎ แก้ไข) and press 💾 บันทึกโปร to refresh it (v+1). A bulk "recalculate selected promos" button does not exist yet (offered to owner).
+
+## 🤝 2026-10-26 (5) — Lazada: editable "Affiliate Fee" row
+Owner: add an Affiliate Fee line to the Lazada table — a number he can type, edit and save.
+`TT_DEF_LZ` gained `{k:'lzaff', label:'Affiliate Fee', kind:'pct', val:0, on:true}` (default 0% = not charged; ticking/typing a % charges it on GMV like any % row). It is a normal row: the checkbox turns it off, 💾 บันทึกค่า Fee stores it in the saved standard, `↺ ค่าโรงงาน` resets it to 0. Saved Lazada tables from before this change simply gain the row (`mergeRows` adds missing default rows).
+Verified: Commission 15.5 + Payment 3.21 + Affiliate 5 on ฿1,000 → 23.71% + ฿10 = ฿247.10. No data/Python change.

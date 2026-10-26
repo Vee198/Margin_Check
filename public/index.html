@@ -1780,6 +1780,7 @@ const TT_DEF_LZ=[
   {k:'ship',  label:'Shipping (Packaging)',            kind:'baht', val:10,   qty:1, on:true, note:'ค่ากล่อง/แพ็กเกจจิ้ง ฿ ต่อออเดอร์ (ต้นทุนของร้านเอง)'},
   {k:'lzcom', label:'Commission',                      kind:'pct',  val:15.5, on:true, note:'รวม VAT แล้ว (14.5% + VAT 7%) · Lazada Seller Support 2026-10-26 · Fix ไว้ก่อน เปลี่ยนเมื่อ Lazada แจ้ง'},
   {k:'lzpay', label:'Payment fee',                     kind:'pct',  val:3.21, on:true, note:'รวม VAT แล้ว (3% + VAT 7%) · เข้าร่วมแคมเปญไม่เสียเพิ่ม'},
+  {k:'lzaff', label:'Affiliate Fee',                   kind:'pct',  val:0,    on:true, note:'ค่าคอมมิชชั่นครีเอเตอร์/affiliate — ใส่ % ที่ตกลงเอง (0 = ไม่คิด) แล้วกด 💾 บันทึกค่า Fee'},
 ];
 const defsOf=pl=>pl==='lazada'?TT_DEF_LZ:TT_DEF;
 let ttOn=false, ttRows=[];
