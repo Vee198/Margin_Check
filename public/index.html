@@ -1774,6 +1774,14 @@ const TT_DEF=[
 ];
 /* cap on/off per row (owner 2026-10-26): TikTok may enforce the ฿199 Commerce Growth Fee ceiling but other platforms may not → un-tick to charge the full % (worst case). capOn:false ⇒ no cap. */
 const capOf=r=>(r.capOn===false||r.cap===''||r.cap==null)?null:(+r.cap||0);
+/* Lazada (owner 2026-10-26, from Lazada seller support): Lazmall commission 14.5% + payment fee 3% + VAT 7% on them = 15.5% + 3.21% = 18.71%.
+   Joining campaigns costs nothing extra (only commission / payment / VAT) → NO LSP / Flash Sale / Payday / Commerce Growth / Affiliate rows. The ฿10 box is the clinic's own packaging. */
+const TT_DEF_LZ=[
+  {k:'ship',  label:'Shipping (Packaging)',            kind:'baht', val:10,   qty:1, on:true, note:'ค่ากล่อง/แพ็กเกจจิ้ง ฿ ต่อออเดอร์ (ต้นทุนของร้านเอง)'},
+  {k:'lzcom', label:'Commission (LazMall) รวม VAT',    kind:'pct',  val:15.5, on:true, note:'14.5% + VAT 7% = 15.5% · ที่มา Lazada Seller Support 2026-10-26'},
+  {k:'lzpay', label:'Payment Fee รวม VAT',             kind:'pct',  val:3.21, on:true, note:'3% + VAT 7% = 3.21% · เข้าร่วมแคมเปญไม่เสียเพิ่ม'},
+];
+const defsOf=pl=>pl==='lazada'?TT_DEF_LZ:TT_DEF;
 let ttOn=false, ttRows=[];
 /* Online platform (2026-09-30, owner: "เพิ่มช่องทาง Lazada live เอาต้นทุนเหมือน tiktok ไปก่อน"): ttOn = sold on a platform,
    ttPlat = which one. Each platform keeps its OWN editable fee table (TT_ROWS[plat]); Lazada starts as a copy of the
@@ -1782,16 +1790,30 @@ const PLATS={tiktok:{name:'TikTok Shop',short:'TikTok',icon:'🛒'},lazada:{name
 let ttPlat='tiktok'; const TT_ROWS={tiktok:[],lazada:[],shopee:[]};
 const platName=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).name, platShort=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).short, platIcon=pl=>(PLATS[pl||ttPlat]||PLATS.tiktok).icon;
 function setPlat(pl){TT_ROWS[ttPlat]=ttRows;ttPlat=PLATS[pl]?pl:'tiktok';ttRows=TT_ROWS[ttPlat];}
-function mergeRows(saved){const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=TT_DEF.map(d=>Object.assign({},d,by[d.k]||{}));
-  (saved||[]).forEach(r=>{if(!TT_DEF.some(d=>d.k===r.k))out.push(Object.assign({},r));});return out;}
+function mergeRows(saved,defs){defs=defs||TT_DEF;const by={};(saved||[]).forEach(r=>by[r.k]=r);const out=defs.map(d=>Object.assign({},d,by[d.k]||{}));
+  (saved||[]).forEach(r=>{if(!defs.some(d=>d.k===r.k))out.push(Object.assign({},r));});return out;}
 function loadTT(){try{const o=JSON.parse(localStorage.getItem(TT_KEY)||'null');
     ttOn=!!(o&&o.on);
     TT_ROWS.tiktok=mergeRows(o&&o.rows);
-    TT_ROWS.lazada=mergeRows((o&&o.rows_lz)||(o&&o.rows));   // Lazada = copy of TikTok until edited
+    TT_ROWS.lazada=mergeRows(o&&o.lzv===2?o.rows_lz:null,TT_DEF_LZ);   // lzv:2 = Lazada's own table (2026-10-26); older saves were a TikTok copy → dropped
     TT_ROWS.shopee=mergeRows((o&&o.rows_sp)||(o&&o.rows));   // Shopee too (owner 2026-10-01)
     ttPlat=(o&&PLATS[o.plat])?o.plat:'tiktok'; ttRows=TT_ROWS[ttPlat];
-  }catch(e){ttOn=false;TT_ROWS.tiktok=TT_DEF.map(d=>Object.assign({},d));TT_ROWS.lazada=TT_DEF.map(d=>Object.assign({},d));TT_ROWS.shopee=TT_DEF.map(d=>Object.assign({},d));ttPlat='tiktok';ttRows=TT_ROWS.tiktok;}}
-function saveTT(){TT_ROWS[ttPlat]=ttRows;try{localStorage.setItem(TT_KEY,JSON.stringify({on:ttOn,plat:ttPlat,rows:TT_ROWS.tiktok,rows_lz:TT_ROWS.lazada,rows_sp:TT_ROWS.shopee}));}catch(e){}}
+  }catch(e){ttOn=false;TT_ROWS.tiktok=TT_DEF.map(d=>Object.assign({},d));TT_ROWS.lazada=TT_DEF_LZ.map(d=>Object.assign({},d));TT_ROWS.shopee=TT_DEF.map(d=>Object.assign({},d));ttPlat='tiktok';ttRows=TT_ROWS.tiktok;}}
+function saveTT(){TT_ROWS[ttPlat]=ttRows;try{localStorage.setItem(TT_KEY,JSON.stringify({on:ttOn,plat:ttPlat,lzv:2,rows:TT_ROWS.tiktok,rows_lz:TT_ROWS.lazada,rows_sp:TT_ROWS.shopee}));}catch(e){}}
+/* ---- 💾 save the fee tables as "my standard" (owner 2026-10-26: "ขอปุ่ม save ตอนเปลี่ยนแปลงค่า Fee เช่นเปลี่ยน Affiliate") ----
+   Edits are still kept as a draft on every keystroke (slc_tiktok_fee), but the 💾 button snapshots ALL THREE platform tables as the
+   owner's saved standard (slc_tiktok_fee_saved); "↺ ค่าที่บันทึกไว้" returns to it, "↺ ค่าโรงงาน" to the built-in rates.
+   The line beside the button says whether the current tables differ from the saved standard. */
+const TT_SAVED_KEY='slc_tiktok_fee_saved';
+const ttAllRows=()=>{TT_ROWS[ttPlat]=ttRows;return {tiktok:TT_ROWS.tiktok,lazada:TT_ROWS.lazada,shopee:TT_ROWS.shopee};};
+function ttSavedGet(){try{const o=JSON.parse(localStorage.getItem(TT_SAVED_KEY)||'null');return o&&o.rows?o:null;}catch(e){return null;}}
+function ttSaveProfile(){const o={at:new Date().toISOString(),rows:JSON.parse(JSON.stringify(ttAllRows()))};
+  try{localStorage.setItem(TT_SAVED_KEY,JSON.stringify(o));return true;}catch(e){return false;}}
+function ttSaveInfoHTML(){const sv=ttSavedGet();
+  if(!sv)return '<span style="color:var(--warn,#b45309)">● ยังไม่เคยบันทึก</span>';
+  const dirty=JSON.stringify(sv.rows)!==JSON.stringify(ttAllRows());
+  const d=new Date(sv.at),f=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return dirty?'<span style="color:var(--warn,#b45309)">● มีการแก้ที่ยังไม่ได้บันทึก (บันทึกล่าสุด '+f+')</span>':'<span style="color:#0d7a5a">✓ บันทึกแล้ว '+f+'</span>';}
 loadTT();
 /* Fee on a package price.
    `pct` / `baht` are the decomposition AT THIS PRICE, which is what break-even and the tornado need:
@@ -1855,6 +1877,7 @@ function renderTT(){
     const sl=box.querySelector('.ttsumline');if(sl)sl.textContent=`— รวม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} = −฿${F0(t.fee)}`;
     const sm=box.querySelector('.ttsum');
     if(sm)sm.innerHTML=`<span>รวมค่าธรรมเนียม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} ของราคา ฿${F0(P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย)':''}</span>`;
+    const si=box.querySelector('#ttSaveInfo');if(si)si.innerHTML=ttSaveInfoHTML();
     return;}
   box.dataset.sig=sig;
   const rows=ttRows.map((r,i)=>`<tr class="${r.on?'':'off'}">
@@ -1874,7 +1897,10 @@ function renderTT(){
     <div class="ttsum"><span>รวมค่าธรรมเนียม ${(t.pct*100).toFixed(1)}%${t.baht?' + ฿'+F0(t.baht):''} ของราคา ฿${F0(P)}${t.capped?' · <span class="capbadge">⛳ '+t.capped+' รายการชนเพดาน</span>':''}</span><span>−฿${F0(t.fee)}${P?' ('+(t.fee/P*100).toFixed(1)+'% ของราคาขาย)':''}</span></div>
     <div class="row" style="margin-top:6px;gap:8px">
       <button class="btn ghost mini" id="ttAdd">+ เพิ่มค่าธรรมเนียม</button>
-      <button class="btn ghost mini" id="ttReset" title="กลับไปใช้อัตราตามภาพ TikTok Seller Center ที่ตั้งไว้แต่แรก">↺ ค่าเริ่มต้น</button>
+      <button class="btn mini" id="ttSave" title="บันทึกตารางค่าธรรมเนียมทั้ง 3 แพลตฟอร์มนี้เป็นค่ามาตรฐานของคุณ (เก็บในเบราว์เซอร์เครื่องนี้)">💾 บันทึกค่า Fee</button>
+      <span class="hint" id="ttSaveInfo" style="margin:0">${ttSaveInfoHTML()}</span>
+      <button class="btn ghost mini" id="ttReset" title="กลับไปใช้ค่าที่กด 💾 บันทึกไว้ล่าสุด (ถ้าไม่เคยบันทึก = ค่าโรงงาน) — เฉพาะแพลตฟอร์มนี้">↺ ค่าที่บันทึกไว้</button>
+      <button class="btn ghost mini" id="ttFactory" title="กลับไปใช้อัตราตั้งต้นของระบบ (TikTok = ภาพ Seller Center · Lazada = 15.5% + 3.21%) — เฉพาะแพลตฟอร์มนี้">↺ ค่าโรงงาน</button>
       <span class="hint" style="margin:0">ℹ️ VAT/ภาษีหัก ณ ที่จ่ายไม่รวมอยู่ในนี้ — ถ้าต้องการให้เพิ่มเป็นรายการเองได้</span></div></details>`;
   const det=box.querySelector('#ttDet');if(det)det.addEventListener('toggle',()=>{TT_OPEN=det.open;try{localStorage.setItem('slc_tt_open',TT_OPEN?'1':'0');}catch(e){}
     const hn=det.querySelector('summary .hint');if(hn)hn.textContent='(คลิกเพื่อ'+(TT_OPEN?'ซ่อน':'ดู/แก้')+'รายละเอียด)';});
@@ -1889,7 +1915,12 @@ function renderTT(){
   const a=document.getElementById('ttAdd');
   if(a)a.onclick=()=>{ttRows.push({k:'x'+Date.now(),label:'ค่าธรรมเนียมอื่น',kind:'pct',val:0,on:true,custom:true,note:'ใส่เอง'});saveTT();renderSim();};
   const rs=document.getElementById('ttReset');
-  if(rs)rs.onclick=()=>{ttRows=TT_DEF.map(d=>Object.assign({},d));saveTT();renderSim();toast('คืนอัตราเริ่มต้นของ '+platName()+' แล้ว');};
+  const sb=document.getElementById('ttSave');
+  if(sb)sb.onclick=()=>{if(ttSaveProfile()){toast('💾 บันทึกค่า Fee ของทั้ง 3 แพลตฟอร์มแล้ว');const si=document.getElementById('ttSaveInfo');if(si)si.innerHTML=ttSaveInfoHTML();}else toast('บันทึกไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล)');};
+  if(rs)rs.onclick=()=>{const sv=ttSavedGet(),r=sv&&sv.rows&&sv.rows[ttPlat];
+    ttRows=r?mergeRows(r,defsOf(ttPlat)):defsOf(ttPlat).map(d=>Object.assign({},d));saveTT();renderSim();toast((r?'คืนค่าที่บันทึกไว้ของ ':'ยังไม่เคยบันทึก — คืนค่าโรงงานของ ')+platName()+' แล้ว');};
+  const fb=document.getElementById('ttFactory');
+  if(fb)fb.onclick=()=>{ttRows=defsOf(ttPlat).map(d=>Object.assign({},d));saveTT();renderSim();toast('คืนค่าโรงงานของ '+platName()+' แล้ว');};
 }
 const HIST_KEY='slc_promo_log'; let promoLog=[]; let curPromoId=null;
 /* One malformed record used to kill the whole tab (see normPromo's comment). Every record is normalised
@@ -2538,9 +2569,15 @@ function syncHistCatUI(){const el=document.getElementById('histCat');if(!el)retu
 const hcatPass=p=>!HCAT||(HCAT==='__none'?!(p.cat||''):(p.cat||'')===HCAT);
 let HGRP='';try{HGRP=localStorage.getItem('slc_hist_grp')||'';}catch(e){}
 function syncHistGrpUI(){const el=document.getElementById('histGrp');if(!el)return;
-  const cnt={};promoLog.forEach(p=>{if((!HCO||coOf(p)===HCO)&&hcatPass(p)){const g=p.grp||'';cnt[g]=(cnt[g]||0)+1;}});
-  const gs=Object.keys(cnt).filter(Boolean).sort(HS_COLL.compare); if(HGRP&&HGRP!=='__none'&&!cnt[HGRP])gs.unshift(HGRP);
-  el.innerHTML=`<option value="">👥 ทุกกลุ่ม</option>`+gs.map(g=>`<option value="${esc(g)}"${g===HGRP?' selected':''}>👥 ${esc(g)} (${cnt[g]||0})</option>`).join('')+(cnt['']?`<option value="__none"${HGRP==='__none'?' selected':''}>(ไม่มีกลุ่ม) (${cnt['']})</option>`:'');
+  /* 2026-10-26 owner: "ช่องให้เลือกโปร เรียงลำดับล่าสุดคือล่างสุด + Log บอกว่าสร้างวันไหน" → groups ordered by the day the group
+     was first created (oldest on top, newest at the BOTTOM); each option shows that created date and the last-saved date. */
+  const cnt={},first={},last={};promoLog.forEach(p=>{if((!HCO||coOf(p)===HCO)&&hcatPass(p)){const g=p.grp||'';cnt[g]=(cnt[g]||0)+1;
+    const c=Date.parse(p.created||p.updated||'')||0,u=Date.parse(p.updated||p.created||'')||0;
+    if(!(g in first)||(c&&c<first[g]))first[g]=c; if(!(g in last)||u>last[g])last[g]=u;}});
+  const gs=Object.keys(cnt).filter(Boolean).sort((a,b)=>((first[a]||0)-(first[b]||0))||HS_COLL.compare(a,b)); if(HGRP&&HGRP!=='__none'&&!cnt[HGRP])gs.unshift(HGRP);
+  const dmy=t=>{if(!t)return '';const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();};
+  const lbl=g=>'👥 '+g+' ('+(cnt[g]||0)+')'+(first[g]?' · สร้าง '+dmy(first[g]):'');
+  el.innerHTML=`<option value="">👥 ทุกกลุ่ม</option>`+gs.map(g=>`<option value="${esc(g)}"${g===HGRP?' selected':''} title="สร้างครั้งแรก ${dmy(first[g])||'—'} · แก้ไขล่าสุด ${dmy(last[g])||'—'}">${esc(lbl(g))}</option>`).join('')+(cnt['']?`<option value="__none"${HGRP==='__none'?' selected':''}>(ไม่มีกลุ่ม) (${cnt['']})</option>`:'');
   el.value=HGRP;
   if(!el.dataset.wired){el.dataset.wired='1';el.onchange=()=>{HGRP=el.value;try{localStorage.setItem('slc_hist_grp',HGRP);}catch(e){}renderHist();};}}
 const hgrpPass=p=>!HGRP||(HGRP==='__none'?!(p.grp||''):(p.grp||'')===HGRP);
@@ -2594,19 +2631,18 @@ function renderHist(){const q=(document.getElementById('histQ').value||'').toLow
   const dn=document.getElementById('histDNote');if(dn)dn.innerHTML=(hdOn()||HCO||HCAT||HGRP||HPASS||HST||q)?`แสดง ${rows.length} จาก ${promoLog.length} โปร`:'';
   const allOn=rows.length&&rows.every(p=>histSel.has(p.id));
   const sth=(k,lab,cls)=>`<th class="${cls||''} sortable" data-hs="${k}" title="คลิกเพื่อเรียง${HS.key===k?(HS.dir>0?' (น้อย→มาก)':' (มาก→น้อย)'):''}" style="cursor:pointer;user-select:none">${lab}<span class="hs-ar">${HS.key===k?(HS.dir>0?' ▲':' ▼'):' ⇅'}</span></th>`;
-  let h=`<thead><tr><th class="selcell"><input type="checkbox" id="histAll"${allOn?' checked':''} title="เลือก/ล้างทั้งหมดที่เห็นอยู่"></th>${sth('id','รหัส','l')}${sth('name','ชื่อโปร','l')}${sth('co','บริษัท','l')}${sth('cat','ประเภท','l')}${sth('grp','กลุ่ม','l')}<th class="l">จัดการ</th>${sth('svc','บริการ / สินค้า','l')}${sth('price','ราคาขาย')}${sth('fin','Finance เสนอ ฿')}${sth('cost','ต้นทุนวัสดุ')}${sth('df','DF/Fee')}${sth('cm','CM')}${sth('cmp','CM%')}${sth('pass','เกณฑ์')}${sth('status','สถานะ','l')}<th class="l">💬 ความเห็นล่าสุด</th>${sth('date','บันทึกเมื่อ','l')}</tr></thead><tbody>`;
-  if(!rows.length)h+=promoLog.length?'<tr><td colspan="18" class="muted" style="padding:14px">ไม่มีโปรที่ตรงกับตัวกรอง (ชื่อ/บริษัท/วันที่) — เลือก 🏢 ทุกบริษัท หรือกด ✕ วันที่ เพื่อดูทั้งหมด</td></tr>':'<tr><td colspan="18" class="muted" style="padding:14px">ยังไม่มีประวัติ — ไปที่ "จำลองโปรโมชั่น" แล้วกด 💾 บันทึกโปร</td></tr>';
+  let h=`<thead><tr><th class="selcell"><input type="checkbox" id="histAll"${allOn?' checked':''} title="เลือก/ล้างทั้งหมดที่เห็นอยู่"></th>${sth('id','รหัส','l')}${sth('name','ชื่อโปร','l')}${sth('co','บริษัท','l')}${sth('grp','กลุ่ม','l')}<th class="l">จัดการ</th>${sth('svc','บริการ / สินค้า','l')}${sth('price','ราคาขาย')}${sth('fin','Finance เสนอ ฿')}${sth('cost','ต้นทุนวัสดุ')}${sth('df','DF/Fee')}${sth('cm','CM')}${sth('cmp','CM%')}${sth('pass','เกณฑ์')}${sth('status','สถานะ','l')}<th class="l">💬 ความเห็นล่าสุด</th>${sth('date','บันทึกเมื่อ','l')}</tr></thead><tbody>`;
+  if(!rows.length)h+=promoLog.length?'<tr><td colspan="17" class="muted" style="padding:14px">ไม่มีโปรที่ตรงกับตัวกรอง (ชื่อ/บริษัท/วันที่) — เลือก 🏢 ทุกบริษัท หรือกด ✕ วันที่ เพื่อดูทั้งหมด</td></tr>':'<tr><td colspan="17" class="muted" style="padding:14px">ยังไม่มีประวัติ — ไปที่ "จำลองโปรโมชั่น" แล้วกด 💾 บันทึกโปร</td></tr>';
   rows.forEach(p=>{ try{
     const svc=(p.items||[]).map(it=>cut(it.name||it.id,22)+' ×'+it.qty).concat((p.prods||[]).map(it=>'🛍 '+cut(it.name||it.code,18)+' ×'+it.qty)).join(' · ');
     h+=`<tr data-pid="${esc(p.id)}" style="cursor:pointer" class="${histSel.has(p.id)?'selrow':''}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id)}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id)}</b>${p.ver>1?' <span class="tag">v'+p.ver+'</span>':''}</td><td class="l"><textarea rows="${Math.max(1,Math.ceil(String(p.name||'').length/36))}" class="hname" data-rename="${esc(p.id)}" title="แก้ชื่อได้เลย (Enter/คลิกที่อื่นเพื่อบันทึก)" style="width:100%;box-sizing:border-box;padding:3px 6px;resize:none;overflow:hidden;white-space:normal;line-height:1.35;display:block;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">${esc(p.name)}</textarea></td>
       <td class="l"><select data-co="${esc(p.id)}" title="เปลี่ยนบริษัทของโปรนี้" style="padding:4px 6px">${COMPANIES.map(c=>`<option${coOf(p)===c?' selected':''}>${c}</option>`).join('')}</select></td>
-      <td class="l"><input type="text" list="promoCatList" value="${esc(p.cat||'')}" data-cat="${esc(p.id)}" placeholder="—" title="ประเภท (แก้ได้)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
       <td class="l"><input type="text" list="promoGrpList" value="${esc(p.grp||'')}" data-grp="${esc(p.id)}" placeholder="—" title="กลุ่มโปร / Package (แก้ได้ · กรองด้านบน)" style="width:100%;box-sizing:border-box;padding:3px 6px;border:1px solid transparent;background:transparent;font:inherit;border-radius:6px" onfocus="this.style.borderColor='var(--teal)';this.style.background='#fff'" onblur="this.style.borderColor='transparent';this.style.background='transparent'"></td>
       <td style="white-space:nowrap"><button class="btn ghost mini" data-open="${esc(p.id)}" title="เปิดในตัวจำลอง แก้ตัวเลข แล้วกด 💾 บันทึกโปร → ทับรหัสเดิม (v+1)">✎ แก้ไข</button> <button class="btn ghost mini" data-dup="${esc(p.id)}" title="ทำสำเนาเป็นรหัสใหม่">⧉</button> <button class="btn ghost mini" data-del="${esc(p.id)}" title="ลบ (กด 2 ครั้ง)">✕</button></td>
       <td class="l hint">${esc(cut(svc,60))}</td><td class="tabnum">${F0(p.price)}</td><td class="tabnum"><input type="number" min="0" step="1" data-fin="${esc(p.id)}" value="${p.finOffer>0?p.finOffer:''}" placeholder="${p.finPrice>0?F0(p.finPrice):'—'}" title="ราคาที่ Finance เสนอ (฿) — จะแสดงเป็นคอลัมน์ 'Finance proposal' ในเมลสรุป${p.finOfferAt?' · แก้ล่าสุด '+fmtDT(p.finOfferAt):''}${p.finPrice>0?' · ช่องว่างแสดงราคาแนะนำจากตัวจำลอง ฿'+F0(p.finPrice):''}" style="width:100%;box-sizing:border-box;text-align:right;padding:3px 6px;border:1px solid var(--hair);border-radius:6px;font:inherit${p.finOffer>0?';color:var(--teal-d);font-weight:700':''}">${finPreviewHTML(p)}</td><td class="tabnum">${F0(p.cost)}</td><td class="tabnum">${F0(p.df)}</td><td class="tabnum b">${F0(p.cm)}</td><td class="tabnum ${cmClass(p.cmp)}">${(p.cmp*100).toFixed(1)}%</td><td>${p.pass?'<span class="st st-in">✓ ผ่าน ≥'+Math.round(p.target*100)+'%</span>':'<span class="st st-miss">✗ ต่ำกว่า '+Math.round(p.target*100)+'%</span>'}</td>
       <td class="l"><select data-st="${esc(p.id)}" style="padding:4px 6px">${['ร่าง','ส่งหัวหน้าแล้ว','Finance ขอเจรจา','อนุมัติ','ไม่อนุมัติ','ใช้งานจริง','ยกเลิก'].map(s=>`<option${p.status===s?' selected':''}>${s}</option>`).join('')}</select>${p.statusAt?'<div class="cmtmeta" title="บันทึกอัตโนมัติเมื่อเปลี่ยนสถานะ">✓ '+fmtDT(p.statusAt)+' · '+esc(p.statusBy||'')+'</div>':''}</td><td class="l" style="white-space:normal" data-cmtcell="${esc(p.id)}">${lastCommentEditHTML(p)}</td><td class="l hint">${fmtDT(p.updated||p.created)}</td></tr>`;
     }catch(err){   // one broken record must never take the rest of the table (and its buttons) down with it
-      h+=`<tr data-pid="${esc(p.id||'?')}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id||'?')}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id||'?')}</b></td><td class="l">—</td><td class="l">—</td><td class="l">—</td><td class="l">—</td>
+      h+=`<tr data-pid="${esc(p.id||'?')}"><td class="selcell"><input type="checkbox" data-sel="${esc(p.id||'?')}"${histSel.has(p.id)?' checked':''}></td><td class="l"><b>${esc(p.id||'?')}</b></td><td class="l">—</td><td class="l">—</td><td class="l">—</td>
         <td style="white-space:nowrap"><button class="btn ghost mini" data-del="${esc(p.id||'?')}" title="ลบ (กด 2 ครั้ง)">✕</button></td>
         <td class="l" colspan="11" style="color:var(--crit)">⚠ ข้อมูลโปรนี้เสียหาย อ่านไม่ได้ (${esc(String(err.message||err).slice(0,60))}) — ลบทิ้งได้ด้วยปุ่ม ✕</td></tr>`;}});
   const tb=document.getElementById('histTable');tb.innerHTML=h+'</tbody>';

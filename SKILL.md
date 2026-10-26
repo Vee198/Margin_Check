@@ -522,3 +522,16 @@ Owner: *"Feature ศัลยกรรม/รพ ปกติ Data เอาม�
 - Tested (node, ttCalc @ price 15,900): ticked → fee 199 (1 capped); unticked → 1,272 (0 capped); legacy row w/o capOn → 199. `node --check` OK.
 - Note: the checkbox shows only when the row has a cap value (blank cap = no checkbox, nothing to toggle).
 - File: `public/index.html` only (no Python change; no RUN.bat step needed beyond rebuilding the dist).
+
+## 🧰 2026-10-26 (2) — Hutox DF ฿80 removed · Lazada own fee table (18.71%) · 💾 save fee tables · history tab tweaks
+Owner's 6-point request, all in `public/index.html` except #3 (data).
+1. **History tab group dropdown (`histGrp`)** — now ordered by the day the group was FIRST created, oldest on top, **newest at the bottom**; each option shows `· สร้าง dd/mm/yyyy` and the tooltip shows first-created + last-edited dates (`syncHistGrpUI`, uses `p.created` / `p.updated`).
+2. **Hutox DF**: `NIJ011701 Botox Hutox 1 unit` carried `tx = ฿80` per unit (fee_service.csv, source "DFmaster:DF RATE SKIN+MasterService") → the "DF คงที่ ฿/หน่วย รวม ฿80" box. Owner: Hutox has NO fixed DF. `tx` blanked in `fee_service.csv` (note written in the row). It was the only row with a `tx` on a Botox service.
+   ⚠ `build_fee_service.py` regenerates fee_service.csv from the HR workbook and would bring the ฿80 back — delete it again (or add a `tx` column to `fee_service_override.csv`, not supported yet).
+   Reconciles with the 2026-09 "flatrisk" note (Hutox 50u −55% CM → +57%): CM of Hutox packages rises after RUN.bat.
+3. **History table**: column `ประเภท` removed (header, cell, error-row placeholder; colspans 18→17). The `ทุกประเภท` filter and the category field in the simulator stay (category can still be set there).
+4. **Fee tables — 💾 บันทึกค่า Fee**: new button + status line in the fee box. Drafts still autosave per keystroke (`slc_tiktok_fee`); the button snapshots all three platform tables to `slc_tiktok_fee_saved` ({at, rows:{tiktok,lazada,shopee}}); status shows `● ยังไม่เคยบันทึก` / `● มีการแก้ที่ยังไม่ได้บันทึก (บันทึกล่าสุด …)` / `✓ บันทึกแล้ว …`. `↺ ค่าที่บันทึกไว้` = back to the saved snapshot (factory if none); new `↺ ค่าโรงงาน` = built-in rates. Both act on the current platform only.
+5. **Lazada**: its own `TT_DEF_LZ` (was a TikTok copy): `Shipping (Packaging) ฿10` (clinic's own box), `Commission (LazMall) incl. VAT 15.5%` (14.5% +7% VAT), `Payment Fee incl. VAT 3.21%` (3% +7%) = **18.71% + ฿10**. Source: Lazada Seller Support chat 2026-10-26 ("campaign participation adds no fee: only commission, payment, VAT"). No LSP/Flash/Payday/Commerce Growth/Affiliate rows. `saveTT` writes `lzv:2`; older saved Lazada tables (TikTok copies) are discarded on load. Helpers: `defsOf(plat)`, `mergeRows(saved, defs)`.
+   Verified (browser): Lazada @ ฿999 → fee ฿196.91 = 18.71% + ฿10.
+6. Shopee still starts as a TikTok copy — owner has not supplied its rates.
+- Delivered: `public/index.html`, `fee_service.csv`, `CLAUDE.md`, `SKILL.md`. Run `.\RUN.bat` (fee_service.csv is read by build_margin_data), then push, Ctrl+F5.

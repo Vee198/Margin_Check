@@ -106,7 +106,7 @@ NIJ011502,Botox Neuronox 100U 1 ขวด,12.0,,,N,0.0,,,,,,,Y,DFmaster:DF RATE 
 NIJ011601,Botox Dysport (u),12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
 NIJ011602,Botox Dysport กล้ามเนื้อ (u),12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
 NIJ011603,Botox Dysport ริ้วรอย (u),12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
-NIJ011701,Botox Hutox 1 unit,12.0,,,N,,,80.0,,,,,Y,DFmaster:DF RATE SKIN+MasterService,2025-05-01,,
+NIJ011701,Botox Hutox 1 unit,12.0,,,N,,,,,,,,Y,DFmaster:DF RATE SKIN+MasterService,2025-05-01,เจ้าของสั่งเอา Tx ฿80 ต่อหน่วยออก 2026-10-26 (Hutox ไม่มี DF คงที่) - ถ้ารัน build_fee_service.py ใหม่ต้องลบ tx ซ้ำ,
 NIJ020101,Filler 1 ปี / Filler 1 Years,12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
 NIJ020104,10.10 Filler รุ่น 1 ปี / 10.10 Filler 1 Year,12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
 NIJ020105,Filler 1 ปี / Filler 1 Year,12.0,,,N,0.0,0.0,,,,,,Y,DFmaster:DF RATE SKIN,2025-05-01,,
