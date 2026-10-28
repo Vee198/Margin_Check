@@ -1105,10 +1105,12 @@ function stCalc(it){const s=stSvcOf(it);if(!s)return null;const P=s._pkg;const f
   const pn=it.pn!=null?+it.pn:(info&&info.price>0?info.price:svcPrice(s));const d=it.disc!=null?+it.disc:stDisc;
   const dfPct=it.dfPct!=null?+it.dfPct:fd.dfPct,dfBaht=it.dfBaht!=null?+it.dfBaht:fd.dfBaht,thr=it.thr!=null?+it.thr:fd.thr,nur=it.nur!=null?+it.nur:fd.nur;
   const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const md=P?pkgMatDefault(it,P):stMatDefault(s);const matU=(it.matU!=null&&it.matU!=='')?+it.matU:md.v;const mat=matU*q;
-  const base=fd.dfNet?Math.max(rev-mat,0):rev;
+  /* owner 2026-10-28: "Inventory, DF, Other คิดจากราคาเต็มเสมอ คิดเสร็จแล้วค่อยมาหักส่วนลด" → DF % and Others % ride on the FULL
+     (normal) price, never on the discounted staff price; the staff discount is then taken off the margin. */
+  const full=pn*q;const base=fd.dfNet?Math.max(full-mat,0):full;
   const dfDoc=dfPct/100*base+dfBaht*q,dfThr=thr*q,dfNur=nur*q,df=dfDoc+dfThr+dfNur;
-  const oth=stOth/100*rev;const cm=rev-mat-df-oth;
-  return {s,pn,d,pu0,pu,q,rev,full:pn*q,mat,matU,md,df,dfDoc,dfThr,dfNur,oth,cm,cmp:rev?cm/rev:0,info,dfPct,dfBaht,thr,nur};}
+  const oth=stOth/100*full;const cm=rev-mat-df-oth;
+  return {s,pn,d,pu0,pu,q,rev,full,mat,matU,md,df,dfDoc,dfThr,dfNur,oth,cm,cmp:rev?cm/rev:0,info,dfPct,dfBaht,thr,nur};}
 function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const ga=stGACalc();
   const cards=document.querySelectorAll('#stLines [data-sti]');
   cards.forEach(el=>{const it=stItems[+el.dataset.sti];const c=stCalc(it);if(!c)return;
@@ -1124,9 +1126,10 @@ function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const ga=stGACa
   const row=(l,v,b)=>`<tr><td class="l">${l}</td><td class="tabnum"${b?' style="font-weight:700"':''}>${v}</td></tr>`;
   q.innerHTML=`<div style="font-size:26px;font-weight:800;color:${col}">฿${F0(T.cm)} <span style="font-size:15px">CM ${(cmp*100).toFixed(1)}%</span></div>
     <table class="tbl" style="margin-top:8px"><tbody>
-    ${row('ราคาปกติรวม','฿'+F0(svcFull))}${row('ส่วนลดพนักงาน −'+(svcFull?((1-svcRev/svcFull)*100).toFixed(1):0)+'%','−฿'+F0(svcFull-svcRev))}${ga.h?row('ราคาพนักงาน (หัตถการ)','฿'+F0(svcRev)):''}
-    ${ga.h?row('💉 ดมยา GA '+ga.h+' ชม. (฿'+F0(GA.first)+(ga.h>1?' + ฿'+F0(GA.next)+'×'+(ga.h-1):'')+' = ฿'+F0(ga.full)+' ÷2)','+฿'+F0(ga.pu)):''}${row('ราคาพนักงานรวม','฿'+F0(T.rev),1)}${row('ต้นทุนวัสดุ','−฿'+F0(T.mat))}${row('DF รวม (หมอ + Therapist + Nurse)','−฿'+F0(T.df))}${row('Others '+F0(stOth)+'%','−฿'+F0(T.oth))}
-    ${row('Contribution Margin','฿'+F0(T.cm),1)}</tbody></table>
+    ${row('ราคาปกติรวม (ราคาเต็ม)','฿'+F0(svcFull),1)}${row('ต้นทุนวัสดุ','−฿'+F0(T.mat))}${row('DF รวม (หมอ + Therapist + Nurse) — คิดจากราคาเต็ม','−฿'+F0(T.df))}${row('Others '+F0(stOth)+'% ของราคาเต็ม','−฿'+F0(T.oth))}
+    ${row('CM ก่อนหักส่วนลด','฿'+F0(svcFull-T.mat-T.df-T.oth),1)}${row('ส่วนลดพนักงาน −'+(svcFull?((1-svcRev/svcFull)*100).toFixed(1):0)+'%','−฿'+F0(svcFull-svcRev))}
+    ${ga.h?row('💉 ดมยา GA '+ga.h+' ชม. (฿'+F0(GA.first)+(ga.h>1?' + ฿'+F0(GA.next)+'×'+(ga.h-1):'')+' = ฿'+F0(ga.full)+' ÷2)','+฿'+F0(ga.pu)):''}
+    ${row('Contribution Margin','฿'+F0(T.cm),1)}<tr><td class="l hint" style="margin:0">ราคาพนักงานรวม (ที่เก็บจริง)${ga.h?' = หัตถการ ฿'+F0(svcRev)+' + ดมยา ฿'+F0(ga.pu):''}</td><td class="tabnum hint">฿${F0(T.rev)}</td></tr></tbody></table>
     ${stWho.trim()?`<div class="hint" style="margin-top:6px">👤 ผู้ขอราคา: <b style="color:var(--ink)">${esc(stWho.trim())}</b></div>`:''}${stDoc.trim()?`<div class="hint" style="margin-top:4px">🩺 แพทย์: <b style="color:var(--ink)">${esc(stDoc.trim())}</b></div>`:''}<div class="hint" style="margin-top:6px">ช่องทางคลินิกเท่านั้น — ไม่คิดค่า TikTok / ค่าแนะนำ / ส่วนแบ่ง Lumie</div>`;}
 function renderStaff(){const box=document.getElementById('stLines');if(!box)return;
   document.getElementById('stDisc').value=stDisc;document.getElementById('stOth').value=stOth;

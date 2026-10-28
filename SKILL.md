@@ -619,3 +619,28 @@ Owner: "เอาแค่ช่อง Package อย่างเดียวพ
 Owner: "ผลต่าง 369000 − 387500 = 18500 มาจากไหน" → it was the GA full price (5 h = 6,500 + 3,000×4) added to ราคาปกติรวม, which also blended the GA's 50 % into "ส่วนลดพนักงาน −64.1 %". Fixed ("แก้เลย"):
 - Summary card (`stUpdate`): ราคาปกติรวม = procedures only (฿369,000) → ส่วนลดพนักงาน % on procedures only (−64.8 % here = 65 % then rounded up 129,150 → 130,000) → **ราคาพนักงาน (หัตถการ)** (shown only when GA > 0) → **💉 ดมยา GA … +฿9,250** → ราคาพนักงานรวม ฿139,250 → cost / DF / Others → CM (unchanged ฿80,085; CM % on the total).
 - Snapshot (`stSnapshot`): `full` = procedures only, `rev` = total incl. GA, new `ga_full`, `ga_rev`. `stEff(p)` = discount on procedures = 1 − (rev − ga_rev) ÷ full, used in 📒 history and both CFO mails; staff price cells add "รวมดมยา GA ฿x" / "incl. anaesthesia THB x" (`stGaNote`). Records saved before this change (full incl. GA, no ga_rev) still read with the old formula.
+
+## 💰 2026-10-28 (8) — Staff tab: DF and Others are charged on the FULL price, the staff discount comes off afterwards
+Owner: "การคำนวน Inventory, DF, Other จะคิดจากราคาเต็มเสมอ คิดเสร็จแล้วค่อยมาหักส่วนลด".
+- `stCalc` (staff tab only): `full = normal price × qty`; **DF % base = full** (or full − material when dfNet), **Others = stOth % × full**; flat DF ฿ / therapist / nurse × qty unchanged; material unchanged (never price-linked). `cm = staff revenue − material − DF − Others` — i.e. the discount is borne entirely by the clinic's margin; the doctor's DF and Others do not shrink with the staff discount.
+- Summary card is now a waterfall: ราคาปกติรวม (ราคาเต็ม) → −ต้นทุนวัสดุ → −DF รวม (คิดจากราคาเต็ม) → −Others % ของราคาเต็ม → **CM ก่อนหักส่วนลด** → −ส่วนลดพนักงาน % → +💉 ดมยา GA (if any) → **Contribution Margin**; info row "ราคาพนักงานรวม (ที่เก็บจริง)" (= procedures + GA). CM % = CM ÷ staff revenue actually collected.
+- Line cards (DF รวม, CM) follow automatically; snapshots store the new df / oth_amt / cm. Records saved before this change keep their old numbers until reopened (📂) and re-saved.
+- Example (owner's screen): ฿279,000, −80 % → ฿56,000, material 8,455, DF 30 %: before CM +฿34,395 (DF/Others on ฿56,000); now DF ฿83,700 + Others ฿27,900 on ฿279,000 → CM before discount ฿158,945 − discount ฿223,000 + GA ฿9,250 = **−฿54,805 (−84.0 % of ฿65,250)**.
+- NOT changed: the promo simulator, Package-Master quotes, history repricing — they still charge DF/Others on the selling price (asked the owner).
+
+## 🔎 2026-10-28 (9) — "ไม่พบใน JO": Odoo pull missed pharmacy withdrawals (JO in Source Document, not External Doc)
+Owner compared the report (JO_Inventory_Detail, e.g. JOHP026050279) with the Odoo pull: the report lists 48 lines / ฿11,818.09, the pull had only the 20 OR lines (WID/ORD-JOB-CA07-2605-0006, ฿8,901.95). The missing 28 lines are the **pharmacy** withdrawals WID/TLH-PHM-2605-0221 / 0227 / 0230.
+### Cause (explored in Odoo, read only; 24HOS has no cost data, BOM is not involved)
+`stock.picking` stores the JO in different fields depending on who withdraws:
+| where | example | value since 2026-01 (outgoing SVL) |
+|---|---|---|
+| `ex_docs` (External Doc) starts with JO — clinics / OR | "JOHP026050279" | ฿318.0 M · 299,767 rows (what the pull took) |
+| **`origin` (Source Document)** — pharmacy PHM; ex_docs = the patient's name | "JOHP026050279/TL26000432/อนนท์/IPD", "…/or/rr/TLH-PHM" | **฿6.05 M · 25,476 rows (missed)** |
+| `ex_docs` with a typo — stray Thai tone mark / lower case | "๋JOSS026060109", "Jocw026060005" | ฿1.73 M · 1,923 rows (missed) |
+| `note` | — | ฿0.11 M · 224 rows (missed) |
+That matches the monthly gap report vs pull (~฿0.6–1.1 M/month). The report's column "พบ JO ในคอลัมน์" = External Doc / External Doc (ซ่อมรหัส) / blank — blank (16,872 rows in the xlsx) is the "ไม่พบใน JO" part = JO found outside External Doc.
+### Fix — `odoo_jo_inventory.py`
+- Domain: `ex_docs ilike 'JO' OR origin ilike 'JO' OR note ilike 'JO'` (+ create_date ≥ since); per picking the JO is taken from ex_docs → origin → note, first match of `JO_RX = JO[A-Z][A-Z0-9]{0,3}?\d{7,10}(?!\d)` (raw text, then upper-cased / HTML-stripped = "(ซ่อมรหัส)"). Patient names, "INT/ORD-JOB-…" and "Joy" do not match.
+- New CSV columns **`พบ JO ในคอลัมน์`** (External Doc / Source Document / Note, + " (ซ่อมรหัส)") and `origin`.
+- Verified in Odoo: JOHP026050279 → **48 lines, ฿11,818.09 = the report exactly**.
+- Needs `.\RUN.bat odoo` to re-pull; jo_latest / pkg_jo / staff costs then include pharmacy drugs (surgery JOs rise most).
