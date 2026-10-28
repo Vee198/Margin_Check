@@ -2023,3 +2023,8 @@ Owner: "เอาแค่ช่อง Package อย่างเดียวพ
 - `#stPkgSearch` takes the whole first row of the control bar (`flex:1 1 100%`), the Discount / Others / ปัดขึ้น / ดมยา GA / buttons wrap to the next row.
 - Dropdown `#stPkgSug`: each result is two lines and WRAPS (no ellipsis) — full package name, then id · price · type · 🎯 score % ทุน ฿; list height 460 px. CSS next to `#ovSug`.
 - Checked in Chromium (standalone build): "จมูก open ซี่โครง" shows the full (PR)/(RV) names with prices and scores.
+
+## 💉 2026-10-28 (7) — GA ดมยา no longer inside "ราคาปกติรวม" / the discount %
+Owner: "ผลต่าง 369000 − 387500 = 18500 มาจากไหน" → it was the GA full price (5 h = 6,500 + 3,000×4) added to ราคาปกติรวม, which also blended the GA's 50 % into "ส่วนลดพนักงาน −64.1 %". Fixed ("แก้เลย"):
+- Summary card (`stUpdate`): ราคาปกติรวม = procedures only (฿369,000) → ส่วนลดพนักงาน % on procedures only (−64.8 % here = 65 % then rounded up 129,150 → 130,000) → **ราคาพนักงาน (หัตถการ)** (shown only when GA > 0) → **💉 ดมยา GA … +฿9,250** → ราคาพนักงานรวม ฿139,250 → cost / DF / Others → CM (unchanged ฿80,085; CM % on the total).
+- Snapshot (`stSnapshot`): `full` = procedures only, `rev` = total incl. GA, new `ga_full`, `ga_rev`. `stEff(p)` = discount on procedures = 1 − (rev − ga_rev) ÷ full, used in 📒 history and both CFO mails; staff price cells add "รวมดมยา GA ฿x" / "incl. anaesthesia THB x" (`stGaNote`). Records saved before this change (full incl. GA, no ga_rev) still read with the old formula.
