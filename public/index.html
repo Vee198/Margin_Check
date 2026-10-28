@@ -941,6 +941,8 @@ async function boot(){
   Object.entries(PIN_PO).forEach(([c,v])=>{const r=Object.assign({},PURCH.prices[c]||{});Object.assign(r,{ex:v.ex,ex_avg:v.ex,ex_max:v.ex,ex_mode:v.ex,incl:v.incl,incl_avg:v.incl,incl_max:v.incl,incl_mode:v.incl,ref:v.po,refs:[v.po],pinned:true});PURCH.prices[c]=r;PURCH.n=Object.keys(PURCH.prices).length;});
   try{const hasPO=!!(PURCH&&PURCH.n),ok=['act','avg','avgp','mode','max','min','std','po'],sv=localStorage.getItem('slc_basis');
     basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
+  if(window.JOLATEST_DATA)JOLAT=window.JOLATEST_DATA;
+  else{try{const q=await fetch('./jo_latest.json');if(q.ok)JOLAT=await q.json();}catch(e){JOLAT=null;}}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
   else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=await q.json();}catch(e){JOSTAT=null;}}
   if(window.MASTERPKG_DATA)MPK=window.MASTERPKG_DATA;
@@ -1035,7 +1037,23 @@ function joPriceInfo(s){
   if(pr==null&&s.price>0){pr=s.price;n=s.n_jo||0;}
   const ps=s.price_stats||null;
   return {price:pr,year:yr,n,med:ps?ps.median:null,p10:ps?ps.p10:null,p90:ps?ps.p90:null,min:ps?ps.min:null,max:ps?ps.max:null,odoo:s.odoo_list_price>0?s.odoo_list_price:null};}
-function joPriceBoxHTML(s){const i=joPriceInfo(s);if(!i||(i.price==null&&i.odoo==null))return `<div class="hint" style="margin:2px 0 6px">💰 ไม่มีราคาขายใน JO / Odoo สำหรับหัตถการนี้</div>`;
+/* 🧾 latest JO + its INV cost (2026-10-28, owner: "ขอเลข JO ล่าสุด … JO นี้มีต้นทุน INV เท่าไร"). build_jo_latest.py → jo_latest.json
+   {meta:{rev_last,inv_last}, svc:{sid:{last:{jo,d,br,u,p,ns}, inv:{jo,d,br,u,ns,solo,cost,n,items[[code,name,qty,val]]}, n_inv:[solo,all]}}}.
+   last = newest Revones JO of the service; inv = newest JO that has a material withdrawal (Odoo pull data/odoo/jo_inventory.csv, else the xlsx) (prefers a JO where this is the only
+   service, so the materials are all its own). INV cost = Σ value of every material drawn on that JO. */
+const dmyD=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+function joLatestHTML(s){if(!JOLAT||!JOLAT.svc||!s)return '';const r=JOLAT.svc[s.service_id];if(!r)return '';const L=r.last,I=r.inv,M=JOLAT.meta||{};
+  let h=`<div style="margin:-2px 0 8px;padding:6px 10px;border:1px dashed var(--hair);border-radius:10px;font-size:12.5px">`;
+  if(L)h+=`🧾 <b>JO ล่าสุด ${esc(L.jo)}</b> <span class="hint" style="margin:0">(${dmyD(L.d)} · ${esc(L.br)}${L.p!=null?' · ฿'+C2(L.p)+'/หน่วย':''} · ${F2(L.u)} หน่วย${L.ns>1?' · JO นี้มี '+L.ns+' บริการ':''})</span>`;
+  if(I){const per=I.solo&&I.u>0?I.cost/I.u:null;
+    h+=`<div style="margin-top:3px">📦 <b>ต้นทุน INV ${I.jo===(L&&L.jo)?'ของ JO นี้':'จาก '+esc(I.jo)}</b>${I.jo===(L&&L.jo)?'':' <span class="hint" style="margin:0">('+dmyD(I.d)+' · '+esc(I.br)+')</span>'}: <b>฿${C2(I.cost)}</b> <span class="hint" style="margin:0">(${I.n} รายการ · ${F2(I.u)} หน่วย${per!=null?' → ฿'+C2(per)+'/หน่วย':''})</span>
+      ${I.solo?'<span class="tag" style="color:#0d7a5a;border-color:#0d7a5a">JO เดี่ยว</span>':'<span class="tag" style="color:#b07d00;border-color:#b07d00" title="JO นี้มีหลายบริการ ต้นทุนเป็นของทั้ง JO">⚠ JO รวม '+I.ns+' บริการ</span>'}
+      ${I.items&&I.items.length?`<details style="margin-top:2px"><summary class="hint" style="cursor:pointer;margin:0">ดูรายการวัสดุ (สูงสุด 8)</summary><table class="tbl" style="font-size:12px;margin-top:4px"><tbody>${I.items.map(x=>`<tr><td class="l">${esc(x[1])} <span class="hint" style="margin:0">${esc(x[0])}</span></td><td class="tabnum">${F2(x[2])}</td><td class="tabnum">฿${C2(x[3])}</td></tr>`).join('')}</tbody></table></details>`:''}
+      <div class="hint" style="margin:2px 0 0">ที่มา: ${M.inv_src==='Odoo'?'Odoo (ใบเบิก Withdraw → stock valuation) ดึงล่าสุดถึง':'ไฟล์ JO Inventory xlsx (ไม่อัปเดต) ถึง'} ${dmyD(M.inv_last)||'—'}${r.n_inv?' · บริการนี้มี '+r.n_inv[1]+' JO ที่มีต้นทุน (เดี่ยว '+r.n_inv[0]+')':''}${I.jo!==(L&&L.jo)?' · JO ล่าสุดยังไม่มีใบเบิกใน '+(M.inv_src==='Odoo'?'Odoo':'ไฟล์'):''}</div></div>`;}
+  else h+=`<div class="hint" style="margin:3px 0 0">📦 ยังไม่มีใบเบิกวัสดุของบริการนี้ใน ${M.inv_src==='Odoo'?'Odoo':'ไฟล์ JO Inventory'} (ถึง ${dmyD(M.inv_last)||'—'}) — ยังไม่รู้ต้นทุน INV ราย JO</div>`;
+  return h+'</div>';}
+function joPriceBoxHTML(s){return joPriceBoxHTML0(s)+joLatestHTML(s);}
+function joPriceBoxHTML0(s){const i=joPriceInfo(s);if(!i||(i.price==null&&i.odoo==null))return `<div class="hint" style="margin:2px 0 6px">💰 ไม่มีราคาขายใน JO / Odoo สำหรับหัตถการนี้</div>`;
   return `<div style="margin:2px 0 8px;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2);font-size:12.5px">💰 <b>ราคาขาย JO ล่าสุด ${i.price!=null?'฿'+F2(i.price):'—'}</b>${i.year?` <span class="hint" style="margin:0">(ปี ${esc(i.year)} · ${F0(i.n)} JO)</span>`:''}${i.med!=null?` · median ฿${F2(i.med)} · ช่วง ฿${F2(i.p10)}–${F2(i.p90)}`:''}${i.odoo!=null?` · Odoo list ฿${F2(i.odoo)}`:''}</div>`;}
 
 let stItems=[];let stDisc=0,stOth=10,stRound='auto',stWho='',stDoc='',stGA=0;
@@ -3168,7 +3186,7 @@ const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r||!(r.ex>
 const joOf=code=>{const p=(DATA.products||{})[code];return p&&p.latest>0?p.latest:null;};
 /* 2026-10-01 (owner: "ได้ของแถม ของฟรีมา ไม่ relate กับความจริง — ให้เลือก Max, Min, Mode, Average จาก JO หรือ Odoo"):
    JOSTAT = build_jo_stats.py → jo_price_stats.json {code:{min,max,mode,med,avgp,n,nfree}} (paid lines only, value > 0). */
-let JOSTAT=null;
+let JOSTAT=null;let JOLAT=null;
 function priceOfBasis(code,b){const p=(DATA.products||{})[code]||{};const j=(JOSTAT&&JOSTAT[code])||{};
   switch(b){case 'act':return p.latest>0?p.latest:null;case 'avg':return p.avg>0?p.avg:null;case 'avgp':return j.avgp>0?j.avgp:(p.avg>0?p.avg:null);
     case 'mode':return j.mode>0?j.mode:null;case 'med':return j.med>0?j.med:null;case 'max':return (j.max>0?j.max:(p.max>0?p.max:null));

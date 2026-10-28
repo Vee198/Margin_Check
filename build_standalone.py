@@ -34,6 +34,9 @@ masterpkg = open(_mp, encoding="utf-8").read() if os.path.exists(_mp) else "null
 # owner-decided unit costs (build_cost_override.py: cost_override.csv, e.g. Oligio X ฿5.18 from PO2511-0122) — optional
 _co = f"{BASE}/public/cost_override.json"
 costovr = open(_co, encoding="utf-8").read() if os.path.exists(_co) else "null"
+# latest JO per service + INV cost of the newest JO in the JO Inventory file (build_jo_latest.py) — optional
+_jl = f"{BASE}/public/jo_latest.json"
+jolatest = open(_jl, encoding="utf-8").read() if os.path.exists(_jl) else "null"
 
 # vendored PDF libraries (html2canvas + jsPDF) inlined so the double-click file works offline
 libs = ""
@@ -41,7 +44,7 @@ for fn in ("html2canvas.min.js", "jspdf.umd.min.js"):
     fp = f"{BASE}/public/vendor/{fn}"
     if os.path.exists(fp):
         libs += "<script>" + open(fp, encoding="utf-8").read().replace("</script>", "<\\/script>") + "</script>\n"
-inject = libs + "<script>window.MARGIN_DATA=" + data + ";window.MARKET_DATA=" + market + ";window.LUMIE_DATA=" + lumie + ";window.PURCHASE_DATA=" + purchase + ";window.SURGERY_DATA=" + surgery + ";window.JOSTAT_DATA=" + jostat + ";window.COSTOVR_DATA=" + costovr + ";window.MASTERPKG_DATA=" + masterpkg + ";</script>\n<script>"
+inject = libs + "<script>window.MARGIN_DATA=" + data + ";window.MARKET_DATA=" + market + ";window.LUMIE_DATA=" + lumie + ";window.PURCHASE_DATA=" + purchase + ";window.SURGERY_DATA=" + surgery + ";window.JOSTAT_DATA=" + jostat + ";window.COSTOVR_DATA=" + costovr + ";window.MASTERPKG_DATA=" + masterpkg + ";window.JOLATEST_DATA=" + jolatest + ";</script>\n<script>"
 standalone = html.replace("<script>", inject, 1)  # before the FIRST (main) script
 with open(f"{BASE}/dist/SLC_Margin_Studio.html", "w", encoding="utf-8") as f:
     f.write(standalone)
@@ -51,7 +54,7 @@ title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
 style = re.search(r"<style>.*?</style>", html, re.S).group(0)
 body = re.search(r"<body>(.*?)</body>", html, re.S).group(1)
 content = (f"<title>{title}</title>\n{style}\n"
-           f"<script>window.MARGIN_DATA={data};window.MARKET_DATA={market};window.LUMIE_DATA={lumie};window.PURCHASE_DATA={purchase};window.SURGERY_DATA={surgery};window.JOSTAT_DATA={jostat};window.COSTOVR_DATA={costovr};window.MASTERPKG_DATA={masterpkg};</script>\n{body}")
+           f"<script>window.MARGIN_DATA={data};window.MARKET_DATA={market};window.LUMIE_DATA={lumie};window.PURCHASE_DATA={purchase};window.SURGERY_DATA={surgery};window.JOSTAT_DATA={jostat};window.COSTOVR_DATA={costovr};window.MASTERPKG_DATA={masterpkg};window.JOLATEST_DATA={jolatest};</script>\n{body}")
 with open(f"{BASE}/dist/artifact_page.html", "w", encoding="utf-8") as f:
     f.write(content)
 

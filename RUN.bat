@@ -6,6 +6,7 @@ REM                       .\RUN.bat odoo       (pull Odoo product/service master
 REM                       .\RUN.bat discover   (list Odoo models about package/service/bom -> data\odoo\_discovery.txt)
 REM  Also: data\revones\master_package_raw.json -> public\master_package.json (Revones Master Package, active only; see tools\revones_master_package_export.js)
 REM  Also: cost_override.csv -> public\cost_override.json (owner-decided unit cost, e.g. Oligio X PO2511-0122)
+REM  Also: Revones parquet + JO Inventory -> public\jo_latest.json (latest JO per service + INV cost of the newest JO in the inventory file)
 REM  Also: lumie_catalog.csv + lumie_packages.csv -> public\lumie.json (build_lumie.py)
 REM  Reads the 3 files in this folder + the Revones parquet in
 REM  ..\Rental\data\Jo_Master_data.parquet (falls back to the
@@ -23,6 +24,9 @@ if /i "%~1"=="odoo" (
   echo [0b] Pulling confirmed purchase-order lines from Odoo - price per base unit ...
   %PY% odoo_purchase.py
   if errorlevel 1 (echo WARNING: purchase pull failed - using Cost per unit.xlsx if present)
+  echo [0c] Pulling JO material withdrawals + cost from Odoo - replaces the stale JO_Inventory xlsx for jo_latest ...
+  %PY% odoo_jo_inventory.py
+  if errorlevel 1 (echo WARNING: JO inventory pull failed - jo_latest falls back to the JO_Inventory xlsx)
 )
 if /i "%~1"=="discover" (
   %PY% odoo_master.py --discover
@@ -38,6 +42,7 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
 %PY% build_market.py
 %PY% build_lumie.py
 %PY% build_jo_stats.py
+%PY% build_jo_latest.py
 %PY% build_purchase.py
 %PY% build_surgery.py
 %PY% build_cost_override.py
