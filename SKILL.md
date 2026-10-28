@@ -607,3 +607,10 @@ Owner: "Search ราคาจาก Package master ได้ไหมว่า�
 - Cost field = the chosen JO's scaled cost, **editable** (same `matU` field as other lines; blank = back to the JO figure). Snapshots keep `pkg`, `jo`; 📂 เปิด restores them.
 - Tested (browser): LUM จมูก OPEN package at 65 % off → ฿53,000, default cost ฿16,702.53; switching to the 77.8 % JO → ฿4,209.42, CM ฿43,491; snapshot carries pkg + jo.
 - Limits: DF defaults need the component services to exist in margin data (Lumie `[LUM]` packages use SLC ServiceIDs, so they do); PD (product) lines are not costed separately — their material is whatever the JO withdrew.
+
+## 📦 2026-10-28 (6) — Staff tab: Package search only, full width, full names
+Owner: "เอาแค่ช่อง Package อย่างเดียวพอ และเอายาวๆหน่อย มันอ่านไม่หมด เอาให้อ่านครบ".
+- The service search `#stSearch` is hidden (`.sugwrap hidden`; element and its attachSuggest wiring kept so nothing breaks and it can come back by removing `hidden`). Staff lines are now added from **📦 `#stPkgSearch` only**.
+- `#stPkgSearch` takes the whole first row of the control bar (`flex:1 1 100%`), the Discount / Others / ปัดขึ้น / ดมยา GA / buttons wrap to the next row.
+- Dropdown `#stPkgSug`: each result is two lines and WRAPS (no ellipsis) — full package name, then id · price · type · 🎯 score % ทุน ฿; list height 460 px. CSS next to `#ovSug`.
+- Checked in Chromium (standalone build): "จมูก open ซี่โครง" shows the full (PR)/(RV) names with prices and scores.
