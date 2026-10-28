@@ -681,13 +681,17 @@ datalist{color:var(--ink)}
           <div class="fld2" style="width:110px"><label>Others %</label><span class="suf" data-suf="%"><input type="number" id="stOth" value="10" step="any" min="0"></span></div>
           <div class="fld2" style="width:150px"><label title="ปัดราคาพนักงาน/หน่วยขึ้น เช่น 55,384 → 56,000 (อัตโนมัติ: <1k→10, <10k→100, <100k→1,000, ≥100k→10,000)">ปัดขึ้นเป็น</label><select id="stRound"><option value="auto">อัตโนมัติ</option><option value="0">ไม่ปัด</option><option value="10">10</option><option value="100">100</option><option value="500">500</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></div>
           <div class="fld2" style="width:130px"><label title="ค่าดมยา GA: ชม.แรก ฿6,500 + ชม.ถัดไป ฿3,000/ชม. · ราคาพนักงานคิดครึ่งเดียว (หาร 2) · ไม่ดมยาใส่ 0">💉 ดมยา GA (ชม.)</label><input type="number" id="stGA" value="0" step="1" min="0"></div>
-          <button class="btn ghost mini" id="stClear">ล้างรายการ</button>
-          <button class="btn" id="stSaveBtn" title="บันทึกเป็นประวัติราคาพนักงาน (ดูที่แท็บ 📒 ประวัติราคาพนักงาน)">💾 บันทึก</button>
         </div>
-        <div class="hint" id="stCur" style="margin-top:6px"></div>
         <div class="fld2" style="margin-top:8px"><label>👤 รายชื่อพนักงานที่ขอราคา</label><textarea id="stWho" rows="2" placeholder="เช่น สมชาย (HR), สมหญิง (แผนกบัญชี) — พิมพ์ได้หลายชื่อ" style="width:100%;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface)"></textarea></div>
         <div class="fld2" style="margin-top:8px"><label>🩺 ชื่อแพทย์</label><input type="text" id="stDoc" placeholder="เช่น นพ.สมชาย — แพทย์ผู้ทำหัตถการ (ไม่ใส่ก็ได้)" style="width:100%;border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface)"></div>
         <div id="stLines" style="margin-top:10px"></div>
+        <div style="border-top:1px solid var(--hair);margin-top:14px;padding-top:12px">
+        <div class="toolbar">
+          <div class="tb-left"><span class="tag" id="stCur" title="รหัสรายการในประวัติราคาพนักงาน (ออกเมื่อบันทึก)" hidden></span></div>
+          <div class="tb-right">
+            <button class="btn ghost" id="stNewBtn" title="ล้างรายการ ผู้ขอราคา แพทย์ ดมยา แล้วเริ่มรายการใหม่ (จะได้รหัส ST ใหม่ตอนบันทึก)">➕ โปรใหม่</button>
+            <button class="btn ghost" id="stSaveBtn" title="บันทึกลงแท็บ 📒 ประวัติราคาพนักงาน: ถ้าเปิดรายการเดิมมา (📂) จะบันทึกทับรหัสเดิม ไม่งั้นออกรหัส ST ใหม่">💾 บันทึกโปร</button>
+          </div></div></div>
       </div>
       <div class="card"><h2>🧾 สรุปราคาพนักงาน / CM</h2><div id="stTotals"></div></div>
     </div>
@@ -1063,7 +1067,8 @@ function joPriceBoxHTML0(s){const i=joPriceInfo(s);if(!i||(i.price==null&&i.odoo
 let stItems=[];let stDisc=0,stOth=10,stRound='auto',stWho='',stDoc='',stGA=0;
 try{const v=JSON.parse(localStorage.getItem('slc_staff')||'null');if(v){stDisc=+v.disc||0;stOth=v.oth!=null?+v.oth:10;stRound=v.round||'auto';stWho=v.who||'';stDoc=v.doc||'';stGA=+v.ga||0;stItems=Array.isArray(v.items)?v.items.filter(x=>x&&x.id):[];}}catch(e){}
 function stSave(){try{localStorage.setItem('slc_staff',JSON.stringify({disc:stDisc,oth:stOth,round:stRound,who:stWho,doc:stDoc,ga:stGA,items:stItems}));}catch(e){}}
-/* 💉 ดมยา GA (2026-10-28, owner): surgery anaesthesia by the hour — 1st hour ฿6,500, each further hour ฿3,000. Staff price = HALF (÷2: 3,250 + 1,500/hr)
+/* 💉 ดมยา GA — REVISED 2026-10-28 (8): the staff member is NOT charged for anaesthesia; the half price (full ÷ 2) is a COST to the
+   clinic, deducted like material / DF / Others BEFORE the staff discount. stGACalc().pu = that cost. Original note: surgery anaesthesia by the hour — 1st hour ฿6,500, each further hour ฿3,000. Staff price = HALF (÷2: 3,250 + 1,500/hr)
    because only half is charged. Whole hours (rounded up); 0 = no anaesthesia. Not discounted / rounded / Others-ed; no payout cost deducted (CM = price). */
 const GA={first:6500,next:3000,share:50};
 function stGACalc(){const x=+stGA||0;if(!(x>0))return {h:0,full:0,pu:0};const h=Math.max(1,Math.ceil(x-1e-9));const full=GA.first+GA.next*(h-1);return {h,full,pu:full*GA.share/100};}
@@ -1120,16 +1125,19 @@ function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const ga=stGACa
     const x=el.querySelector('[data-o="cm"]');if(x)x.style.color=c.cmp>=.4?'var(--s-cm)':c.cmp>=.2?'#b07d00':'var(--crit)';});
   const q=document.getElementById('stTotals');if(!q)return;
   if(!stItems.length&&!ga.h){q.innerHTML='<div class="muted">เลือกหัตถการจากช่องค้นหาด้านซ้าย</div>';return;}
-  const svcFull=T.full,svcRev=T.rev;   // discount is measured on the procedures only — GA is added AFTER it (owner 2026-10-28)
-  T.rev+=ga.pu;T.cm+=ga.pu;
+  const svcFull=T.full,svcRev=T.rev;   // GA is a cost (not billed to the staff member) — owner 2026-10-28
+  T.cm-=ga.pu;
   const cmp=T.rev?T.cm/T.rev:0;const col=cmp>=.4?'var(--s-cm)':cmp>=.2?'#b07d00':'var(--crit)';
   const row=(l,v,b)=>`<tr><td class="l">${l}</td><td class="tabnum"${b?' style="font-weight:700"':''}>${v}</td></tr>`;
-  q.innerHTML=`<div style="font-size:26px;font-weight:800;color:${col}">฿${F0(T.cm)} <span style="font-size:15px">CM ${(cmp*100).toFixed(1)}%</span></div>
+  const neg=v=>`<span style="color:var(--crit)">−฿${F0(v)}</span>`;   // owner: deducted figures in red
+  q.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div><div class="hint" style="margin:0">Contribution Margin</div><div style="font-size:26px;font-weight:800;color:${col}">฿${F0(T.cm)} <span style="font-size:15px">CM ${(cmp*100).toFixed(1)}%</span></div></div>
+      <div><div class="hint" style="margin:0">ราคาพนักงาน Final (ที่เก็บจริง)</div><div style="font-size:26px;font-weight:800;color:var(--teal)">฿${F0(T.rev)}</div>${svcFull?`<div class="hint" style="margin:0">ลด ${((1-svcRev/svcFull)*100).toFixed(1)}% จาก ฿${F0(svcFull)}</div>`:''}</div></div>
     <table class="tbl" style="margin-top:8px"><tbody>
-    ${row('ราคาปกติรวม (ราคาเต็ม)','฿'+F0(svcFull),1)}${row('ต้นทุนวัสดุ','−฿'+F0(T.mat))}${row('DF รวม (หมอ + Therapist + Nurse) — คิดจากราคาเต็ม','−฿'+F0(T.df))}${row('Others '+F0(stOth)+'% ของราคาเต็ม','−฿'+F0(T.oth))}
-    ${row('CM ก่อนหักส่วนลด','฿'+F0(svcFull-T.mat-T.df-T.oth),1)}${row('ส่วนลดพนักงาน −'+(svcFull?((1-svcRev/svcFull)*100).toFixed(1):0)+'%','−฿'+F0(svcFull-svcRev))}
-    ${ga.h?row('💉 ดมยา GA '+ga.h+' ชม. (฿'+F0(GA.first)+(ga.h>1?' + ฿'+F0(GA.next)+'×'+(ga.h-1):'')+' = ฿'+F0(ga.full)+' ÷2)','+฿'+F0(ga.pu)):''}
-    ${row('Contribution Margin','฿'+F0(T.cm),1)}<tr><td class="l hint" style="margin:0">ราคาพนักงานรวม (ที่เก็บจริง)${ga.h?' = หัตถการ ฿'+F0(svcRev)+' + ดมยา ฿'+F0(ga.pu):''}</td><td class="tabnum hint">฿${F0(T.rev)}</td></tr></tbody></table>
+    ${row('ราคาปกติรวม (ราคาเต็ม)','฿'+F0(svcFull),1)}${row('ต้นทุนวัสดุ',neg(T.mat))}${row('DF รวม (หมอ + Therapist + Nurse) — คิดจากราคาเต็ม',neg(T.df))}${row('Others '+F0(stOth)+'% ของราคาเต็ม',neg(T.oth))}
+    ${ga.h?row('💉 ค่าดมยา GA '+ga.h+' ชม. (฿'+F0(GA.first)+(ga.h>1?' + ฿'+F0(GA.next)+'×'+(ga.h-1):'')+' = ฿'+F0(ga.full)+' ÷2) — ต้นทุน ไม่เก็บพนักงาน',neg(ga.pu)):''}
+    ${row('CM ก่อนหักส่วนลด','฿'+F0(svcFull-T.mat-T.df-T.oth-ga.pu),1)}${row('ส่วนลดพนักงาน −'+(svcFull?((1-svcRev/svcFull)*100).toFixed(1):0)+'%',neg(svcFull-svcRev))}
+    ${row('Contribution Margin','<span style="color:'+(T.cm<0?'var(--crit)':'inherit')+'">฿'+F0(T.cm)+'</span>',1)}${row('ราคาพนักงาน Final (ที่เก็บจริง)','฿'+F0(T.rev),1)}</tbody></table>
     ${stWho.trim()?`<div class="hint" style="margin-top:6px">👤 ผู้ขอราคา: <b style="color:var(--ink)">${esc(stWho.trim())}</b></div>`:''}${stDoc.trim()?`<div class="hint" style="margin-top:4px">🩺 แพทย์: <b style="color:var(--ink)">${esc(stDoc.trim())}</b></div>`:''}<div class="hint" style="margin-top:6px">ช่องทางคลินิกเท่านั้น — ไม่คิดค่า TikTok / ค่าแนะนำ / ส่วนแบ่ง Lumie</div>`;}
 function renderStaff(){const box=document.getElementById('stLines');if(!box)return;
   document.getElementById('stDisc').value=stDisc;document.getElementById('stOth').value=stOth;
@@ -1168,7 +1176,7 @@ function initStaff(){
   document.getElementById('stWho').value=stWho;document.getElementById('stWho').oninput=e=>{stWho=e.target.value;stSave();stUpdate();};
   document.getElementById('stGA').value=stGA;document.getElementById('stGA').oninput=e=>{stGA=Math.max(0,+e.target.value||0);stSave();stUpdate();};
   document.getElementById('stDoc').value=stDoc;document.getElementById('stDoc').oninput=e=>{stDoc=e.target.value;stSave();stUpdate();};
-  document.getElementById('stClear').onclick=()=>{stItems=[];stGA=0;document.getElementById('stGA').value=0;stSave();renderStaff();};
+  const nb=document.getElementById('stNewBtn');if(nb)nb.onclick=stNewRecord;
   renderStaff();}
 
 
@@ -1183,20 +1191,24 @@ const stBy=()=>{try{return localStorage.getItem('slc_cmt_by')||'Veerachai';}catc
 function stSnapshot(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const items=[];
   stItems.forEach(it=>{const c=stCalc(it);if(!c)return;T.full+=c.full;T.rev+=c.rev;T.mat+=c.mat;T.df+=c.df;T.oth+=c.oth;T.cm+=c.cm;
     items.push({id:it.id,pkg:it.pkg||undefined,jo:it.pkg?((c.md.jo&&c.md.jo.jo)||null):undefined,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu,matU:(it.matU!=null&&it.matU!=='')?+it.matU:null,matUsed:Math.round(c.matU*100)/100,matSrc:(it.matU!=null&&it.matU!=='')?'แก้เอง':c.md.src});});
-  const g=stGACalc();if(g.h){T.rev+=g.pu;T.cm+=g.pu;T.ga_full=g.full;T.ga_rev=g.pu;items.push({id:'GA',ga:true,name:'ดมยา GA '+g.h+' ชม.',qty:1,pn:g.full,disc:100-GA.share,pu:g.pu});}
-  return {who:stWho.trim(),doc:stDoc.trim(),ga:+stGA||0,disc:stDisc,oth:stOth,round:stRound,items,full:T.full,rev:T.rev,ga_full:T.ga_full||0,ga_rev:T.ga_rev||0,mat:T.mat,df:T.df,oth_amt:T.oth,cm:T.cm,cmp:T.rev?T.cm/T.rev:0};}
+  const g=stGACalc();if(g.h){T.cm-=g.pu;T.ga_full=g.full;T.ga_cost=g.pu;items.push({id:'GA',ga:true,name:'ค่าดมยา GA '+g.h+' ชม. (ต้นทุน ฿'+F0(g.pu)+')',qty:1,pn:g.full,disc:100,pu:0,cost:g.pu});}
+  return {who:stWho.trim(),doc:stDoc.trim(),ga:+stGA||0,disc:stDisc,oth:stOth,round:stRound,items,full:T.full,rev:T.rev,ga_full:T.ga_full||0,ga_rev:0,ga_cost:T.ga_cost||0,mat:T.mat,df:T.df,oth_amt:T.oth,cm:T.cm,cmp:T.rev?T.cm/T.rev:0};}
 /* discount % of a saved staff-price record on the PROCEDURES only (GA ดมยา is added after the discount, never inside it) */
 const stEff=p=>p.full?((1-((p.rev||0)-(p.ga_rev||0))/p.full)*100).toFixed(1):'0';
 const stGaNote=(p,html)=>p.ga_rev?(html?'<div class="hint" style="margin:0">รวมดมยา GA ฿'+F0(p.ga_rev)+'</div>':' (incl. anaesthesia THB '+F0(p.ga_rev)+')'):'';
 function stNextId(){let n=0;STLOG.forEach(p=>{const m=/^ST-(\d+)$/.exec(p.id);if(m)n=Math.max(n,+m[1]);});return 'ST-'+String(n+1).padStart(4,'0');}
-function stSaveHist(){if(!stItems.length&&!(+stGA>0)){toast('ยังไม่มีรายการให้บันทึก');return;}
+function stSaveHist(){if(!stItems.length){toast('ยังไม่มีรายการให้บันทึก');return;}
   const snap=stSnapshot(),now=new Date().toISOString(),by=stBy();let p=curStId&&STLOG.find(x=>x.id===curStId);
   if(p){Object.assign(p,snap,{upd:now,updBy:by});toast('💾 บันทึกทับ '+p.id+' แล้ว · '+fmtDT(now));}
   else{p=Object.assign({id:stNextId(),at:now,by,status:'ร่าง',statusAt:now,statusBy:by,statusLog:[],comments:[]},snap);STLOG.unshift(p);curStId=p.id;toast('💾 บันทึก '+p.id+' แล้ว · ดูที่แท็บ 📒 ประวัติราคาพนักงาน');}
   stLogSave();stCurLabel();renderStLog();}
 function stCurLabel(){const el=document.getElementById('stCur');if(!el)return;
-  el.innerHTML=curStId?`กำลังแก้ <b>${esc(curStId)}</b> — กด 💾 = บันทึกทับ · <a href="#" id="stNew">🆕 เริ่มรายการใหม่</a>`:'รายการใหม่ (ยังไม่บันทึก)';
-  const a=document.getElementById('stNew');if(a)a.onclick=e=>{e.preventDefault();curStId=null;stItems=[];stWho='';stDoc='';stGA=0;stSave();document.getElementById('stWho').value='';document.getElementById('stDoc').value='';document.getElementById('stGA').value=0;renderStaff();stCurLabel();};}
+  el.hidden=!curStId;el.innerHTML=curStId?'✎ กำลังแก้ '+esc(curStId)+' <a href="#" id="stDetach" title="แยกออก — บันทึกครั้งหน้าจะได้รหัสใหม่" style="text-decoration:none">✕</a>':'';
+  const a=document.getElementById('stDetach');if(a)a.onclick=e=>{e.preventDefault();curStId=null;stCurLabel();};}
+/* ➕ โปรใหม่ (2026-10-28, replaces "ล้างรายการ" + the "🆕 เริ่มรายการใหม่" link) */
+function stNewRecord(){curStId=null;stItems=[];stWho='';stDoc='';stGA=0;stSave();
+  ['stWho','stDoc'].forEach(k=>{const e=document.getElementById(k);if(e)e.value='';});const g=document.getElementById('stGA');if(g)g.value=0;
+  renderStaff();stCurLabel();toast('เริ่มรายการใหม่แล้ว');}
 function stOpen(id){const p=STLOG.find(x=>x.id===id);if(!p)return;
   stItems=(p.items||[]).filter(i=>i.pkg?mpkById(i.pkg):byId(i.id)).map(i=>({id:i.id,pkg:i.pkg||undefined,jo:i.jo||null,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur,matU:i.matU!=null?i.matU:null}));
   stDisc=p.disc||0;stOth=p.oth!=null?p.oth:10;stRound=p.round||'auto';stWho=p.who||'';stDoc=p.doc||'';stGA=+p.ga||0;curStId=id;stSave();
