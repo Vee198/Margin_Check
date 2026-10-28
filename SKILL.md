@@ -581,3 +581,12 @@ NO report carries material cost. `Service Boms Detail` (ServiceBomsDetailReportB
 - Examples (xlsx run): HHT0103004 latest JO JOSS026100613 (26/10, not yet withdrawn) → INV from JOSS026070669 solo ฿5,949.09 (punch needle 4,391.78); SFN0101010 latest JOHP026100659 (23/10) — Odoo already has ฿10,142.44 for it (29 lines), the xlsx stops at JOHP026070930 (13-service JO). Surgery JOs bundle OR/anaesthesia → usually "JO รวม".
 ### Not done (asked the owner)
 The WHOLE cost pipeline (`jo_io.read_jo` → cost_engine act/avg bases, bom_gap observed BOM, build_jo_stats, years.cost) still reads the xlsx. Pointing `jo_io` at `data/odoo/jo_inventory.csv` would make every JO-based cost fresh, but it moves all JO bases at once (anchors Oligio X 3.50 · Ulthera 35.52 · Dysport 13.02 must be re-checked after) — owner's call.
+
+## ✏️ 2026-10-28 (4) — Staff tab: ต้นทุนวัสดุ/หน่วย = latest-JO INV cost, editable
+Owner: "ได้ข้อมูล JO ล่าสุดแล้ว ได้เลขต้นทุนแล้ว ก็ใส่เลขในช่องต้นทุนเลย แต่ขอแบบแก้ได้หน่อยนะ เผื่อมีอะไรแปลกๆโผล่มา".
+- The read-only "ต้นทุนวัสดุ" box on each 👥 staff-price line is now an input **ต้นทุนวัสดุ/หน่วย ฿** (`data-stf="matU"`, per line `it.matU`).
+- Default = **`stMatDefault(s)`**: `jo_latest.json` inv cost ÷ units of the service on that JO (the 📦 figure above it, Odoo when pulled) — even when the JO is mixed (e.g. SFN0101010 JOHP026100659 ฿10,142.44, JO รวม 11 บริการ; the hint says so); no JO data → the old BOM/JO basis `effCost`. Hint under the field: "ค่าเริ่มต้น ฿x · <source> · รวม ฿(× qty)".
+- Typing a number overrides it (tag **แก้เอง**); clearing the field returns to the default (re-render on `change`). Material total = matU × qty → CM.
+- Snapshots (💾 history) store `matU` (null = default), `matUsed`, `matSrc`; 📂 เปิด restores `matU`.
+- Simulator tab cost is unchanged (still the BOM basis); only the staff tab uses the latest-JO cost.
+- Tested (browser): SFN0101010 ฿68,000 −65 % → ฿24,000, DF 30 %: default ฿10,142.44 → CM ฿4,258 (17.7 %); typed 9,000 → CM ฿5,400 (22.5 %); cleared → back to 10,142.44.

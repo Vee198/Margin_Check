@@ -1066,14 +1066,20 @@ function stGACalc(){const x=+stGA||0;if(!(x>0))return {h:0,full:0,pu:0};const h=
 function stStep(v){return stRound==='auto'?(v<1000?10:v<10000?100:v<100000?1000:10000):(+stRound||0);}
 function stRoundUp(v){const st=stStep(v);return st>0?Math.ceil(v/st-1e-9)*st:v;}
 function stDefaults(s){const fd=feeDefaults(s);return {dfPct:+fd.dfPct||0,dfBaht:+fd.baht||0,thr:+fd.therapist||0,nur:+fd.nurse||0,dfNet:!!fd.dfNet};}
+/* ต้นทุนวัสดุ/หน่วย in the staff tab (2026-10-28, owner: "ได้เลขต้นทุนแล้ว ใส่เลขในช่องต้นทุนเลย แต่ขอแบบแก้ได้"):
+   default = INV cost of the latest JO with a withdrawal (jo_latest.json, Odoo) ÷ units of this service on that JO; no JO data → BOM/JO
+   basis (effCost). The field is editable: a typed value is kept per line (it.matU), blank = back to the default. */
+function stMatDefault(s){const r=JOLAT&&JOLAT.svc&&JOLAT.svc[s.service_id],I=r&&r.inv;
+  if(I&&I.cost>0&&I.u>0)return {v:I.cost/I.u,src:'JO '+I.jo+(I.solo?'':' (รวม '+I.ns+' บริการ)')};
+  return {v:effCost({id:s.service_id,qty:1,premium:0,baseOverride:null}),src:'BOM/JO เดิม'};}
 function stCalc(it){const s=byId(it.id);if(!s)return null;const fd=stDefaults(s);const info=joPriceInfo(s);
   const pn=it.pn!=null?+it.pn:(info&&info.price>0?info.price:svcPrice(s));const d=it.disc!=null?+it.disc:stDisc;
   const dfPct=it.dfPct!=null?+it.dfPct:fd.dfPct,dfBaht=it.dfBaht!=null?+it.dfBaht:fd.dfBaht,thr=it.thr!=null?+it.thr:fd.thr,nur=it.nur!=null?+it.nur:fd.nur;
-  const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const mat=effCost({id:it.id,qty:q,premium:0,baseOverride:null})*q;
+  const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const md=stMatDefault(s);const matU=(it.matU!=null&&it.matU!=='')?+it.matU:md.v;const mat=matU*q;
   const base=fd.dfNet?Math.max(rev-mat,0):rev;
   const dfDoc=dfPct/100*base+dfBaht*q,dfThr=thr*q,dfNur=nur*q,df=dfDoc+dfThr+dfNur;
   const oth=stOth/100*rev;const cm=rev-mat-df-oth;
-  return {s,pn,d,pu0,pu,q,rev,full:pn*q,mat,df,dfDoc,dfThr,dfNur,oth,cm,cmp:rev?cm/rev:0,info,dfPct,dfBaht,thr,nur};}
+  return {s,pn,d,pu0,pu,q,rev,full:pn*q,mat,matU,md,df,dfDoc,dfThr,dfNur,oth,cm,cmp:rev?cm/rev:0,info,dfPct,dfBaht,thr,nur};}
 function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const ga=stGACalc();
   const cards=document.querySelectorAll('#stLines [data-sti]');
   cards.forEach(el=>{const it=stItems[+el.dataset.sti];const c=stCalc(it);if(!c)return;
@@ -1106,12 +1112,13 @@ function renderStaff(){const box=document.getElementById('stLines');if(!box)retu
         <div class="fld2"><label title="DF หมอแบบคงที่ ฿/หน่วย (ถ้ามีใน master)">DF หมอ ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.dfBaht}" data-stf="dfBaht" data-i="${i}" step="any" min="0"></span></div>
         <div class="fld2"><label title="DF ทีม Therapist ฿/หน่วย">DF Therapist ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.thr}" data-stf="thr" data-i="${i}" step="any" min="0"></span></div>
         <div class="fld2"><label title="Nurse fee ฿/หน่วย">Nurse Fee ฿/หน่วย</label><span class="suf" data-suf="฿"><input type="number" value="${c.nur}" data-stf="nur" data-i="${i}" step="any" min="0"></span></div>
-        <div class="fld2"><label>ต้นทุนวัสดุ</label><div class="cost" data-o="mat"></div></div>
+        <div class="fld2"><label title="ค่าเริ่มต้น = ต้นทุน INV ของ JO ล่าสุดที่มีใบเบิก (÷ จำนวนหน่วยใน JO) · แก้ได้ · ลบให้ว่าง = กลับไปค่าเริ่มต้น">ต้นทุนวัสดุ/หน่วย ฿ ${it.matU!=null&&it.matU!==''?'<span class="tag" style="color:#b07d00;border-color:#b07d00">แก้เอง</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.matU!=null&&it.matU!==''?it.matU:Math.round(c.md.v*100)/100}" data-stf="matU" data-i="${i}" step="any" min="0" title="ค่าเริ่มต้น ฿${C2(c.md.v)} จาก ${esc(c.md.src)}"></span><div class="hint" style="margin:2px 0 0">ค่าเริ่มต้น ฿${C2(c.md.v)} · ${esc(c.md.src)} · รวม <span data-o="mat"></span></div></div>
         <div class="fld2"><label>DF รวม</label><div class="cost" data-o="df"></div></div>
         <div class="fld2"><label>CM</label><div class="cost" data-o="cm" style="font-weight:700"></div></div>
       </div></div>`;}).join(''):'<div class="muted">ยังไม่มีรายการ — พิมพ์ค้นหาหัตถการด้านบน</div>';
   box.querySelectorAll('input[data-stf]').forEach(inp=>inp.oninput=()=>{const it=stItems[+inp.dataset.i];const f=inp.dataset.stf;
     it[f]=(f==='qty')?(+inp.value||0):(inp.value===''?null:+inp.value);stSave();stUpdate();});
+  box.querySelectorAll('input[data-stf=matU]').forEach(inp=>inp.onchange=()=>renderStaff());   // refresh the แก้เอง tag / restore the default when cleared
   box.querySelectorAll('[data-stdel]').forEach(b=>b.onclick=()=>{stItems.splice(+b.dataset.stdel,1);stSave();renderStaff();});
   stUpdate();}
 function initStaff(){
@@ -1138,7 +1145,7 @@ const stLogSave=()=>{try{localStorage.setItem('slc_staff_log',JSON.stringify(STL
 const stBy=()=>{try{return localStorage.getItem('slc_cmt_by')||'Veerachai';}catch(e){return 'Veerachai';}};
 function stSnapshot(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const items=[];
   stItems.forEach(it=>{const c=stCalc(it);if(!c)return;T.full+=c.full;T.rev+=c.rev;T.mat+=c.mat;T.df+=c.df;T.oth+=c.oth;T.cm+=c.cm;
-    items.push({id:it.id,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu});});
+    items.push({id:it.id,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu,matU:(it.matU!=null&&it.matU!=='')?+it.matU:null,matUsed:Math.round(c.matU*100)/100,matSrc:(it.matU!=null&&it.matU!=='')?'แก้เอง':c.md.src});});
   const g=stGACalc();if(g.h){T.full+=g.full;T.rev+=g.pu;T.cm+=g.pu;items.push({id:'GA',ga:true,name:'ดมยา GA '+g.h+' ชม.',qty:1,pn:g.full,disc:100-GA.share,pu:g.pu});}
   return {who:stWho.trim(),doc:stDoc.trim(),ga:+stGA||0,disc:stDisc,oth:stOth,round:stRound,items,full:T.full,rev:T.rev,mat:T.mat,df:T.df,oth_amt:T.oth,cm:T.cm,cmp:T.rev?T.cm/T.rev:0};}
 function stNextId(){let n=0;STLOG.forEach(p=>{const m=/^ST-(\d+)$/.exec(p.id);if(m)n=Math.max(n,+m[1]);});return 'ST-'+String(n+1).padStart(4,'0');}
@@ -1151,7 +1158,7 @@ function stCurLabel(){const el=document.getElementById('stCur');if(!el)return;
   el.innerHTML=curStId?`กำลังแก้ <b>${esc(curStId)}</b> — กด 💾 = บันทึกทับ · <a href="#" id="stNew">🆕 เริ่มรายการใหม่</a>`:'รายการใหม่ (ยังไม่บันทึก)';
   const a=document.getElementById('stNew');if(a)a.onclick=e=>{e.preventDefault();curStId=null;stItems=[];stWho='';stDoc='';stGA=0;stSave();document.getElementById('stWho').value='';document.getElementById('stDoc').value='';document.getElementById('stGA').value=0;renderStaff();stCurLabel();};}
 function stOpen(id){const p=STLOG.find(x=>x.id===id);if(!p)return;
-  stItems=(p.items||[]).filter(i=>byId(i.id)).map(i=>({id:i.id,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur}));
+  stItems=(p.items||[]).filter(i=>byId(i.id)).map(i=>({id:i.id,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur,matU:i.matU!=null?i.matU:null}));
   stDisc=p.disc||0;stOth=p.oth!=null?p.oth:10;stRound=p.round||'auto';stWho=p.who||'';stDoc=p.doc||'';stGA=+p.ga||0;curStId=id;stSave();
   document.getElementById('stRound').value=stRound;document.getElementById('stWho').value=stWho;document.getElementById('stDoc').value=stDoc;document.getElementById('stGA').value=stGA;renderStaff();stCurLabel();
   document.querySelector('.tab[data-v="staff"]').click();toast('เปิด '+id+' ในแท็บราคาพนักงานแล้ว');}
