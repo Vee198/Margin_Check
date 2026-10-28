@@ -675,6 +675,7 @@ datalist{color:var(--ink)}
         <div class="hint">ราคาปกติ = ราคาขาย JO ล่าสุด (แก้ได้) · ลดให้พนักงานกี่ % ใส่ที่ Discount · ไม่มี TikTok / ค่าแนะนำ / Lumie</div>
         <div class="row" style="margin-top:8px;gap:10px;flex-wrap:wrap;align-items:flex-end">
           <div class="sugwrap" style="flex:1;min-width:260px"><input type="text" id="stSearch" placeholder="➕ ค้นหาหัตถการ เช่น Hair Transplant, Botox, Filler" autocomplete="off"><div class="suglist" id="stSug" hidden></div></div>
+          <div class="sugwrap" style="flex:1;min-width:260px"><input type="text" id="stPkgSearch" placeholder="📦 ค้นหา Package Master เช่น จมูก OPEN, Ulthera" autocomplete="off" title="ราคา = Package Master (Revones) · ต้นทุน = JO ที่ Similar score สูงสุด"><div class="suglist" id="stPkgSug" hidden></div></div>
           <div class="fld2" style="width:120px"><label>Discount รวม %</label><span class="suf" data-suf="%"><input type="number" id="stDisc" value="0" step="any" min="0" max="100"></span></div>
           <div class="fld2" style="width:110px"><label>Others %</label><span class="suf" data-suf="%"><input type="number" id="stOth" value="10" step="any" min="0"></span></div>
           <div class="fld2" style="width:150px"><label title="ปัดราคาพนักงาน/หน่วยขึ้น เช่น 55,384 → 56,000 (อัตโนมัติ: <1k→10, <10k→100, <100k→1,000, ≥100k→10,000)">ปัดขึ้นเป็น</label><select id="stRound"><option value="auto">อัตโนมัติ</option><option value="0">ไม่ปัด</option><option value="10">10</option><option value="100">100</option><option value="500">500</option><option value="1000">1,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></div>
@@ -941,6 +942,8 @@ async function boot(){
   Object.entries(PIN_PO).forEach(([c,v])=>{const r=Object.assign({},PURCH.prices[c]||{});Object.assign(r,{ex:v.ex,ex_avg:v.ex,ex_max:v.ex,ex_mode:v.ex,incl:v.incl,incl_avg:v.incl,incl_max:v.incl,incl_mode:v.incl,ref:v.po,refs:[v.po],pinned:true});PURCH.prices[c]=r;PURCH.n=Object.keys(PURCH.prices).length;});
   try{const hasPO=!!(PURCH&&PURCH.n),ok=['act','avg','avgp','mode','max','min','std','po'],sv=localStorage.getItem('slc_basis');
     basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
+  if(window.PKGJO_DATA)PKJ=window.PKGJO_DATA;
+  else{try{const q=await fetch('./pkg_jo.json');if(q.ok)PKJ=await q.json();}catch(e){PKJ=null;}}
   if(window.JOLATEST_DATA)JOLAT=window.JOLATEST_DATA;
   else{try{const q=await fetch('./jo_latest.json');if(q.ok)JOLAT=await q.json();}catch(e){JOLAT=null;}}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
@@ -1072,10 +1075,35 @@ function stDefaults(s){const fd=feeDefaults(s);return {dfPct:+fd.dfPct||0,dfBaht
 function stMatDefault(s){const r=JOLAT&&JOLAT.svc&&JOLAT.svc[s.service_id],I=r&&r.inv;
   if(I&&I.cost>0&&I.u>0)return {v:I.cost/I.u,src:'JO '+I.jo+(I.solo?'':' (รวม '+I.ns+' บริการ)')};
   return {v:effCost({id:s.service_id,qty:1,premium:0,baseOverride:null}),src:'BOM/JO เดิม'};}
-function stCalc(it){const s=byId(it.id);if(!s)return null;const fd=stDefaults(s);const info=joPriceInfo(s);
+/* 📦 Package-Master lines in the staff tab (2026-10-28, owner: "Search ราคาจาก Package master … ต้นทุนเอาจาก JO ที่ Similar score มากที่สุด").
+   item {id:'PKG:<pid>', pkg:<pid>, jo:<chosen JO or null>}. Price = Master Package price (editable). Cost = pkg_jo.json (build_pkg_jo.py):
+   the JO whose service set is most similar (Jaccard of ServiceIDs) and that has a material withdrawal; cost scaled to the package's units;
+   among equally-similar JOs the median-cost one. Any listed JO can be chosen instead (it.jo). DF = Σ component DF at the line prices. */
+const mpkById=id=>{if(!MPK||!MPK.pk)return null;if(!MPK._ix){MPK._ix={};MPK.pk.forEach(p=>MPK._ix[p.id]=p);}return MPK._ix[id]||null;};
+function stSvcOf(it){if(it.pkg){const p=mpkById(it.pkg);return p?{service_id:p.id,service_name:p.name,_pkg:p}:null;}return byId(it.id);}
+function pkgDefaults(p){let pct=0,b=0,thr=0,nur=0;(p.lines||[]).forEach(l=>{if(l[2]!=='SV')return;const s=byId(l[0]);if(!s)return;const fd=stDefaults(s);const q=+l[3]||0;
+    pct+=(fd.dfPct||0)/100*(+l[4]||0);b+=(fd.dfBaht||0)*q;thr+=(fd.thr||0)*q;nur+=(fd.nur||0)*q;});
+  const pr=+p.price||0;return {dfPct:pr?Math.round(pct/pr*10000)/100:0,dfBaht:b,thr,nur,dfNet:false};}
+function pkgJoOpts(p){const r=PKJ&&PKJ.pk&&PKJ.pk[p.id];if(!r)return [];return [Object.assign({best:true},r.best)].concat(r.alt||[]);}
+function pkgMatDefault(it,p){const o=pkgJoOpts(p);if(!o.length)return {v:0,src:'ไม่พบ JO ที่คล้าย — ใส่ต้นทุนเอง',jo:null};
+  const x=(it.jo&&o.find(y=>y.jo===it.jo))||o[0];return {v:+x.cost||0,src:'JO '+x.jo+' · Similar '+x.score+'%',jo:x};}
+function pkgBoxHTML(it,i,p){const r=PKJ&&PKJ.pk&&PKJ.pk[p.id],o=pkgJoOpts(p),cur=(it.jo&&o.find(y=>y.jo===it.jo))||o[0],M=(PKJ&&PKJ.meta)||{};
+  const sv=(p.lines||[]).filter(l=>l[2]==='SV'),pd=(p.lines||[]).filter(l=>l[2]!=='SV');
+  let h=`<div style="margin:2px 0 8px;padding:6px 10px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2);font-size:12.5px">📦 <b>ราคา Package Master ฿${F0(p.price)}</b> <span class="hint" style="margin:0">(${esc(p.type||'')} · ${esc(p.id)}${p.mpl&&p.mpl!==p.price?' · ราคาเต็ม MPL ฿'+F0(p.mpl):''} · ${sv.length} บริการ${pd.length?' + '+pd.length+' สินค้า':''})</span>
+    <details style="margin-top:2px"><summary class="hint" style="cursor:pointer;margin:0">ส่วนประกอบ</summary><table class="tbl" style="font-size:12px;margin-top:4px"><tbody>${(p.lines||[]).map(l=>`<tr><td class="l">${l[2]==='SV'?'':'🛍 '}${esc(l[1])} <span class="hint" style="margin:0">${esc(l[0])}</span>${cur&&l[2]==='SV'&&(cur.miss||[]).includes(l[0])?' <span class="tag" style="color:var(--crit);border-color:var(--crit)">ไม่มีใน JO</span>':''}</td><td class="tabnum">${F2(l[3])} ${esc(l[6]||'')}</td><td class="tabnum">฿${F0(l[4])}</td></tr>`).join('')}</tbody></table></details></div>`;
+  if(!o.length)return h+`<div class="hint" style="margin:-4px 0 8px;color:var(--crit)">🎯 ไม่พบ JO ที่มีบริการตรงกับ Package นี้และมีใบเบิกวัสดุ — ใส่ต้นทุนเองในช่องต้นทุนวัสดุ</div>`;
+  const b=r.best,sc=cur.score,col=sc>=99.9?'#0d7a5a':sc>=50?'#b07d00':'var(--crit)';
+  h+=`<div style="margin:-2px 0 8px;padding:6px 10px;border:1px dashed var(--hair);border-radius:10px;font-size:12.5px">🎯 <b>JO ที่คล้ายที่สุด</b> <select data-stjo="${i}" style="padding:2px 6px;font-size:12px">${o.map(x=>`<option value="${esc(x.jo)}"${x.jo===cur.jo?' selected':''}>${esc(x.jo)} · ${x.score}% · ฿${F0(x.cost)}${x.best?' ★':''}</option>`).join('')}</select>
+    <span style="font-weight:700;color:${col}">Similar score ${sc}%</span> <span class="hint" style="margin:0">(ครอบคลุม ${cur.cov}% ของบริการใน Package · ${esc(cur.d||'')}${cur.br?' · '+esc(cur.br):''})</span>
+    <div style="margin-top:2px">📦 ต้นทุน INV ที่ใช้ <b>฿${C2(cur.cost)}</b>${cur.best&&b.k&&b.k!==1?` <span class="hint" style="margin:0">= ต้นทุนทั้ง JO ฿${C2(b.jo_cost)} × ${+(b.k).toFixed(4)} (ปรับตามจำนวนหน่วยใน Package)</span>`:''}</div>
+    ${cur.best?`${(b.miss||[]).length?`<div class="hint" style="margin:2px 0 0;color:var(--crit)">บริการใน Package ที่ JO นี้ไม่มี: ${b.miss.map(x=>esc(x)).join(', ')}</div>`:''}${(b.extra||[]).length?`<div class="hint" style="margin:2px 0 0">JO นี้มีบริการอื่นเพิ่ม ${b.extra.length} รายการ (ต้นทุนรวมของบริการเหล่านั้นด้วย): ${b.extra.map(x=>{const s=byId(x);return esc(s?cut(s.service_name,24):x);}).join(', ')}</div>`:''}
+      ${(b.items||[]).length?`<details style="margin-top:2px"><summary class="hint" style="cursor:pointer;margin:0">วัสดุใน JO (สูงสุด 8)</summary><table class="tbl" style="font-size:12px;margin-top:4px"><tbody>${b.items.map(x=>`<tr><td class="l">${esc(x[1])} <span class="hint" style="margin:0">${esc(x[0])}</span></td><td class="tabnum">${F2(x[2])}</td><td class="tabnum">฿${C2(x[3])}</td></tr>`).join('')}</tbody></table></details>`:''}`:''}
+    <div class="hint" style="margin:2px 0 0">JO ที่คะแนนเท่ากันมี ${r.same} JO (ใช้ตัวที่ต้นทุนอยู่ตรงกลาง ฿${C2(r.med)}) · ค้นจาก ${F0(r.n_cand)} JO · ต้นทุนจาก ${esc(M.inv_src||'')} ถึง ${dmyD(M.inv_last)||'—'}</div></div>`;
+  return h;}
+function stCalc(it){const s=stSvcOf(it);if(!s)return null;const P=s._pkg;const fd=P?pkgDefaults(P):stDefaults(s);const info=P?{price:+P.price||0}:joPriceInfo(s);
   const pn=it.pn!=null?+it.pn:(info&&info.price>0?info.price:svcPrice(s));const d=it.disc!=null?+it.disc:stDisc;
   const dfPct=it.dfPct!=null?+it.dfPct:fd.dfPct,dfBaht=it.dfBaht!=null?+it.dfBaht:fd.dfBaht,thr=it.thr!=null?+it.thr:fd.thr,nur=it.nur!=null?+it.nur:fd.nur;
-  const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const md=stMatDefault(s);const matU=(it.matU!=null&&it.matU!=='')?+it.matU:md.v;const mat=matU*q;
+  const pu0=pn*(1-d/100);const pu=stRoundUp(pu0);const q=+it.qty||0;const rev=pu*q;const md=P?pkgMatDefault(it,P):stMatDefault(s);const matU=(it.matU!=null&&it.matU!=='')?+it.matU:md.v;const mat=matU*q;
   const base=fd.dfNet?Math.max(rev-mat,0):rev;
   const dfDoc=dfPct/100*base+dfBaht*q,dfThr=thr*q,dfNur=nur*q,df=dfDoc+dfThr+dfNur;
   const oth=stOth/100*rev;const cm=rev-mat-df-oth;
@@ -1100,9 +1128,9 @@ function stUpdate(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const ga=stGACa
     ${stWho.trim()?`<div class="hint" style="margin-top:6px">👤 ผู้ขอราคา: <b style="color:var(--ink)">${esc(stWho.trim())}</b></div>`:''}${stDoc.trim()?`<div class="hint" style="margin-top:4px">🩺 แพทย์: <b style="color:var(--ink)">${esc(stDoc.trim())}</b></div>`:''}<div class="hint" style="margin-top:6px">ช่องทางคลินิกเท่านั้น — ไม่คิดค่า TikTok / ค่าแนะนำ / ส่วนแบ่ง Lumie</div>`;}
 function renderStaff(){const box=document.getElementById('stLines');if(!box)return;
   document.getElementById('stDisc').value=stDisc;document.getElementById('stOth').value=stOth;
-  box.innerHTML=stItems.length?stItems.map((it,i)=>{const s=byId(it.id);if(!s)return '';const c=stCalc(it);
+  box.innerHTML=stItems.length?stItems.map((it,i)=>{const s=stSvcOf(it);if(!s)return '';const c=stCalc(it);
     return `<div class="svcard" data-sti="${i}"><div class="top"><div class="nm">${esc(s.service_name)} <span class="tag" style="font-weight:400">· ${esc(s.service_id)}</span></div><div class="acts"><button class="btn ghost mini" data-stdel="${i}">✕</button></div></div>
-      ${joPriceBoxHTML(s)}
+      ${s._pkg?pkgBoxHTML(it,i,s._pkg):joPriceBoxHTML(s)}
       <div class="fields">
         <div class="fld2"><label>จำนวน</label><input type="number" value="${it.qty}" data-stf="qty" data-i="${i}" step="any" min="0"></div>
         <div class="fld2"><label title="ราคาปกติ/หน่วย — ค่าเริ่มต้น = ราคา JO ล่าสุด แก้ได้">ราคาปกติ/หน่วย ฿</label><input type="number" value="${it.pn!=null?it.pn:Math.round(c.pn*100)/100}" data-stf="pn" data-i="${i}" step="any" min="0"></div>
@@ -1118,13 +1146,17 @@ function renderStaff(){const box=document.getElementById('stLines');if(!box)retu
       </div></div>`;}).join(''):'<div class="muted">ยังไม่มีรายการ — พิมพ์ค้นหาหัตถการด้านบน</div>';
   box.querySelectorAll('input[data-stf]').forEach(inp=>inp.oninput=()=>{const it=stItems[+inp.dataset.i];const f=inp.dataset.stf;
     it[f]=(f==='qty')?(+inp.value||0):(inp.value===''?null:+inp.value);stSave();stUpdate();});
-  box.querySelectorAll('input[data-stf=matU]').forEach(inp=>inp.onchange=()=>renderStaff());   // refresh the แก้เอง tag / restore the default when cleared
+  box.querySelectorAll('input[data-stf=matU]').forEach(inp=>inp.onchange=()=>renderStaff());
+  box.querySelectorAll('select[data-stjo]').forEach(sel=>sel.onchange=()=>{const it=stItems[+sel.dataset.stjo];it.jo=sel.value;it.matU=null;stSave();renderStaff();});   // refresh the แก้เอง tag / restore the default when cleared
   box.querySelectorAll('[data-stdel]').forEach(b=>b.onclick=()=>{stItems.splice(+b.dataset.stdel,1);stSave();renderStaff();});
   stUpdate();}
 function initStaff(){
   const pool=()=>SVC.filter(s=>s.has_bom||s.price>0).map(s=>{const i=joPriceInfo(s);return {key:s.service_id,name:s.service_name,code:s.service_id,alt:(s.machine||'')+' '+coOfSvc(s),
     meta:(i&&i.price!=null?'JO ฿'+F0(i.price):'ไม่มีราคา')+(s.machine&&s.machine!=='(ไม่มี BOM)'?' · '+cut(s.machine,18):''),w:(s.revenue||0)};});
   attachSuggest('stSearch','stSug',pool,key=>{if(byId(key)){stItems.push({id:key,qty:1,pn:null,disc:null});stSave();renderStaff();}document.getElementById('stSearch').value='';});
+  const ppool=()=>((MPK&&MPK.pk)||[]).map(p=>{const r=PKJ&&PKJ.pk&&PKJ.pk[p.id];return {key:p.id,name:p.name,code:p.id,alt:(p.type||'')+' '+(p.grp||''),
+    meta:'฿'+F0(p.price)+' · '+(p.type||'')+(r?' · 🎯 '+r.best.score+'% ทุน ฿'+F0(r.best.cost):' · ไม่มี JO ที่คล้าย'),w:(r?r.best.score:0)+(+p.price||0)/1e9};});
+  if(document.getElementById('stPkgSearch'))attachSuggest('stPkgSearch','stPkgSug',ppool,key=>{if(mpkById(key)){stItems.push({id:'PKG:'+key,pkg:key,jo:null,qty:1,pn:null,disc:null});stSave();renderStaff();}document.getElementById('stPkgSearch').value='';});
   document.getElementById('stDisc').oninput=e=>{stDisc=Math.min(100,Math.max(0,+e.target.value||0));stSave();document.querySelectorAll('#stLines input[data-stf=disc]').forEach(x=>x.placeholder=stDisc);stUpdate();};
   document.getElementById('stOth').oninput=e=>{stOth=Math.max(0,+e.target.value||0);stSave();stUpdate();};
   document.getElementById('stRound').value=stRound;document.getElementById('stRound').onchange=e=>{stRound=e.target.value;stSave();stUpdate();};
@@ -1145,7 +1177,7 @@ const stLogSave=()=>{try{localStorage.setItem('slc_staff_log',JSON.stringify(STL
 const stBy=()=>{try{return localStorage.getItem('slc_cmt_by')||'Veerachai';}catch(e){return 'Veerachai';}};
 function stSnapshot(){const T={full:0,rev:0,mat:0,df:0,oth:0,cm:0};const items=[];
   stItems.forEach(it=>{const c=stCalc(it);if(!c)return;T.full+=c.full;T.rev+=c.rev;T.mat+=c.mat;T.df+=c.df;T.oth+=c.oth;T.cm+=c.cm;
-    items.push({id:it.id,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu,matU:(it.matU!=null&&it.matU!=='')?+it.matU:null,matUsed:Math.round(c.matU*100)/100,matSrc:(it.matU!=null&&it.matU!=='')?'แก้เอง':c.md.src});});
+    items.push({id:it.id,pkg:it.pkg||undefined,jo:it.pkg?((c.md.jo&&c.md.jo.jo)||null):undefined,name:c.s.service_name,qty:c.q,pn:Math.round(c.pn*100)/100,disc:c.d,dfPct:c.dfPct,dfBaht:c.dfBaht,thr:c.thr,nur:c.nur,pu:c.pu,matU:(it.matU!=null&&it.matU!=='')?+it.matU:null,matUsed:Math.round(c.matU*100)/100,matSrc:(it.matU!=null&&it.matU!=='')?'แก้เอง':c.md.src});});
   const g=stGACalc();if(g.h){T.full+=g.full;T.rev+=g.pu;T.cm+=g.pu;items.push({id:'GA',ga:true,name:'ดมยา GA '+g.h+' ชม.',qty:1,pn:g.full,disc:100-GA.share,pu:g.pu});}
   return {who:stWho.trim(),doc:stDoc.trim(),ga:+stGA||0,disc:stDisc,oth:stOth,round:stRound,items,full:T.full,rev:T.rev,mat:T.mat,df:T.df,oth_amt:T.oth,cm:T.cm,cmp:T.rev?T.cm/T.rev:0};}
 function stNextId(){let n=0;STLOG.forEach(p=>{const m=/^ST-(\d+)$/.exec(p.id);if(m)n=Math.max(n,+m[1]);});return 'ST-'+String(n+1).padStart(4,'0');}
@@ -1158,7 +1190,7 @@ function stCurLabel(){const el=document.getElementById('stCur');if(!el)return;
   el.innerHTML=curStId?`กำลังแก้ <b>${esc(curStId)}</b> — กด 💾 = บันทึกทับ · <a href="#" id="stNew">🆕 เริ่มรายการใหม่</a>`:'รายการใหม่ (ยังไม่บันทึก)';
   const a=document.getElementById('stNew');if(a)a.onclick=e=>{e.preventDefault();curStId=null;stItems=[];stWho='';stDoc='';stGA=0;stSave();document.getElementById('stWho').value='';document.getElementById('stDoc').value='';document.getElementById('stGA').value=0;renderStaff();stCurLabel();};}
 function stOpen(id){const p=STLOG.find(x=>x.id===id);if(!p)return;
-  stItems=(p.items||[]).filter(i=>byId(i.id)).map(i=>({id:i.id,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur,matU:i.matU!=null?i.matU:null}));
+  stItems=(p.items||[]).filter(i=>i.pkg?mpkById(i.pkg):byId(i.id)).map(i=>({id:i.id,pkg:i.pkg||undefined,jo:i.jo||null,qty:i.qty,pn:i.pn,disc:i.disc,dfPct:i.dfPct,dfBaht:i.dfBaht,thr:i.thr,nur:i.nur,matU:i.matU!=null?i.matU:null}));
   stDisc=p.disc||0;stOth=p.oth!=null?p.oth:10;stRound=p.round||'auto';stWho=p.who||'';stDoc=p.doc||'';stGA=+p.ga||0;curStId=id;stSave();
   document.getElementById('stRound').value=stRound;document.getElementById('stWho').value=stWho;document.getElementById('stDoc').value=stDoc;document.getElementById('stGA').value=stGA;renderStaff();stCurLabel();
   document.querySelector('.tab[data-v="staff"]').click();toast('เปิด '+id+' ในแท็บราคาพนักงานแล้ว');}
@@ -3193,7 +3225,7 @@ const poOf=code=>{const r=PURCH&&PURCH.prices&&PURCH.prices[code];if(!r||!(r.ex>
 const joOf=code=>{const p=(DATA.products||{})[code];return p&&p.latest>0?p.latest:null;};
 /* 2026-10-01 (owner: "ได้ของแถม ของฟรีมา ไม่ relate กับความจริง — ให้เลือก Max, Min, Mode, Average จาก JO หรือ Odoo"):
    JOSTAT = build_jo_stats.py → jo_price_stats.json {code:{min,max,mode,med,avgp,n,nfree}} (paid lines only, value > 0). */
-let JOSTAT=null;let JOLAT=null;
+let JOSTAT=null;let JOLAT=null;let PKJ=null;
 function priceOfBasis(code,b){const p=(DATA.products||{})[code]||{};const j=(JOSTAT&&JOSTAT[code])||{};
   switch(b){case 'act':return p.latest>0?p.latest:null;case 'avg':return p.avg>0?p.avg:null;case 'avgp':return j.avgp>0?j.avgp:(p.avg>0?p.avg:null);
     case 'mode':return j.mode>0?j.mode:null;case 'med':return j.med>0?j.med:null;case 'max':return (j.max>0?j.max:(p.max>0?p.max:null));

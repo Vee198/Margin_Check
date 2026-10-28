@@ -47,6 +47,7 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
 %PY% build_surgery.py
 %PY% build_cost_override.py
 %PY% build_master_package.py
+%PY% build_pkg_jo.py
 %PY% build_standalone.py
 if errorlevel 1 (echo ERROR: bundle failed & exit /b 1)
 %PY% cost_recheck.py
