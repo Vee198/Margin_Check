@@ -499,7 +499,7 @@ datalist{color:var(--ink)}
           <input type="text" id="promoGrp" list="promoGrpList" placeholder="📦 กล่อง 1 — Package ใหญ่ / แคมเปญ (เช่น CardX VISA Beauty & Wellness 2026–2027) — ทุก Service ใหญ่ที่บันทึกใต้ชื่อนี้จะรวมเป็นภาพรวม Package" title="ชื่อ Package ใหญ่ (= กลุ่มโปร) — Service ใหญ่หลายตัวอยู่ใต้ Package เดียวกัน ระบบรวม CM ให้เป็นภาพรวม Package ในการ์ดผลลัพธ์ และกรองได้ในแท็บประวัติโปร" style="flex:1 1 320px;height:38px" autocomplete="off"><datalist id="promoGrpList"></datalist>
           <select id="promoCo" title="Package นี้เป็นของบริษัทไหน — บันทึกไปกับโปร ใช้กรองในแท็บประวัติโปร และขึ้นบนเมล/PDF" style="padding:6px 8px;font-weight:600;height:38px"></select>
           <select id="revModel" title="Model รายได้: บริษัทเดียว (เดิม) = เงินทั้งหมดเข้าบริษัทเดียว · Model ใหม่ = เงินแบ่ง Lumie / SLC — Lumie รับ % ของราคา และรับผิดชอบค่า TikTok · SLC รับส่วนที่เหลือ และรับผิดชอบต้นทุนวัสดุ, DF, Others" style="padding:6px 8px;height:38px"><option value="single">🏢 Model เดิม — บริษัทเดียว</option><option value="split">🤝 Model ใหม่ — แบ่งรายได้ Lumie / SLC</option></select>
-          <span id="lumieWrap" style="display:none;align-items:center;gap:6px;font-size:12.5px">Lumie <input type="number" id="lumiePct" value="45" min="1" max="90" step="1" style="width:64px;height:38px"> % · SLC <b id="slcPctTxt">55</b>%</span>
+          <span id="lumieWrap" style="display:none;align-items:center;gap:6px;font-size:12.5px"><span id="lblLab">Lumie</span> <input type="number" id="lumiePct" value="45" min="1" max="90" step="1" style="width:64px;height:38px"> % · <span id="lblHouse">SLC</span> <b id="slcPctTxt">55</b>%</span>
           <input type="text" id="promoCat" list="promoCatList" placeholder="ประเภท (เช่น Botox)" title="ประเภท/หมวด — กรองได้ในแท็บประวัติโปร" style="width:170px;height:38px"><datalist id="promoCatList"></datalist>
           <button class="btn" id="addPkg" title="เริ่ม Package ใหญ่ใหม่: ใช้ชื่อ Package/บริษัท/ประเภทที่กรอกไว้ ล้างชื่อ Service ใหญ่ รายการบริการ ราคา และรหัสโปรเดิม">➕ เพิ่ม Package</button>
         </div>
@@ -2086,17 +2086,33 @@ function setSimCat(c){const el=document.getElementById('promoCat');if(el)el.valu
 function fillCatList(){const dl=document.getElementById('promoCatList');if(!dl)return;const cs=[...new Set(promoLog.map(p=>p.cat).filter(Boolean))].sort(HS_COLL.compare);dl.innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');}
 function simCo(){const el=document.getElementById('promoCo');return el&&COMPANIES.includes(el.value)?el.value:COMPANIES[0];}
 function setSimCo(c){const el=document.getElementById('promoCo');if(!el)return;el.value=COMPANIES.includes(c)?c:COMPANIES[0];try{localStorage.setItem(CO_KEY,el.value);}catch(e){}}
+/* 🏠🧪 Lumie House / Lumie Lab (owner 2026-10-30): when the promo's company is Lumie, the two sides of the revenue split are
+   Lumie House (default 55 % — carries inventory/material, DF, Others) and Lumie Lab (45 % — carries the whole platform fee, TikTok etc.).
+   Same maths as the 2026-10-09 split model (Lab = the old "Lumie" side, House = the old "SLC" side) — only names, auto-on and the P&L card differ.
+   Any other company keeps the old wording. */
+const splitNames=co=>co==='Lumie'?{lab:'Lumie Lab',house:'Lumie House',isLumie:true}:{lab:'Lumie',house:'SLC',isLumie:false};
+function autoLumieModel(){
+  const rm=document.getElementById('revModel'),lp=document.getElementById('lumiePct'),oth=document.getElementById('othPct');if(!rm)return;
+  if(simCo()==='Lumie'){
+    if(rm.value!=='split'){rm.dataset.auto='1';setRevModel('split',(+(lp&&lp.value)>0?+lp.value:45));}
+    if(oth&&oth.dataset.lumieAuto!=='1'){oth.dataset.lumieAuto='1';oth.value=10;}   // Others default 10 % (owner 2026-10-30) — still editable
+  }else{
+    if(rm.dataset.auto==='1'){rm.dataset.auto='';setRevModel('single');}
+    if(oth)oth.dataset.lumieAuto='';
+  }
+  renderSim();
+}
 const REVM_KEY='slc_revmodel';
 function setRevModel(m,pct){const el=document.getElementById('revModel'),lp=document.getElementById('lumiePct');if(!el)return;el.value=m==='split'?'split':'single';if(lp&&pct)lp.value=pct;
   try{localStorage.setItem(REVM_KEY,JSON.stringify({m:el.value,pct:+(lp&&lp.value)||45}));}catch(e){}}
 function initRevModel(){const el=document.getElementById('revModel'),lp=document.getElementById('lumiePct');if(!el||el.dataset.wired)return;el.dataset.wired='1';
   try{const o=JSON.parse(localStorage.getItem(REVM_KEY)||'null');if(o){el.value=o.m==='split'?'split':'single';if(o.pct)lp.value=o.pct;}}catch(e){}
-  const go=()=>{try{localStorage.setItem(REVM_KEY,JSON.stringify({m:el.value,pct:+lp.value||45}));}catch(e){}renderSim();};
+  const go=()=>{el.dataset.auto='';try{localStorage.setItem(REVM_KEY,JSON.stringify({m:el.value,pct:+lp.value||45}));}catch(e){}renderSim();};
   el.onchange=go;lp.oninput=go;}
 function initPromoCo(){const el=document.getElementById('promoCo');if(!el||el.options.length)return;
   el.innerHTML=COMPANIES.map(c=>`<option value="${c}">🏢 ${c}</option>`).join('');
   let c=null;try{c=localStorage.getItem(CO_KEY);}catch(e){} setSimCo(c);
-  el.onchange=()=>{setSimCo(el.value);};}
+  el.onchange=()=>{setSimCo(el.value);autoLumieModel();};}
 function normPromo(p){
   if(!p||typeof p!=='object')return null;
   if(!COMPANIES.includes(p.company))p.company=/lumie/i.test(String(p.name||''))?'Lumie':'SLC';
@@ -2811,7 +2827,7 @@ function histCols(tb){
   hcApply(tb);}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='histCwReset'){hcSave({});const tb=document.getElementById('histTable');if(tb&&tb.querySelector('colgroup'))hcApply(tb);toast('รีเซ็ตความกว้างคอลัมน์แล้ว');}});
 function openHistDetail(pid){{const p=promoLog.find(x=>x.id===pid);if(!p)return;
-    document.getElementById('histDetail').innerHTML=`<div class="subcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(p.id)} · ${esc(p.name)} <span class="tag">🏢 ${esc(coOf(p))}</span>${p.cat?' <span class="tag">'+esc(p.cat)+'</span>':''}${p.model==='split'?' <span class="tag" style="color:#1B7F99" title="Model แบ่งรายได้: Lumie '+p.lumiePct+'% (จ่ายค่าแพลตฟอร์ม) · SLC '+(100-p.lumiePct)+'% (วัสดุ/DF/Others) — CM% = ÷ รายได้ SLC">🤝 Lumie '+p.lumiePct+'% / SLC '+(100-p.lumiePct)+'%'+(p.lumieCm!=null?' · Lumie CM ฿'+F0(p.lumieCm):'')+'</span>':''}${p.grp?' <span class="tag">👥 '+esc(p.grp)+'</span>':''}${p.partner?' <span class="tag" title="เงินพันธมิตรจ่ายคืน บวกกลับ CM (ไม่ใช่รายได้)">🤝 '+esc(p.partnerName||'พันธมิตร')+' +฿'+F0(p.partner)+'</span>':''}${p.src==='lumie_packages.csv'?' <span class="tag" title="นำเข้าจาก lumie.json · '+esc(p.source||'')+'">📥 จากไฟล์ Lumie</span>':''}</b><span class="hint">ฐานต้นทุน ${BASIS_LBL[p.basis]||p.basis} · Others ${(p.othp*100).toFixed(1)}% · เป้า CM ${Math.round(p.target*100)}% · v${p.ver||1}</span>
+    document.getElementById('histDetail').innerHTML=`<div class="subcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>${esc(p.id)} · ${esc(p.name)} <span class="tag">🏢 ${esc(coOf(p))}</span>${p.cat?' <span class="tag">'+esc(p.cat)+'</span>':''}${p.model==='split'?' <span class="tag" style="color:#1B7F99" title="Model แบ่งรายได้: '+splitNames(coOf(p)).lab+' '+p.lumiePct+'% (จ่ายค่าแพลตฟอร์ม) · '+splitNames(coOf(p)).house+' '+(100-p.lumiePct)+'% (วัสดุ/DF/Others) — CM% = ÷ รายได้ '+splitNames(coOf(p)).house+'">🤝 '+splitNames(coOf(p)).lab+' '+p.lumiePct+'% / '+splitNames(coOf(p)).house+' '+(100-p.lumiePct)+'%'+(p.lumieCm!=null?' · Lumie CM ฿'+F0(p.lumieCm):'')+'</span>':''}${p.grp?' <span class="tag">👥 '+esc(p.grp)+'</span>':''}${p.partner?' <span class="tag" title="เงินพันธมิตรจ่ายคืน บวกกลับ CM (ไม่ใช่รายได้)">🤝 '+esc(p.partnerName||'พันธมิตร')+' +฿'+F0(p.partner)+'</span>':''}${p.src==='lumie_packages.csv'?' <span class="tag" title="นำเข้าจาก lumie.json · '+esc(p.source||'')+'">📥 จากไฟล์ Lumie</span>':''}</b><span class="hint">ฐานต้นทุน ${BASIS_LBL[p.basis]||p.basis} · Others ${(p.othp*100).toFixed(1)}% · เป้า CM ${Math.round(p.target*100)}% · v${p.ver||1}</span>
       <span class="row" style="gap:6px"><button class="btn mini" data-hopen="${esc(p.id)}">✎ แก้ไขตัวเลขในตัวจำลอง</button></span></div>
       <div class="hint" style="margin-top:4px">แก้ไขได้: ชื่อ (พิมพ์ในตาราง), สถานะ, ช่วงวันที่, โน้ต · ตัวเลข/รายการ → กด "✎ แก้ไขตัวเลขในตัวจำลอง" ปรับแล้วกด 💾 บันทึกโปร จะทับรหัสเดิมเป็น v${(p.ver||1)+1} · ⧉ ทำสำเนา · ✕ ลบ (กด 2 ครั้ง)</div>
       <table style="margin-top:6px"><thead><tr><th class="l">รายการ</th><th>จำนวน</th><th>ครั้ง</th><th>ต้นทุน/หน่วย</th><th>DF %</th><th>DF ฿</th><th>ราคาอ้างอิง/หน่วย</th></tr></thead><tbody>
@@ -3125,7 +3141,7 @@ function buildPrintSheet(){
    <div class="two"><div>${svg}</div>
    <table><tbody>
      <tr><td class="l">ราคาขายแพ็กเกจ</td><td>฿${F0(L.price)}</td><td>100%</td></tr>
-     ${L.split?`<tr><td class="l">− ส่วนแบ่ง Lumie ${(L.split*100).toFixed(0)}% (Lumie รับผิดชอบค่าแพลตฟอร์ม)</td><td>−฿${F0(L.lumieRev)}</td><td>${pct(L.lumieRev)}</td></tr><tr><td class="l"><b>= รายได้ SLC ${(L.K*100).toFixed(0)}%</b></td><td><b>฿${F0(L.slcRev)}</b></td><td>${(L.K*100).toFixed(0)}%</td></tr>`:''}
+     ${L.split?`<tr><td class="l">− ส่วนแบ่ง ${(L.nm||splitNames('SLC')).lab} ${(L.split*100).toFixed(0)}% (${(L.nm||splitNames('SLC')).lab} รับผิดชอบค่าแพลตฟอร์ม)</td><td>−฿${F0(L.lumieRev)}</td><td>${pct(L.lumieRev)}</td></tr><tr><td class="l"><b>= รายได้ ${(L.nm||splitNames('SLC')).house} ${(L.K*100).toFixed(0)}%</b></td><td><b>฿${F0(L.slcRev)}</b></td><td>${(L.K*100).toFixed(0)}%</td></tr>`:''}
      <tr><td class="l">− ต้นทุนวัสดุ (จำนวน × ต้นทุน/หน่วย จาก JO)</td><td>−฿${F0(L.matPure)}</td><td>${pct(L.matPure)}</td></tr>
      ${L.rows.length>1?L.rows.map((r,i)=>`<tr><td class="l" style="padding-left:18px;color:#567">· ต้นทุน − ${String.fromCharCode(65+i)} ${esc(cut(r.s.service_name,30))} (${(r.sess>0&&r.visits!==r.qty)?F2(r.qty)+'×'+F2(r.unitC)+' + ของใช้ '+F2(r.sess)+'×'+F2(r.visits)+' ครั้ง':F2(r.qty)+'×'+F2(r.uc)})</td><td>−฿${F0(r.linePure)}</td><td>${pct(r.linePure)}</td></tr>`).join(''):''}
      <tr><td class="l">− Doctor Fee (ราย service)</td><td>−฿${F0(L.df)}</td><td>${pct(L.df)}</td></tr>
@@ -3363,7 +3379,7 @@ const feeDefaults0=s=>{
       const real=(s.fee_df_opts||[]).filter(o=>o.max_ok&&!(o.key==='machine'&&/default/.test(o.lbl||'')));
       if(real.length){const o=real.reduce((a,b)=>b.amt>a.amt?b:a);dfPct=+o.pct||0;baht+=(+o.baht||0);ruleSrc='DF:'+o.src+' (สูงสุด)';parts.push('DF '+dfVal(o)+' — '+o.lbl);}
       else if(isSurgery(s)){dfPct=SURGERY_DF_PCT;ruleSrc='กฎผ่าตัด '+SURGERY_DF_PCT+'%';parts.push('DF '+SURGERY_DF_PCT+'% (กฎหัตถการผ่าตัด — ไม่มี DF จาก master)');}
-      else dfPct=12; } }
+      else dfPct=(s.company==='Lumie'?8:12); } }   // Lumie default DF 8 % (owner 2026-10-30) — only when the Lumie file has no DF for the service
   const pct=dfPct+comPct;
   const rowNet=feeRow(s.machine);const dfNet=s.fee_level==='service'?!!s.fee_df_net:(rowNet?String(rowNet.df_net||'').toUpperCase()==='Y':!!s.fee_df_net);
   const srcLbl=ruleSrc||(s.fee_source||'default').replace('DFmaster:','master:');
@@ -4126,6 +4142,28 @@ function initPartner(){const b=document.getElementById('partnerBaht'),n=document
   document.getElementById('partnerDisc').onclick=()=>{const v=normalPrice()-(+document.getElementById('pkgPrice').value||0);if(v<=0){toast('ราคาแพ็กเกจไม่ต่ำกว่าราคาปกติ — ไม่มีส่วนลดให้คืน');return;}b.value=Math.round(v);renderSim();};
   document.getElementById('partnerClear').onclick=()=>{setPartner(0,'');renderSim();};
   fillPartnerList();}
+/* 🏠🧪 P&L card for company = Lumie (owner 2026-10-30, the "Yvior - Lumie" sheet): House | Lab side by side.
+   House = K×price − inventory − DF − Others (+ partner) ; Lab = s×price − platform fee lines. CM% of each side is on ITS OWN revenue;
+   "CM เฉลี่ย" = plain average of the two CM% (owner's choice, matches his sheet: (2%+42%)/2 = 22 %). Numbers come from renderSim (single source). */
+function lumieSplitCard(x){
+  const pc=(v,b)=>b>0?(v/b*100).toFixed(0)+'%':'—', cl=v=>v>=0?'cm-good':'cm-bad';
+  const labCmp=x.lumieRev>0?x.lumieCm/x.lumieRev:0, avg=(x.cmp+labCmp)/2, costH=x.matPure+x.df+x.others-(x.partner||0), costL=x.ttFee;
+  const R=(l,v,sub,b)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0${sub?';padding-left:12px;font-style:italic;color:var(--ink-2)':''}${b?';font-weight:700':''}"><span>${l}</span><span class="tabnum">${v}</span></div>`;
+  const hLines=R('− Inventory (วัสดุ)','฿'+F0(x.matPure),1)+R('− DF','฿'+F0(x.df)+' · '+pc(x.df,x.price)+' ของราคาเต็ม',1)+R('− Others ('+(x.othp*100).toFixed(0)+'%)','฿'+F0(x.others),1)+(x.partner?R('+ พันธมิตรจ่ายคืน','฿'+F0(x.partner),1):'');
+  const lLines=x.tt&&x.tt.lines&&x.tt.lines.length?x.tt.lines.map(l=>R('− '+esc(l.label),'฿'+F0(l.amt)+(l.txt?' · '+esc(l.txt):''),1)).join(''):R('<span class="hint" style="margin:0">ยังไม่ได้เลือกช่องทาง TikTok — Lab ไม่มีต้นทุน</span>','',1);
+  const box='border:1px solid var(--hair);border-radius:10px;padding:8px 10px;background:#fff';
+  return `<div class="hint" style="padding:10px 12px;border-radius:12px;background:#eef6f9;border:1px solid #d9e8ee;line-height:1.55;color:var(--ink)">
+    <div style="display:flex;justify-content:space-between;font-weight:700"><span>🏠🧪 Lumie — แบ่งรายได้ House / Lab</span><span>Revenue ฿${F0(x.price)}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin-top:8px">
+      <div style="${box}">${R('<b>Revenue — Lumie House</b> '+(x.K*100).toFixed(0)+'%','<b>฿'+F0(x.slcRev)+'</b>')}
+        ${R('Cost','฿'+F0(costH),0,1)}${hLines}
+        <div style="border-top:1px solid var(--hair);margin-top:4px;padding-top:4px">${R('Contribution Margin <b>'+pc(x.cm,x.slcRev)+'</b>','<b class="'+cl(x.cm)+'">฿'+F0(x.cm)+'</b>')}</div></div>
+      <div style="${box}">${R('<b>Revenue — Lumie Lab</b> '+(x.split*100).toFixed(0)+'%','<b>฿'+F0(x.lumieRev)+'</b>')}
+        ${R('Cost (Platform)','฿'+F0(costL),0,1)}${lLines}
+        <div style="border-top:1px solid var(--hair);margin-top:4px;padding-top:4px">${R('Contribution Margin <b>'+pc(x.lumieCm,x.lumieRev)+'</b>','<b class="'+cl(x.lumieCm)+'">฿'+F0(x.lumieCm)+'</b>')}</div></div>
+    </div>
+    <div style="margin-top:8px;padding:6px 10px;border-radius:8px;background:#fde4d6;display:flex;justify-content:space-between;font-weight:700" title="เฉลี่ยตรงๆ ของ CM% สองฝั่ง = (House ${(x.cmp*100).toFixed(1)}% + Lab ${(labCmp*100).toFixed(1)}%) ÷ 2 — ไม่ถ่วงน้ำหนักด้วยรายได้ (ตามชีตของเจ้าของ)"><span>Contribution Margin เฉลี่ย</span><span>${(avg*100).toFixed(0)}% <span style="font-weight:400;font-size:12px">(กำไรรวม ฿${F0(x.cm+x.lumieCm)})</span></span></div></div>`;
+}
 function renderSim(){
   const price=+document.getElementById('pkgPrice').value||0;
   const othp=(+document.getElementById('othPct').value||0)/100;
@@ -4161,18 +4199,21 @@ function renderSim(){
   const split=splitS(), K=1-split, slcRev=price*K, lumieRev=price*split;
   const cm=slcRev-inv-df-others-(split?0:ttFee)+partner;const cmp=slcRev?cm/slcRev:0;
   const lumieCm=split?lumieRev-ttFee:null;
-  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis,split,K,slcRev,lumieRev,lumieCm};
+  const NM=splitNames(simCo());
+  lastSim={price,matPure,df,others,tt,ttFee,partner,partnerName,cm,cmp,rows,othp,basis,split,K,slcRev,lumieRev,lumieCm,co:simCo(),nm:NM};
   renderPartnerHint(price,partner);
   { const sb=document.getElementById('splitBox'),lw=document.getElementById('lumieWrap'),stx=document.getElementById('slcPctTxt');
+    const lbL=document.getElementById('lblLab'),lbH=document.getElementById('lblHouse'),ropt=document.querySelector('#revModel option[value="split"]');
+    if(lbL)lbL.textContent=NM.lab; if(lbH)lbH.textContent=NM.house; if(ropt)ropt.textContent='🤝 Model ใหม่ — แบ่งรายได้ '+NM.lab+' / '+NM.house;
     if(lw)lw.style.display=split?'flex':'none'; if(stx)stx.textContent=((1-split)*100).toFixed(0).replace(/\.0$/,'');
-    if(sb)sb.innerHTML=split?`<div class="hint" style="padding:8px 10px;border-radius:10px;background:#eef6f9;border:1px solid #d9e8ee;line-height:1.6">🤝 <b>Model แบ่งรายได้</b> — ลูกค้าจ่าย ฿${F0(price)}
+    if(sb)sb.innerHTML=!split?'':(NM.isLumie?lumieSplitCard({price,split,K,slcRev,lumieRev,lumieCm,matPure,df,others,othp,tt,ttFee,partner,cm,cmp,rows}):`<div class="hint" style="padding:8px 10px;border-radius:10px;background:#eef6f9;border:1px solid #d9e8ee;line-height:1.6">🤝 <b>Model แบ่งรายได้</b> — ลูกค้าจ่าย ฿${F0(price)}
       <br>• <b>Lumie</b> ได้ ${(split*100).toFixed(0)}% = ฿${F0(lumieRev)}${ttFee?' − ค่า '+platShort()+' ฿'+F0(ttFee)+' (Lumie รับผิดชอบ)':''} = <b class="${(lumieCm||0)>=0?'cm-good':'cm-bad'}">฿${F0(lumieCm)}</b>
       <br>• <b>SLC</b> ได้ ${(K*100).toFixed(0)}% = ฿${F0(slcRev)} − วัสดุ ฿${F0(matPure)} − DF ฿${F0(df)} − Others ฿${F0(others)}${partner?' + พันธมิตร ฿'+F0(partner):''} = <b class="${cm>=0?'cm-good':'cm-bad'}">฿${F0(cm)}</b> (CM% = ${(cmp*100).toFixed(1)}% ของรายได้ SLC)
-      <br>• รวมสองบริษัท: <b>฿${F0(cm+(lumieCm||0))}</b></div>`:''; }
+      <br>• รวมสองบริษัท: <b>฿${F0(cm+(lumieCm||0))}</b></div>`); }
   document.getElementById('simCM').textContent='฿'+F0(cm);
   const pctEl=document.getElementById('simCMpct');pctEl.textContent=(cmp*100).toFixed(1)+'%';
   pctEl.className='b '+cmClass(cmp);
-  document.getElementById('simMeta').textContent=(split?'🤝 Lumie '+(split*100).toFixed(0)+'% / SLC '+(K*100).toFixed(0)+'% · ':'')+`${simItems.length} บริการ${simProds.length?' + '+simProds.length+' สินค้า':''} · ราคาขาย ฿${F0(price)} · ต้นทุนฐาน ${BASIS_LBL[basis]}${simItems.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';})?' · ต้นทุน Lumie '+(LUMIE_COST==='lumie'?'ตามไฟล์ Lumie':'ตาม JO SLC'):''}${yearLbl()}`;
+  document.getElementById('simMeta').textContent=(split?'🤝 '+NM.lab+' '+(split*100).toFixed(0)+'% / '+NM.house+' '+(K*100).toFixed(0)+'% · ':'')+`${simItems.length} บริการ${simProds.length?' + '+simProds.length+' สินค้า':''} · ราคาขาย ฿${F0(price)} · ต้นทุนฐาน ${BASIS_LBL[basis]}${simItems.some(it=>{const s=byId(it.id);return s&&s.company==='Lumie';})?' · ต้นทุน Lumie '+(LUMIE_COST==='lumie'?'ตามไฟล์ Lumie':'ตาม JO SLC'):''}${yearLbl()}`;
   drawDonut([['ต้นทุนวัสดุ',matPure,'var(--s-inv)'],
     ['DF & Fees',df,'var(--s-df)'],['Others',others,'var(--s-oth)']]
     .concat(ttFee&&!split?[[platShort()+' fee',ttFee,'var(--s-tt)']]:[])
@@ -4188,7 +4229,7 @@ function renderSim(){
   const rowHTML=(label,val,color,bold,indent)=>`<div class="wf-row"${bold?' style="border-bottom:none"':''}><span${bold?' class="b"':''}${indent?' style="padding-left:0"':''}>${label}</span><span class="v" style="color:${color}${bold?';font-weight:700':''}">${val<0?'−':''}฿${F0(Math.abs(val))}</span></div>`;
   document.getElementById('wfRows').innerHTML=
     rowHTML('ราคาขายแพ็กเกจ',price,'var(--s-rev)')
-    +(split?rowHTML('− ส่วนแบ่ง Lumie ('+(split*100).toFixed(0)+'%)',-lumieRev,'var(--ink-3)')+rowHTML('= รายได้ SLC ('+(K*100).toFixed(0)+'%)',slcRev,'var(--s-rev)',true):'')
+    +(split?rowHTML('− ส่วนแบ่ง '+NM.lab+' ('+(split*100).toFixed(0)+'%)',-lumieRev,'var(--ink-3)')+rowHTML('= รายได้ '+NM.house+' ('+(K*100).toFixed(0)+'%)',slcRev,'var(--s-rev)',true):'')
     +revSub
     +rowHTML('− ต้นทุนวัสดุ (จำนวน×ต้นทุน/หน่วย)',-matPure,'var(--s-inv)')
     +invSub
