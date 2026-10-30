@@ -15,7 +15,8 @@ Only JOs that HAVE a material withdrawal are candidates (cost source: data/odoo/
 *JO_Inventory_Detail*.xlsx). Ranking: score ↓, then cov ↓; among the JOs tied on the best score the one whose scaled cost is the MEDIAN is used
 (newest on a tie) — a single odd JO cannot set the cost. JO cost = Σ net value of every material withdrawn on it.
 Output {meta:{generated, inv_src, inv_last, rev_last, n_pk, n_match}, pk:{package_id:{best:{jo,d,br,score,cov,cost,ns,miss[],extra[],items[≤8]},
-alt:[{jo,d,score,cov,cost}…≤4], n_cand, same:<# JOs with the best score>, med:<median cost of those>}}}
+alt:[{jo,d,br,score,cov,cost,jo_cost,k,n,ns,miss,extra}…≤4], n_cand, same:<# JOs with the best score>, med:<median cost of those>}}}
++ top-level jo:{JO: items[[code,name,qty,val]≤8]} for every JO referenced (best + alternatives) → drill-down for any choice.
 Re-run: py build_pkg_jo.py   (RUN.bat runs it after build_master_package.py)
 """
 import glob, json, os, sys
@@ -93,7 +94,7 @@ def main():
             idx[s].add(j)
     rev_last = r["Date"].max()
 
-    out, n_match = {}, 0
+    out, n_match, used_jo = {}, 0, set()
     for pk in mp.get("pk", []):
         P = {str(l[0]).strip() for l in pk.get("lines", []) if len(l) > 2 and l[2] == "SV" and l[0]}
         if not P:
@@ -141,17 +142,23 @@ def main():
                      "k": round(scale(jb), 6), "n": int(nlin.get(jb, 0)), "ns": len(J),
                      "miss": sorted(P - J), "extra": sorted(J - P)[:12],
                      "items": jitems.get(jb, [])},
-            "alt": [{"jo": x[3], "d": d(x[3]), "score": round(x[0] * 100, 1), "cov": round(x[1] * 100, 1),
-                     "cost": round(float(cost.get(x[3], 0) * scale(x[3])), 2)} for x in rows if x[3] != jb][:4],
+            # every alternative carries the same drill-down fields as best (owner 2026-10-30: "Dig down ได้ทุกช่อง") —
+            # its materials live once in the top-level `jo` dict (many packages share the same JOs)
+            "alt": [{"jo": x[3], "d": d(x[3]), "br": jbr.get(x[3], ""), "score": round(x[0] * 100, 1), "cov": round(x[1] * 100, 1),
+                     "cost": round(float(cost.get(x[3], 0) * scale(x[3])), 2), "jo_cost": round(float(cost.get(x[3], 0)), 2),
+                     "k": round(scale(x[3]), 6), "n": int(nlin.get(x[3], 0)), "ns": len(jset[x[3]]),
+                     "miss": sorted(P - jset[x[3]]), "extra": sorted(jset[x[3]] - P)[:12]} for x in rows if x[3] != jb][:4],
             "n_cand": len(rows), "same": len(same),
             "med": round(med, 2),
         }
+        for o in [jb] + [a["jo"] for a in out[pk["id"]]["alt"]]:
+            used_jo.add(o)
         n_match += 1
     meta = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), "inv_src": src,
             "inv_last": inv_last.strftime("%Y-%m-%d") if pd.notna(inv_last) else "",
             "rev_last": rev_last.strftime("%Y-%m-%d") if pd.notna(rev_last) else "", "n_pk": len(mp.get("pk", [])), "n_match": n_match}
     with open(os.path.join(BASE, "public", "pkg_jo.json"), "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "pk": out}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"meta": meta, "pk": out, "jo": {j: jitems.get(j, []) for j in sorted(used_jo)}}, f, ensure_ascii=False, separators=(",", ":"))
     sc = [v["best"]["score"] for v in out.values()]
     print(f"  pkg↔JO: {n_match:,} of {meta['n_pk']:,} packages matched to a JO with cost [{src} to {meta['inv_last']}] · "
           f"score 100%: {sum(1 for s in sc if s >= 99.9):,} · ≥50%: {sum(1 for s in sc if s >= 50):,}")
