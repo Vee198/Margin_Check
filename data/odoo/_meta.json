@@ -1,11 +1,11 @@
 {
- "pulled_at": "2026-10-30T15:34:57",
+ "pulled_at": "2026-11-10T12:00:38",
  "rows": {
   "product_category": 879,
   "product_packaging": 0,
-  "product_master": 9576,
+  "product_master": 9589,
   "service_master": 10,
-  "mrp_bom": 282,
-  "mrp_bom_line": 5431
+  "mrp_bom": 286,
+  "mrp_bom_line": 5562
  }
 }

@@ -3112,7 +3112,11 @@ const prodNameless=code=>{const p=prodOf(code)||{};return !(prodAlias[code]||p.a
 const PROD_FEE_DEFAULT=15;   // Q2 "Product Sale": DF (ค่าแนะนำ) 5% + commission 10%
 const prodOf=code=>(DATA.products||{})[code];
 const prodCost=p=>{if(!p)return 0;if(p._man>0)return p._man;if(p._code&&!['act','avg','std'].includes(basis)){const x=priceOfBasis(p._code,basis);if(x)return x;}let v=basis==='avg'?p.avg:(p.latest!=null?p.latest:p.avg);if(v==null)v=p.std_cost;return v==null?0:v;};
-const prodCostSrc=p=>{if(!p)return '';if(p._man>0)return 'ใส่เอง';if(basis==='avg'&&p.avg!=null)return 'JO เฉลี่ยปี';if(basis!=='avg'&&p.latest!=null)return 'JO ล่าสุด';if(p.avg!=null)return 'JO เฉลี่ยปี';if(p.std_cost!=null)return 'Odoo std cost';return 'ไม่มีต้นทุน';};
+/* label must follow prodCost exactly (bug 2026-11-10: a PO price was shown as "Odoo std cost" — std cost was 0, the ฿648.15 came from the
+   PO basis). PO basis → "ราคาซื้อ Odoo · <mode> · PO ref (ข้อมูลถึง <asof>)". */
+const prodCostSrc=p=>{if(!p)return '';if(p._man>0)return 'ใส่เอง';
+  if(p._code&&!['act','avg','std'].includes(basis)&&priceOfBasis(p._code,basis)){const r=(PURCH&&PURCH.prices&&PURCH.prices[p._code])||{};
+    return (BASIS_LBL[basis]||basis)+(r.ref?' · '+r.ref:'')+(PURCH&&PURCH.asof?' · ข้อมูลถึง '+PURCH.asof:'');}if(basis==='avg'&&p.avg!=null)return 'JO เฉลี่ยปี';if(basis!=='avg'&&p.latest!=null)return 'JO ล่าสุด';if(p.avg!=null)return 'JO เฉลี่ยปี';if(p.std_cost!=null)return 'Odoo std cost';return 'ไม่มีต้นทุน';};
 const prodUnitCost=it=>prodCost(prodOf(it.code))*(+it.pack||1)*vsubFactor(it.code);   // JO cost × pack size (หน่วย JO ต่อ 1 ชิ้นที่ขาย)
 const prodSell=it=>{const c=prodUnitCost(it);return c*(1+(+it.mkPct||0)/100)+(+it.mkBaht||0);};
 function exportPDF(){
