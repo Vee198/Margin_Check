@@ -196,6 +196,7 @@ input[type=number]{width:110px;text-align:right}
 .sugitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sugitem .nm mark{background:none;color:var(--teal);font-weight:700}
 .sugitem .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+#prodSug{max-height:460px}#prodSug .sugitem{flex-direction:column;align-items:flex-start;gap:2px}#prodSug .sugitem .nm{white-space:normal;width:100%;overflow:visible}#prodSug .sugitem .meta{white-space:normal}
 #stPkgSug{max-height:460px}#stPkgSug .sugitem{flex-direction:column;align-items:flex-start;gap:2px}#stPkgSug .sugitem .nm{white-space:normal;width:100%;overflow:visible}#stPkgSug .sugitem .meta{white-space:normal}
 #ovSug{min-width:560px;max-width:720px}#ovSug .sugitem{flex-direction:column;align-items:flex-start;gap:2px}#ovSug .sugitem .nm{white-space:normal;width:100%}
 @media(max-width:800px){#ovSug{min-width:0;max-width:none}}
@@ -538,7 +539,7 @@ datalist{color:var(--ink)}
         <div id="simLines"></div>
         <div style="border-top:1px dashed var(--hair);margin-top:14px;padding-top:12px">
           <div class="row">
-            <div class="sugwrap"><input type="text" id="prodSearch" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... (พิมพ์ผิดนิดหน่อยก็เจอ)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
+            <div class="sugwrap" style="flex:1 1 100%;min-width:100%"><input type="text" id="prodSearch" style="font-size:14px" placeholder="🛍 เพิ่มสินค้าพ่วง (optional) — พิมพ์ชื่อ/รหัส เช่น Mounjaro, ถุงซิป, FGC-... (พิมพ์ผิดนิดหน่อยก็เจอ)" autocomplete="off"><div class="suglist" id="prodSug" hidden></div></div>
             <button class="btn ghost" id="addProd">+ สินค้า</button>
             <button class="btn ghost" id="newProdBtn" title="สินค้าใหม่ที่ยังไม่เข้าระบบ — ใส่ชื่อ ต้นทุน ราคาขายเอง">🆕 สินค้าใหม่ (ใส่ต้นทุนเอง)</button>
             <button class="btn ghost" id="vsubBtn" title="ของแถมจาก Vendor — ซื้อ X ชิ้นได้ฟรี Y ชิ้น → ต้นทุนต่อชิ้นจริง = ราคา × X/(X+Y) ใช้กับทุกบริการ/สินค้าที่ใช้วัสดุนั้น">🎁 Vendor แถม</button>
@@ -3116,7 +3117,7 @@ const prodCost=p=>{if(!p)return 0;if(p._man>0)return p._man;if(p._code&&!['act',
    PO basis). PO basis → "ราคาซื้อ Odoo · <mode> · PO ref (ข้อมูลถึง <asof>)". */
 const prodCostSrc=p=>{if(!p)return '';if(p._man>0)return 'ใส่เอง';
   if(p._code&&!['act','avg','std'].includes(basis)&&priceOfBasis(p._code,basis)){const r=(PURCH&&PURCH.prices&&PURCH.prices[p._code])||{};
-    return (BASIS_LBL[basis]||basis)+(r.ref?' · '+r.ref:'')+(PURCH&&PURCH.asof?' · ข้อมูลถึง '+PURCH.asof:'');}if(basis==='avg'&&p.avg!=null)return 'JO เฉลี่ยปี';if(basis!=='avg'&&p.latest!=null)return 'JO ล่าสุด';if(p.avg!=null)return 'JO เฉลี่ยปี';if(p.std_cost!=null)return 'Odoo std cost';return 'ไม่มีต้นทุน';};
+    const f=basis==='po'?poFlagTxt(p._code):'';return (BASIS_LBL[basis]||basis)+(r.ref?' · '+r.ref:'')+(PURCH&&PURCH.asof?' · ข้อมูลถึง '+PURCH.asof:'')+(f?' · ⚠ '+f:'');}if(basis==='avg'&&p.avg!=null)return 'JO เฉลี่ยปี';if(basis!=='avg'&&p.latest!=null)return 'JO ล่าสุด';if(p.avg!=null)return 'JO เฉลี่ยปี';if(p.std_cost!=null)return 'Odoo std cost';return 'ไม่มีต้นทุน';};
 const prodUnitCost=it=>prodCost(prodOf(it.code))*(+it.pack||1)*vsubFactor(it.code);   // JO cost × pack size (หน่วย JO ต่อ 1 ชิ้นที่ขาย)
 const prodSell=it=>{const c=prodUnitCost(it);return c*(1+(+it.mkPct||0)/100)+(+it.mkBaht||0);};
 function exportPDF(){
@@ -3282,9 +3283,21 @@ function priceOfBasis(code,b){const p=(DATA.products||{})[code]||{};const j=(JOS
   switch(b){case 'act':return p.latest>0?p.latest:null;case 'avg':return p.avg>0?p.avg:null;case 'avgp':return j.avgp>0?j.avgp:(p.avg>0?p.avg:null);
     case 'mode':return j.mode>0?j.mode:null;case 'med':return j.med>0?j.med:null;case 'max':return (j.max>0?j.max:(p.max>0?p.max:null));
     case 'min':return (j.min>0?j.min:(p.min>0?p.min:null));case 'po':return poOf(code);default:return null;}}
-// ratio purchase ÷ JO for one BOM line (pick-one lines: mean over the codes that have both prices)
-function poLineRatio(b){const cs=b.codes||[];const rs=cs.map(c=>{const po=poOf(c),jo=joOf(c);return po&&jo?po/jo:null;}).filter(x=>x!=null);
-  return rs.length?rs.reduce((a,x)=>a+x,0)/rs.length:null;}
+/* ratio (another price basis) ÷ JO for one BOM line. 2026-11-13 (owner: MPT 4D Lift showed Odoo ฿3.09, the PO is ฿4.48): a pick-one line's
+   JO cost is the USAGE-WEIGHTED average of its alternatives (cost_engine.compute_service_cost, weight = qty drawn in JO), so the ratio must be
+   weighted the same way: Σ w·price ÷ Σ w·JO over every alternative with a JO price — an alternative without that price keeps its JO price
+   (ratio 1). The old plain mean of per-code ratios gave a rarely-used code (1.5 mm cartridge, JO 8.96 vs PO 4.48 → 0.50) a full 1/4 vote
+   and dropped codes without a PO → 4.62 × 0.668 = 3.09. w = DATA.products[code].qty; no usage anywhere → equal weights. */
+function lineBasisRatio(b,getX){const cs=b.codes||[];const P=DATA.products||{};let num=0,den=0,hit=0,nE=0,dE=0;
+  cs.forEach(c=>{const jo=joOf(c);if(!jo)return;const x=getX(c);const v=x>0?x:jo;if(x>0)hit++;const w=cs.length>1?(+((P[c]||{}).qty)||0):1;
+    num+=w*v;den+=w*jo;nE+=v;dE+=jo;});
+  if(!hit)return null;return den>0?num/den:(dE>0?nE/dE:null);}
+const poLineRatio=b=>lineBasisRatio(b,poOf);
+// owner-facing notes on one code's Odoo price: machine-bundle PO excluded, latest PO far from normal, bought from a group company
+function poFlagTxt(c){const r=PURCH&&PURCH.prices&&PURCH.prices[c];if(!r)return '';const a=[];
+  if(r.bund)a.push('PO ซื้อพร้อมเครื่อง '+r.bund[0]+' ฿'+C2(PO_VAT?r.bund[2]:r.bund[1])+' ('+Math.round(r.bund[4]*100)+'% จากปกติ) — ไม่ใช้');
+  if(r.warn)a.push('PO ล่าสุด'+(r.warn>0?'แพงกว่า':'ถูกกว่า')+'ปกติ '+Math.abs(Math.round(r.warn*100))+'% (ปกติ ฿'+C2(PO_VAT?r.med_incl:r.med)+' มัธยฐาน '+r.npeer+' PO ในรอบ 1 ปี) — ตรวจหน่วย/ราคา');
+  if(r.ic)a.push('PO ล่าสุดซื้อจากบริษัทในกลุ่ม (ราคาโอน)');return a.join(' · ');}
 function poRatio(s){if(!s||!Array.isArray(s.bom_detail)||!PURCH)return 1;let tot=0,adj=0;
   s.bom_detail.forEach(b=>{const c=+b.cost||0;tot+=c;const r=poLineRatio(b);adj+=c*(r==null?1:r);});return tot>0?adj/tot:1;}
 function poCoverage(s){if(!s||!Array.isArray(s.bom_detail))return 0;let tot=0,cov=0;s.bom_detail.forEach(b=>{const c=+b.cost||0;tot+=c;if(poLineRatio(b)!=null)cov+=c;});return tot?cov/tot:0;}
@@ -3316,8 +3329,7 @@ function setOvrOff(sid,code,off){if(off)ovrOff[sid+'|'+code]=1;else delete ovrOf
 function lineCostNow(s,b){const base=basis==='avg'?(b.cost_avg!=null?+b.cost_avg:+b.cost||0):(+b.cost||0);
   if(b.override&&(b.codes||[]).some(c=>isOvrOff(s.service_id,c)))return 0;
   let v=base; const cs=b.codes||[];
-  if(!['act','avg','std'].includes(basis)&&cs.length){const rs=cs.map(c=>{const x=priceOfBasis(c,basis),jo=joOf(c);return x&&jo?x/jo:null;}).filter(r=>r!=null);
-    if(rs.length)v=(+b.cost||0)*rs.reduce((a,r)=>a+r,0)/rs.length;}
+  if(!['act','avg','std'].includes(basis)&&cs.length){const r=lineBasisRatio(b,c=>priceOfBasis(c,basis));if(r!=null)v=(+b.cost||0)*r;}
   if(cs.length&&Object.keys(vendorSub).length)v*=cs.reduce((a,k)=>a+vsubFactor(k),0)/cs.length;
   return v;}
 function basisFactor(s){if(!s||!Array.isArray(s.bom_detail)||!s.bom_detail.length)return 1;let t0=0,t=0;
@@ -3602,12 +3614,17 @@ function initSim(){
     return {key:s.service_id,name:s.service_name,code:s.service_id,alt:(s.machine||'')+' '+coOfSvc(s),
     meta:(own?'':'🏢 '+coOfSvc(s)+' · ')+(s.price>0?'฿'+F0(s.price):'ไม่มีราคา')+(s.machine&&s.machine!=='(ไม่มี BOM)'?' · '+cut(s.machine,18):''),w:(s.revenue||0)+(own?1e12:0)};});};
   // rebuilt on every keystroke (cheap, 885 rows) so a name typed in 📇 ชื่อสินค้า is searchable immediately
-  const prodPool=()=>Object.entries(DATA.products||{}).map(([c,p])=>({key:c,name:prodName(c,p),sub:cut(prodSubName(c,p),40),
+  /* 2026-11-12 owner (picked "Box-Jar Lumie PDRN Treatment Pad" PKG-29-L13007-01 ฿5.67 instead of the pad FGC-01-L13002-01 ฿172.21):
+     packaging codes (PKG-…) are flagged "📦 บรรจุภัณฑ์ — ไม่ใช่ตัวสินค้า" and sorted BELOW sellable goods; meta shows the cost the card will
+     actually use (prodCost + prodCostSrc) instead of "Odoo std ฿0"; the dropdown is full width and wraps full names (CSS #prodSug). */
+  const prodPool=()=>Object.entries(DATA.products||{}).map(([c,p])=>{const pk=isPkgCode(c),pc=prodCost(Object.assign({_code:c},p));
+    return {key:c,name:(pk?'📦 [บรรจุภัณฑ์] ':'')+prodName(c,p),sub:cut(prodSubName(c,p),60),
     alt:prodHay(c,p),code:c,
-    meta:(p.latest!=null?'ทุน ฿'+F2(p.latest)+'/'+(p.uom||'หน่วย')+' · '+p.n_jo+' JO':(p.std_cost!=null?'Odoo std ฿'+F2(p.std_cost):'—'))+(p.list_price>0?' · ขาย ฿'+F0(p.list_price):''),w:(p.qty||0)+(p.list_price>0?1:0)}));
+    meta:(pc>0?'ทุน ฿'+F2(pc)+'/'+(p.uom||'หน่วย')+' ('+prodCostSrc(Object.assign({_code:c},p))+')':'ไม่มีต้นทุน')+(p.n_jo?' · '+p.n_jo+' JO':'')+(p.list_price>1?' · ขาย ฿'+F0(p.list_price):'')+(pk?' · ⚠ กล่อง/ขวด/ฉลาก ไม่ใช่ตัวสินค้า':''),
+    w:(p.qty||0)+(p.list_price>0?1:0)-(pk?1e12:0)};});
   attachSuggest('simSearch','simSug',svcPool,key=>{const s=byId(key);const fd=feeDefaults(s);
     simItems.push({id:s.service_id,qty:1,premium:0,baseOverride:null,feePct:fd.dfPct,comPct:fd.comPct,feeBaht:fd.baht,nurse:fd.nurse||0,therapist:fd.therapist||0,dfNet:!!fd.dfNet});renderSimLines();});
-  attachSuggest('prodSearch','prodSug',prodPool,key=>{simProds.push(newProd(key));renderProdLines();},
+  attachSuggest('prodSearch','prodSug',prodPool,key=>{simProds.push(newProd(key));renderProdLines();if(isPkgCode(key))toast('⚠ '+key+' เป็นบรรจุภัณฑ์ (กล่อง/ขวด/ฉลาก) ไม่ใช่ตัวสินค้า — ถ้าตั้งใจขายตัวสินค้า ให้เลือกรหัส FG… แทน');},
     {empty:q=>` — สินค้าบางรหัสไม่มีชื่อยี่ห้อในไฟล์ JO <button class="btn mini" id="sugAddName" style="margin-left:6px">📇 ใส่ชื่อสินค้า</button>`,
      emptyWire:(box,q)=>{const b=box.querySelector('#sugAddName');if(b)b.onmousedown=e=>{e.preventDefault();openNameBox(q);};}});
   document.getElementById('addProd').onclick=addProd;
@@ -3863,11 +3880,12 @@ function addProd(){
   simProds.push(newProd(code));
   document.getElementById('prodSearch').value='';renderProdLines();
 }
+const isPkgCode=c=>/^PKG-/i.test(String(c||'').trim());
 function renderProdLines(){
   const box=document.getElementById('prodLines');
   box.innerHTML=simProds.map((it,i)=>{const p=prodOf(it.code);const c0=prodCost(p);const c=prodUnitCost(it);const sell=prodSell(it);const mk=c?((sell/c-1)*100):0;
     return `<div class="svcard" style="border-left:3px solid var(--s-oth)">
-      <div class="top"><div class="nm" title="${esc(prodName(it.code,p))}${prodSubName(it.code,p)?' · '+esc(prodSubName(it.code,p)):''}">🛍 ${esc(cut(prodName(it.code,p),44))}${prodSubName(it.code,p)?' <span class="hint" style="font-weight:400">'+esc(cut(prodSubName(it.code,p),32))+'</span>':''}${prodNameless(it.code)?' <button class="btn ghost mini" data-pname="'+i+'" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของรหัสนี้ — ใส่ชื่อเองเพื่อให้ค้นหาเจอ">📇 ใส่ชื่อ</button>':''}
+      <div class="top"><div class="nm" title="${esc(prodName(it.code,p))}${prodSubName(it.code,p)?' · '+esc(prodSubName(it.code,p)):''}">🛍 ${esc(cut(prodName(it.code,p),44))}${isPkgCode(it.code)?' <span class="tag" style="color:var(--crit);border-color:var(--crit);font-weight:700" title="รหัส PKG = บรรจุภัณฑ์ (กล่อง/ขวด/ฉลาก) ต้นทุนแค่ตัวภาชนะ — ตัวสินค้าจริงใช้รหัส FG…">📦 บรรจุภัณฑ์ — ไม่ใช่ตัวสินค้า</span>':''}${prodSubName(it.code,p)?' <span class="hint" style="font-weight:400">'+esc(cut(prodSubName(it.code,p),32))+'</span>':''}${prodNameless(it.code)?' <button class="btn ghost mini" data-pname="'+i+'" title="ไฟล์ JO ไม่มีชื่อยี่ห้อของรหัสนี้ — ใส่ชื่อเองเพื่อให้ค้นหาเจอ">📇 ใส่ชื่อ</button>':''}
         <span class="tag" style="font-weight:400">· ${esc(it.code)}</span> <span class="tag" title="หน่วยนับใน JO/Odoo">หน่วย: ${esc(p.uom||'—')}</span> ${p.latest_date?'<span class="tag" title="วันที่ JO ล่าสุด">JO ล่าสุด '+esc(p.latest_date)+'</span>':'<span class="tag" title="ยังไม่เคยเบิกผ่าน JO ปีนี้ — ต้นทุนจาก Odoo standard cost">ไม่มี JO</span>'} ${p.list_price>0?'<span class="tag" style="color:var(--teal)" title="ราคาขายตั้งใน Odoo (list price) — ระบบตั้ง Markup ฿ ให้ราคาขายเท่านี้ก่อน แก้ได้">ราคา Odoo ฿'+F0(p.list_price)+'</span>':''}${p.categ?' <span class="tag">'+esc(cut(p.categ,24))+'</span>':''}</div>
         <div class="acts"><button class="btn ghost mini" data-pprov="${i}" title="ดูราคาเบิกจาก JO">ที่มา</button><button class="btn ghost mini" data-pdel="${i}">✕</button></div></div>
       <div class="fields">
@@ -4017,7 +4035,7 @@ function openPoCompare(){const box=document.getElementById('modalBox');
   let only=true,q='';
   const draw=()=>{const list=rows.filter(r=>(!only||Math.abs(r.g)>PO_TOL)&&(!q||(r.c+' '+r.name).toLowerCase().includes(q))).sort((a,b)=>b.val-a.val);
     box.querySelector('#pcBody').innerHTML=list.slice(0,300).map(r=>{const bad=Math.abs(r.g)>PO_TOL;const svc=SVC.filter(s=>(s.bom_detail||[]).some(b=>(b.codes||[]).includes(r.c))).length;
-      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum" title="${(()=>{const pr=PURCH.prices[r.c]||{};const vf=PO_VAT?(pr.incl>0&&pr.ex>0?pr.incl/pr.ex:1.07):1;const g=k=>{const v=PO_VAT?(pr['incl'+k]>0?pr['incl'+k]:(pr['ex'+k]||pr.ex)*vf):(pr['ex'+k]||pr.ex);return C2(v);};return 'ล่าสุด '+g('')+' · เฉลี่ย '+g('_avg')+' · Max '+g('_max')+' · Mode '+g('_mode');})()}">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
+      const rf=poRefsOf(r.c);return `<tr><td class="l">${esc(r.name)}<div class="hint" style="margin:0">${esc(r.c)} · ${esc(r.uom)}</div></td><td class="tabnum">${C2(r.jo)}</td><td class="tabnum" title="${(()=>{const pr=PURCH.prices[r.c]||{};const vf=PO_VAT?(pr.incl>0&&pr.ex>0?pr.incl/pr.ex:1.07):1;const g=k=>{const v=PO_VAT?(pr['incl'+k]>0?pr['incl'+k]:(pr['ex'+k]||pr.ex)*vf):(pr['ex'+k]||pr.ex);return C2(v);};return 'ล่าสุด '+g('')+' · เฉลี่ย '+g('_avg')+' · Max '+g('_max')+' · Mode '+g('_mode');})()}">${C2(r.po)}</td><td class="tabnum b" style="color:${bad?'var(--crit)':'#0d7a5a'}">${r.g>=0?'+':''}${(r.g*100).toFixed(1)}%</td><td class="l" style="font-size:12px">${rf.length?rf.map(x=>poLink(x,r.c)).join('<br>'):'<span class="hint" style="margin:0">—</span>'}${poFlagTxt(r.c)?'<div style="color:var(--crit);font-size:11px;max-width:260px">⚠ '+esc(poFlagTxt(r.c))+'</div>':''}</td><td class="tabnum">${F0(r.val)}</td><td class="tabnum">${F0(r.n)}</td><td class="tabnum">${svc}</td></tr>`;}).join('')||'<tr><td colspan="8" class="muted">ไม่มีรายการ</td></tr>';
     box.querySelector('#pcCount').textContent=`แสดง ${Math.min(list.length,300)} จาก ${list.length}`;};
   box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 ราคาเบิก JO vs ราคาซื้อ Odoo</h2><button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>
     <div class="hint">ราคาซื้อจาก <b>${esc(PURCH.src)}</b>${PURCH.po?'':' (ไม่มีเลข PO — ได้เลข PO เมื่อรัน <code>.\\RUN.bat odoo</code>)'} · ใช้ <b>${PO_MODES[PO_MODE]}</b> · เทียบแบบ${PO_VAT?'<b>รวม VAT 7%</b>':'<b>ไม่รวม VAT</b>'} · ตรงกัน ±5%: <b>${nOk}</b> จาก ${rows.length} วัสดุ · เรียงตามมูลค่าเบิกใน JO (ตัวที่กระทบต้นทุนมากสุดขึ้นก่อน)</div>
@@ -4354,7 +4372,9 @@ function provInner(s){
     const code0=(b.codes||[])[0]; const removed=code0&&ovrFor(s.service_id).some(o=>o.mode==='remove'&&o.material_code===code0);
     const rm=(!b.override&&b.type==='fixed'&&ob&&ob.n_jo>=20&&code0&&shareOf(code0)<0.1)?(removed?' <span class="st st-ovr">✕ ตัดออกแล้ว (local)</span>':` <button class="btn ghost mini" data-ovrrm="${esc(s.service_id)}|${esc(code0)}|${esc(b.desc)}" title="JO บริการเดียว ${F0(ob.n_jo)} JO เบิกวัสดุนี้แค่ ${Math.round(shareOf(code0)*100)}% — ตัดออกจากต้นทุน (บันทึกเป็น mode=remove ใน bom_overrides.csv)">✕ ตัดออก (JO ไม่เบิก ${Math.round(shareOf(code0)*100)}%)</button>`):'';
     const pr=poLineRatio(b);const poC=pr==null?null:(b.cost||0)*pr;const poBad=pr!=null&&Math.abs(pr-1)>PO_TOL;
-    h+=`<tr${removed?' style="opacity:.45;text-decoration:line-through"':''}><td class="l">${esc(b.desc)}</td><td class="l hint">${kind}${ps}${rm}</td><td class="l">${lbCell}</td><td class="tabnum"><b>${C2(b.cost)}</b></td><td class="tabnum" style="opacity:.75">${b.cost_avg==null?'—':C2(b.cost_avg)}</td><td class="tabnum" style="${poBad?'color:var(--crit);font-weight:700':''}" title="${pr==null?'ไม่มีราคาซื้อใน Odoo':'ราคาซื้อ ÷ ราคาเบิก JO = '+pr.toFixed(3)}">${poC==null?'—':C2(poC)+(poBad?' ⚠':'')}${(()=>{const c0=(b.codes||[]).find(c=>poRefsOf(c).length);return c0?'<div style="font-size:11px;font-weight:400">'+poLink(poRefsOf(c0)[0],c0)+'</div>':'';})()}</td></tr>`;});
+    h+=`<tr${removed?' style="opacity:.45;text-decoration:line-through"':''}><td class="l">${esc(b.desc)}</td><td class="l hint">${kind}${ps}${rm}</td><td class="l">${lbCell}</td><td class="tabnum"><b>${C2(b.cost)}</b></td><td class="tabnum" style="opacity:.75">${b.cost_avg==null?'—':C2(b.cost_avg)}</td><td class="tabnum" style="${poBad?'color:var(--crit);font-weight:700':''}" title="${pr==null?'ไม่มีราคาซื้อใน Odoo':'ราคาซื้อ ÷ ราคาเบิก JO = '+pr.toFixed(3)+((b.codes||[]).length>1?' (ถ่วงน้ำหนักตามจำนวนที่เบิกจริงของแต่ละตัวเลือก เหมือนต้นทุน JO — ตัวที่ไม่มี PO ใช้ราคา JO)':'')}">${poC==null?'—':C2(poC)+(poBad?' ⚠':'')}${(()=>{const cs=(b.codes||[]).filter(c=>poRefsOf(c).length||(PURCH&&PURCH.prices&&PURCH.prices[c]&&PURCH.prices[c].bund));if(!cs.length)return '';
+      /* 2026-11-13: every alternative with its own PO price + PO link (was: only the first code's PO, which made ฿3.09 look like PO2607-0106) */
+      return '<div style="font-size:11px;font-weight:400;line-height:1.5">'+cs.map(c=>{const po=poOf(c),f=poFlagTxt(c);return (cs.length>1||f?'<span title="'+esc(c+(f?' · '+f:''))+'">'+esc(c.replace(/^(\w+-\w+-)/,''))+' ':'')+(po?'฿'+C2(po)+' ':'')+(poRefsOf(c).length?poLink(poRefsOf(c)[0],c):'')+(f?' <span style="color:var(--crit)" title="'+esc(f)+'">⚠</span>':'')+(cs.length>1||f?'</span>':'');}).join('<br>')+'</div>';})()}</td></tr>`;});
   h+=`<tr><td class="l"><b>รวมต้นทุนวัสดุ/หน่วย</b></td><td class="hint" style="font-size:11px">ตัวหลัก = JO ล่าสุด · เฉลี่ยปีไว้เทียบ</td><td class="l hint" style="font-size:11px">${sessTot>0?'ของใช้ต่อครั้ง ฿'+F2(sessTot)+' ('+(tot?Math.round(sessTot/tot*100):0)+'%) — ในตัวจำลองคูณ "ครั้ง" ไม่ใช่ "จำนวน"':'ทุกบรรทัดต่อหน่วย'}</td><td class="tabnum"><b>${C2(s.act_material_cost!=null?s.act_material_cost:tot)}</b></td><td class="tabnum" style="opacity:.75">${C2(s.avg_material_cost!=null?s.avg_material_cost:totA)}</td><td class="tabnum b" style="${Math.abs(poRatio(s)-1)>PO_TOL&&poCoverage(s)?'color:var(--crit)':''}">${poCoverage(s)?C2((s.act_material_cost!=null?s.act_material_cost:tot)*poRatio(s)):'—'}</td></tr></tbody></table></div>`;
   if(ua){const m=ua.mode; const lbl=m==='divide'?`÷ ${F0(ua.divisor)} (BOM คิดทั้งแพ็ก → ต่อหน่วยขาย)`:m==='per_session'?`วัสดุต่อครั้ง ÷ ${F0(ua.units_per_line)} หน่วย/JO`:m==='pick_one'?'บังคับเลือก 1 (unit_map)':esc(m);
     h+=`<div class="hint" style="margin-top:6px">🔧 ปรับหน่วยแล้ว: ${lbl}${ua.reason?' — '+esc(ua.reason):''}</div>`;}

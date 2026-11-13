@@ -17,6 +17,8 @@ Output: public/purchase_price.json
   ex = latest PO day (qty-weighted) · ex_avg = qty-weighted mean of all PO lines · ex_max = highest · ex_mode = most frequent
   (2 dp, ties → higher). The app picks one with "ราคา Odoo: ล่าสุด / เฉลี่ย / Max / Mode"; incl-VAT = chosen ex × incl/ex.
   `ex` = latest ex-VAT price per base unit, `incl` = latest incl-VAT (from Odoo when available, else ex × 1.07).
+  2026-11-13: + med / med_incl / npeer (normal price = median of the other POs within ±365 d), warn (latest PO ±% vs normal,
+  when > 25 %), ic = 1 (latest PO bought from a group company), bund = [ref, ex, incl, date, dev, n] (machine-bundle PO, excluded).
   Odoo source also writes  prices[code].ref / .refs (latest 3 PO numbers)  and  po: {ref: {id, d, v, c, st, cur, l:[...]}}
   (every line of those POs) so the app can show "PO P00123" and open what the PO contained.
 """
@@ -38,6 +40,18 @@ NOPAY_RX = re.compile(r"no\s*-?\s*pay|nopay|no\s*paym|ไม่คิดเง�
 ITEMISED_RX = re.compile(r"item\s*\d|รายการที่\s*\d", re.I)
 BUYFREE_RX = re.compile(r"(?:ซื้อ|buy|pro|โปร)?\s*(\d+)\s*(?:แถม|free)\s*(\d+)", re.I)
 PACK_RX = re.compile(r"[x×]\s*(\d+)\s*[\]\)]", re.I)     # "[1 ml x 2]" → 2 units per box
+# 2026-11-13 (owner: MPT cartridge showed ฿3.09, the real PO price is ฿4.48): PO2610-0632 / PO2610-0210 (28 Oct 2026) bought
+# 4 MPT MACHINES together with 1.6 M cartridge shots at ฿2.30–2.47 (normal ฿4.19–4.49), paid in 18 instalments — the
+# machine deal pushed the consumable price down, so it is not a unit price for costing (same story as the Oligio X tip,
+# PINNED below). A PO × product is a MACHINE BUNDLE when its effective price is ≥ 25 % BELOW the product's normal price
+# (median of its other paid POs within ±365 days, ≥ 3 of them) AND the PO also buys equipment (a PPE-* line) or its note
+# talks about a machine / instalments. Bundles leave every price statistic (latest / mean / max / mode) and are kept in
+# prices[code].bund for display. Other big jumps (|dev| > 25 %) are NOT removed — they are flagged (prices[code].warn) and
+# listed by po_audit.py, because a real price change looks the same.
+BUNDLE_RX = re.compile(r"สั่งเครื่อง|ซื้อเครื่อง|พร้อมเครื่อง|แถมเครื่อง|แบ่ง(?:ชำระ)?\s*(?:เป็น)?\s*\d+\s*งวด|ผ่อน|instal+ment", re.I)
+BUNDLE_DEV, OUTLIER_DEV, WIN_DAYS, MIN_PEERS = -0.25, 0.25, 365, 3
+# group companies selling to each other — the price on such a PO is a TRANSFER price (may carry an intercompany margin)
+GROUP_VENDOR_RX = re.compile(r"เอสเทติก\s*อานเซอร์|เอสแอลซี\s*อินเตอร์\s*แล็บ|แคลร์\s*เอสเทติก|ลูมิ\s*เฮ้าส์|aesthetic answer|slc inter ?lab|claire aesthetic|lumie house", re.I)
 
 
 def _foc_numbers(note):
@@ -179,6 +193,11 @@ def from_odoo(path):
     pp = pp[(pp["paid"] > 0) & (pp["sub"] > 0)]
     pp["ex"] = pp["sub"] / pp["paid"]
     pp["incl"] = (pp["tot"].where(pp["tot"] > 0, pp["sub"] * (1 + VAT / 100))) / pp["paid"]
+    pp = flag_bundles(pp, df)
+    BUNDLES.clear(); BUNDLES.append(pp[pp["bundle"]].copy())
+    PP_ALL.clear(); PP_ALL.append(pp.copy())
+    bund = pp[pp["bundle"]]
+    pp = pp[~pp["bundle"]]
     out = {}
     for code, g in pp.groupby("product_code"):
         g = g.sort_values("date")
@@ -195,6 +214,21 @@ def from_odoo(path):
                      "incl": round(incl, 4), "date": last_day.strftime("%Y-%m-%d") if pd.notna(last_day) else "",
                      "n": int(len(g)), "nfree": int((g["freeq"] > 0).sum()), "vendor": str(L["partner"].iloc[-1]),
                      "uom": str(L["uom"].iloc[-1]), "src": "odoo_po"}
+        lr = L.iloc[-1]
+        if pd.notna(lr["peer_med"]):            # normal price = median of the product's other POs within ±365 days
+            out[code]["med"] = round(float(lr["peer_med"]), 4)
+            out[code]["med_incl"] = round(float(lr["peer_med_incl"]), 4)
+            out[code]["npeer"] = int(lr["npeer"])
+            if abs(float(lr["dev"])) > OUTLIER_DEV:
+                out[code]["warn"] = round(float(lr["dev"]), 4)   # latest PO ±% vs normal — shown in the app, listed by po_audit.py
+        if GROUP_VENDOR_RX.search(str(L["partner"].iloc[-1])):
+            out[code]["ic"] = 1                  # latest PO is bought from a group company (transfer price)
+    for code, g in bund.groupby("product_code"):   # machine-bundle POs: not used, but shown ("PO bundle ฿2.46 — ไม่ใช้")
+        b = g.sort_values("date").iloc[-1]
+        rec = out.setdefault(code, {"ex": 0, "incl": 0, "src": "odoo_po", "n": 0})
+        rec["bund"] = [str(b["order_ref"]), round(float(b["ex"]), 4), round(float(b["incl"]), 4), b["date"].strftime("%Y-%m-%d"),
+                       round(float(b["dev"]), 4), int(len(g))]
+    out = {k: v for k, v in out.items() if v.get("ex", 0) > 0 or v.get("bund")}
     # ---- PO references (owner 2026-10-01): latest 3 distinct POs per code (incl. all-free ones, so they can be opened)
     refs_used = set()
     for code, g in pp.groupby("product_code"):          # PO references = the POs the price actually comes from (paid ones)
@@ -207,6 +241,7 @@ def from_odoo(path):
         if code in out and rs:
             out[code]["ref"], out[code]["refs"] = rs[0], rs
             refs_used.update(rs)
+    refs_used.update(v["bund"][0] for v in out.values() if v.get("bund"))
     PO_BOOK.clear()
     num = lambda v: round(float(v), 4) if pd.notna(pd.to_numeric(v, errors="coerce")) else None
     for ref, g in df[df["order_ref"].astype(str).isin(refs_used)].groupby("order_ref"):
@@ -229,6 +264,31 @@ def from_odoo(path):
     return out, "Odoo purchase.order.line (data/odoo/purchase_lines.csv) · หักของฟรี/No Payment"
 
 
+def flag_bundles(pp, df):
+    """per PO × product: peer_med (median ex of the product's OTHER paid POs within ±WIN_DAYS), dev = ex ÷ peer_med − 1,
+    bundle = dev ≤ BUNDLE_DEV and (the PO has a PPE-* equipment line or BUNDLE_RX in its note)."""
+    ppe = set(df.loc[df["product_code"].str.startswith("PPE-"), "order_ref"].astype(str))
+    note = df.groupby("order_ref")["po_note"].first()
+    bnote = {r for r, n in note.items() if BUNDLE_RX.search(str(n or ""))}
+    pp = pp.copy()
+    pp["peer_med"], pp["peer_med_incl"], pp["npeer"], pp["dev"] = float("nan"), float("nan"), 0, 0.0
+    win = pd.Timedelta(days=WIN_DAYS)
+    for code, g in pp.groupby("product_code"):
+        if len(g) <= MIN_PEERS:
+            continue
+        d, ex, inc, refs = g["date"].values, g["ex"].values, g["incl"].values, g["order_ref"].values
+        for k, i in enumerate(g.index):
+            m = (refs != refs[k]) & (abs(d - d[k]) <= win.to_timedelta64())
+            if m.sum() >= MIN_PEERS:
+                med = float(pd.Series(ex[m]).median())
+                pp.at[i, "peer_med"], pp.at[i, "peer_med_incl"], pp.at[i, "npeer"] = med, float(pd.Series(inc[m]).median()), int(m.sum())
+                pp.at[i, "dev"] = ex[k] / med - 1 if med > 0 else 0.0
+    ref = pp["order_ref"].astype(str)
+    pp["bundle"] = (pp["dev"] <= BUNDLE_DEV) & (ref.isin(ppe) | ref.isin(bnote)) & ~pp["product_code"].str.startswith("PPE-")
+    return pp
+
+
+BUNDLES, PP_ALL = [], []
 PO_BOOK = {}   # {order_ref: {id, d, v, c, st, cur, note, e:{code:[paid_qty, free_qty, ex/paid, incl/paid]},
 #                 l: [[code, name, qty, uom, price_unit, subtotal, total, free_base_qty, why_free]]}}
 DF_LINES = []
@@ -263,6 +323,8 @@ def apply_pins(prices):
         r = dict(prices.get(code) or {})
         r.update({"ex": ex, "ex_avg": ex, "ex_max": ex, "ex_mode": ex, "incl": inc, "incl_avg": inc, "incl_max": inc,
                   "incl_mode": inc, "ref": pn["po"], "refs": [pn["po"]], "n": 1, "pinned": True, "date": pn.get("date", r.get("date", ""))})
+        for k in ("warn", "ic", "med", "med_incl", "npeer"):   # an owner-pinned price is the decision — no "abnormal" flags
+            r.pop(k, None)
         prices[code] = r
     return prices
 

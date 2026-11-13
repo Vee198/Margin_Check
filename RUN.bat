@@ -7,6 +7,7 @@ REM                       .\RUN.bat discover   (list Odoo models about package/s
 REM  Also: data\revones\master_package_raw.json -> public\master_package.json (Revones Master Package, active only; see tools\revones_master_package_export.js)
 REM  Also: cost_override.csv -> public\cost_override.json (owner-decided unit cost, e.g. Oligio X PO2511-0122)
 REM  Also: Revones parquet + JO Inventory -> public\jo_latest.json (latest JO per service + INV cost of the newest JO in the inventory file)
+REM  Also (odoo only): po_audit.py -> output\PO_Audit_<date>.xlsx (review of every product's Odoo PO price: machine-bundle POs, abnormal latest PO, PO vs JO, group-company POs, FOC to check)
 REM  Also: lumie_catalog.csv + lumie_packages.csv -> public\lumie.json (build_lumie.py)
 REM  Reads the 3 files in this folder + the Revones parquet in
 REM  ..\Rental\data\Jo_Master_data.parquet (falls back to the
@@ -51,6 +52,10 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
 %PY% build_standalone.py
 if errorlevel 1 (echo ERROR: bundle failed & exit /b 1)
 %PY% cost_recheck.py
+if /i "%~1"=="odoo" (
+  echo [audit] Reviewing every product's Odoo purchase price - output\PO_Audit_YYYYMMDD.xlsx ...
+  %PY% po_audit.py
+)
 
 echo.
 echo Done.
