@@ -20,6 +20,8 @@ import pandas as pd
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 REV = os.path.normpath(os.path.join(BASE, "..", "Rental", "data", "Jo_Master_data.parquet"))
+# 2026-11-14 owner: show every material on the JO (was capped at 8)
+MAX_JO_ITEMS = 500
 COLS = ["Joborderno", "Branch", "Date", "ContractID", "ServiceID", "ServedSessionConvert", "rc_amount_plan_a", "AccountCode", "Status"]
 
 
@@ -84,7 +86,7 @@ def main():
         inv_tot = m.groupby("jo")["val"].sum().to_dict()
         inv_n = m.groupby("jo").size().to_dict()
         for j, g in m.sort_values("val", ascending=False).groupby("jo"):
-            inv_items[j] = [[str(c), str(n)[:60], round(float(q), 3), round(float(v), 2)] for c, n, q, v in g[["code", "name", "qty", "val"]].head(8).itertuples(index=False)]
+            inv_items[j] = [[str(c), str(n)[:60], round(float(q), 3), round(float(v), 2)] for c, n, q, v in g[["code", "name", "qty", "val"]].head(MAX_JO_ITEMS).itertuples(index=False)]
     js["in_inv"] = js["Joborderno"].isin(inv_tot.keys())
 
     out = {}

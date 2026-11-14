@@ -710,3 +710,8 @@ Sheets: สรุป · ทุกสินค้า (2,206 products the app can 
 - `warn` products (latest PO ±25 % from normal): keep latest, or use the normal (median) price automatically until checked?
 - When the 1.6 M bundle shots arrive the JO valuation will fall to ~฿2.46 — cost MPT at the bundle price then, or keep the normal ~฿4.48?
 - Unit-of-measure suspects in sheet 3 (Radiesse, Volnewmer S, ET tubes, SLC masks …) need fixing in Odoo or a pin in `PINNED`.
+
+## 2026-11-14 — โชว์วัสดุใน JO ทั้งหมด (ไม่ตัดเหลือ 8)
+- รายการวัสดุในการ์ด JO (`pkgBoxHTML` "วัสดุใน JO") และ "ดูรายการวัสดุ" (jo_latest INV) เปิดอยู่เสมอและแสดงทุกบรรทัด พร้อมยอดรวม ฿. ตัวอย่าง JOHP026090401 = 12 รายการ ฿2,462.76 ตรงกับ Odoo (ใบ WID/TLH-PHM-2609-0255 + WID/ORD-JOB-BX08-2609-0006).
+- เดิมตัดที่สคริปต์ (`.head(8)` ใน build_pkg_jo.py / build_jo_latest.py) → ตอนนี้ `MAX_JO_ITEMS = 500`.
+- ต้องรัน `.\RUN.bat` ใหม่ (สร้าง pkg_jo.json / jo_latest.json ใหม่) แล้ว push ตามปกติ; ไฟล์ dist จะใหญ่ขึ้นเป็นประมาณ 33 MB.

@@ -26,6 +26,8 @@ import pandas as pd
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 REV = os.path.normpath(os.path.join(BASE, "..", "Rental", "data", "Jo_Master_data.parquet"))
+# 2026-11-14 owner: "โชว์ทั้งหมดเลย หัวหน้าไม่เชื่อถ้าเห็นแค่ 8" — no longer capped at 8 (every material on the JO)
+MAX_JO_ITEMS = 500
 COLS = ["Joborderno", "Branch", "Date", "ServiceID", "ServedSessionConvert", "Status"]
 
 
@@ -84,7 +86,7 @@ def main():
     jbr = jinfo["br"].astype(str).to_dict()
     jitems = {}
     for j, g in m.sort_values("val", ascending=False).groupby("jo"):
-        jitems[j] = [[str(c), str(n)[:60], round(float(q), 3), round(float(v), 2)] for c, n, q, v in g[["code", "name", "qty", "val"]].head(8).itertuples(index=False)]
+        jitems[j] = [[str(c), str(n)[:60], round(float(q), 3), round(float(v), 2)] for c, n, q, v in g[["code", "name", "qty", "val"]].head(MAX_JO_ITEMS).itertuples(index=False)]
     jset = r.groupby("Joborderno")["ServiceID"].agg(lambda s: frozenset(s)).to_dict()
     # units of each service on each JO — Revones repeats a service line per accounting entry, so take the MAX per JO×ServiceID, never the sum
     jsess = r.groupby(["Joborderno", "ServiceID"])["sess"].max().to_dict()

@@ -2119,3 +2119,13 @@ Sheets: สรุป · ทุกสินค้า (2,206 products the app can 
 - `warn` products (latest PO ±25 % from normal): keep latest, or use the normal (median) price automatically until checked?
 - When the 1.6 M bundle shots arrive the JO valuation will fall to ~฿2.46 — cost MPT at the bundle price then, or keep the normal ~฿4.48?
 - Unit-of-measure suspects in sheet 3 (Radiesse, Volnewmer S, ET tubes, SLC masks …) need fixing in Odoo or a pin in `PINNED`.
+
+## 🧾 2026-11-14 — "โชว์ทั้งหมดเลย" — วัสดุใน JO ไม่ถูกตัดเหลือ 8 รายการอีกต่อไป
+Owner: JO ของ HP026090401 มี 12 รายการที่มีต้นทุน แต่การ์ดโชว์แค่ 8 (ตัดตามมูลค่า) หัวหน้าไม่เห็นรายการครบจึงไม่เชื่อ — "โชว์ทั้งหมดเลย ได้ไม่งง".
+- **ต้นเหตุ:** ตัวเลข 8 อยู่ที่ข้อมูล ไม่ใช่ที่หน้าจอ: `build_pkg_jo.py` และ `build_jo_latest.py` เรียก `.head(8)` ตอนสร้าง `jo` / `items` ทำให้ `pkg_jo.json` (`jo[JO]`, `pk.best.items`) และ `jo_latest.json` (`svc[*].inv.items`) เก็บแค่ 8 แถว. (`index.html` ไม่ได้ slice เอง)
+- **แก้ข้อมูล:** `MAX_JO_ITEMS = 500` ใน 2 สคริปต์ (ไม่จำกัดในทางปฏิบัติ; JO ที่มากสุดมี 61 รายการ). ไฟล์ `public/pkg_jo.json` และ `public/jo_latest.json` สร้างใหม่จาก `data/odoo/jo_inventory.csv` ด้วยสูตรเดียวกับสคริปต์ (net ต่อ JO × รหัส, ใช้ค่าสัมบูรณ์). ตรวจแล้ว `JOHP026090401` = 12 รายการ ฿2,462.76. jo_latest: 1,839 บริการที่มี INV ถูกอัปเดต `inv.items`/`inv.n` (ยอด `inv.cost` เดิมถูกต้องอยู่แล้ว).
+- **แก้ UI (`index.html` 2 จุด):** ป้าย "(สูงสุด 8)" → "ทั้งหมด N รายการ · รวม ฿x" และเปิดรายการไว้เลย (`<details open>`) ไม่ต้องกดขยาย — ทั้งการ์ดจับคู่ JO (`pkgBoxHTML`, `D.items`) และรายการ INV ใน jo_latest (`I.items`).
+- **ขนาด:** pkg_jo.json ~5 MB → ~7 MB, dist\SLC_Margin_Studio.html ~22 MB → ~33 MB (เกิน 20 MB ที่ส่งผ่านสะพานไม่ได้ — build บนเครื่องเจ้าของเสมอ ตามกฎเดิม).
+- **ทดสอบ:** Chromium บน dist ใหม่ `PKJ.jo['JOHP026090401'].length === 12`, `max = 61`, ไม่มี page error.
+- **ไม่ได้แก้:** การค้นหา JO ที่พิมพ์ผิดรูปแบบยังเหมือนเดิม (ดู 2026-10-28); ตัวเลขยอดเงินไม่เปลี่ยน.
+- ไฟล์ที่เปลี่ยน: `index.html`, `build_pkg_jo.py`, `build_jo_latest.py`, `public/pkg_jo.json`, `public/jo_latest.json`. รัน `.\RUN.bat` ใหม่เพื่อให้สคริปต์และข้อมูลตรงกัน (ไม่ต้อง `odoo` ถ้าไม่ได้ดึงใหม่).
