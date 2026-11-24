@@ -2129,3 +2129,27 @@ Owner: JO ของ HP026090401 มี 12 รายการที่มีต�
 - **ทดสอบ:** Chromium บน dist ใหม่ `PKJ.jo['JOHP026090401'].length === 12`, `max = 61`, ไม่มี page error.
 - **ไม่ได้แก้:** การค้นหา JO ที่พิมพ์ผิดรูปแบบยังเหมือนเดิม (ดู 2026-10-28); ตัวเลขยอดเงินไม่เปลี่ยน.
 - ไฟล์ที่เปลี่ยน: `index.html`, `build_pkg_jo.py`, `build_jo_latest.py`, `public/pkg_jo.json`, `public/jo_latest.json`. รัน `.\RUN.bat` ใหม่เพื่อให้สคริปต์และข้อมูลตรงกัน (ไม่ต้อง `odoo` ถ้าไม่ได้ดึงใหม่).
+
+## 🔎 2026-11-24 — New tab "JO Inventory Cost" + Lumie DF ใหม่ (1 พ.ย. 2569) + push_git -Relogin
+Owner: "สร้าง Tab ใหม่ ชื่อ JO Inventory Cost — JO ที่ค้นหามี Inventory Cost อะไรบ้าง รวมราคาเท่าไร ราคาขายเท่าไร คิดเป็น Margin กี่% … Text search ที่หา Similar Package และเลข JO ได้" · new DF % by procedure type (Filler 14 · Other Injection 12 · Device 12 · Botox 10 · Meso/Reju 10) + sheet `ค่ามือเริ่ม1พย26` · "git ก็ Re login ใหม่ไปเลย".
+### Data — `build_jo_cost.py` → `public/jo_cost.bin` (new; RUN.bat runs it after build_jo_latest.py)
+- Every JO since **2026-01-01**: Revones `Jo_Master_data` revenue lines (AccountCode 4*, Status ≠ Void) → selling price = Σ `rc_amount_plan_a`, units = max ServedSessionConvert per service; Odoo withdrawals (`data/odoo/jo_inventory.csv`, else the xlsx) net per JO × WID document × product, with the field the JO was found in (External Doc / Source Document / Note).
+- Compact JSON `{meta, svc[[id,name]], mat[[code,name,uom]], doc[[WID,where]], br[], jo:{JO:[date, brIdx, co 0 SLC/1 Lumie/-1 unknown, revenue, [[svcIdx,units,rev]], [[matIdx,qty,value,docIdx]]]}}`, **gzip-compressed** (21 MB → 3.4 MB) because Cloudflare Pages refuses files > 25 MB. No customer name/ID (privacy). 120,152 JOs, 65,664 with a withdrawal (5,376 have a withdrawal but no 2026 revenue line).
+- `build_standalone.py` inlines it as `window.JOCOST_B64` (base64 of the gzip); dist ≈ 43 MB.
+### Tab `#jocost` (`index.html`)
+- ONE search box `#jcQ` (owner left the choice to me): text with ≥ 3 digits or starting "JO" lists JO numbers (substring, newest first); any text also lists Master Packages (all words in name/id/type; packages that have a pkg_jo match first). Enter on an exact JO opens it.
+- JO card: tiles **ราคาขาย** (Revones) · **ต้นทุนวัสดุ** (+ % of sales) · **Margin หลังหักวัสดุ** = (ราคาขาย − วัสดุ) ÷ ราคาขาย · **CM โดยประมาณ** = also − DF (`stDefaults` of each service: DF % × revenue + ฿ × units) − Others (service's Others %, default 10 %); services table; **every material grouped by WID document** with subtotal and the exact Odoo filter to find it ("Transfers → Filters → Add Custom Filter → External Doc contains <JO>"); source footnote; ⬇ CSV of the JO.
+- Package: card with price + components, table of similar JOs from `pkg_jo.json` (JO, date/branch, Similar, INV of the JO, cost scaled to the package's units, JO selling price, Margin vs package price = (price − scaled cost) ÷ price); the best JO opens automatically, click any row to open another; the JO card then also shows the comparison line with the package.
+- Loading is lazy (first click on the tab): `loadJoCost()` → `JOCOST_B64` or `fetch('./jo_cost.bin')` → `DecompressionStream('gzip')` (if a CDN already un-gzipped it, the bytes are parsed as JSON directly).
+- Checked (Chromium, standalone and http): JOHP026090401 → ราคาขาย ฿88,999.97 · วัสดุ 12 รายการ ฿2,462.76 (WID/ORD-JOB-BX08-2609-0006 ฿1,894.37 External Doc + WID/TLH-PHM-2609-0255 ฿568.39 Source Document) · Margin หลังหักวัสดุ 97.2 % · CM ประมาณ 57.2 % (DF 30 % ฿26,700, Others ฿8,900); package "(PR) (จมูก Semi Open) ตะไบฐาน" lists 5 JOs; a Lumie JO works; no page errors.
+### Lumie DF ใหม่ (effective 2026-11-01) — `lumie_catalog.csv`
+- Source: owner's file (sheet `ค่ามือเริ่ม1พย26`, column "DFเรทใหม่"): all codes are NPLH… = Lumie House. 38 services changed: Filler 8 → **14**, Botox 8 → **10**, Biostimulator / skin booster / fat dissolving 8 or 5 → **12**, ST devices (Ulthera Prime, Titanium Lifting, MPT, Volnewmer) 10 → **12**, Titanium Rejuvenate/Brightening + All Mode 5 → **12**, Potenza 5 → **10**. By type (not in the sheet): LUM-THERAFILL 8 → 12, LUM-AQUALYX 8 → 12, LUM-FUSION-GLOW 8 → 10. Unchanged on purpose: Hair Removal 0, IV (sheet says ฿150 DF + 5 % ค่าแนะนำ — catalog keeps 5 %), GLP-1 5 %, masks. Log: `lumie_df_change_2611.csv`. Weighted CM of the Lumie promos 48.7 % → 45.8 %.
+- 26 NPLH codes in the sheet are not in the catalog yet (BelleGen, Oligio X, ENN-Face lift, Ultraformer III, WegoMie, half-syringe sizes …) — they need group/unit/cost before they can be added.
+- Lumie promos already imported into a browser's history keep their saved numbers (imported once per id); new imports use the new DF.
+### `push_git.ps1 -Relogin`
+- Clears the saved github.com login (`git credential reject` + `cmdkey /delete`), then pushes as usual → the GitHub sign-in window opens. Claude cannot run it (no shell on the owner's PC in this session): owner runs `powershell -ExecutionPolicy Bypass -File .\push_git.ps1 -Relogin`.
+### Open questions (asked 2026-11-24)
+- Do the new DF rates also apply to SLC clinic services (fee_master / fee_service), or Lumie House only? (Only Lumie changed.)
+- IV Wellness: DF ฿150 flat + ค่าแนะนำ 5 % per the sheet vs 5 % DF in the catalog — switch to ฿150?
+- Therapist/nurse fees in the new sheet (ค่ามือ Therapist ช่วยแพทย์/ยิงแทนแพทย์, พยาบาล) were not imported.
+- pkg↔JO for single-service packages compares the package with whole multi-service JOs (Similar 33 %, k = 1) — consider restricting to JOs with the same main service.

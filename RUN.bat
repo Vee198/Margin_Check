@@ -8,6 +8,7 @@ REM  Also: data\revones\master_package_raw.json -> public\master_package.json (R
 REM  Also: cost_override.csv -> public\cost_override.json (owner-decided unit cost, e.g. Oligio X PO2511-0122)
 REM  Also: Revones parquet + JO Inventory -> public\jo_latest.json (latest JO per service + INV cost of the newest JO in the inventory file)
 REM  Also (odoo only): po_audit.py -> output\PO_Audit_<date>.xlsx (review of every product's Odoo PO price: machine-bundle POs, abnormal latest PO, PO vs JO, group-company POs, FOC to check)
+REM  Also: Revones + data\odoo\jo_inventory.csv -> public\jo_cost.bin (tab JO Inventory Cost: every JO since 2026-01 with selling price + all materials, gzip)
 REM  Also: lumie_catalog.csv + lumie_packages.csv -> public\lumie.json (build_lumie.py)
 REM  Reads the 3 files in this folder + the Revones parquet in
 REM  ..\Rental\data\Jo_Master_data.parquet (falls back to the
@@ -44,6 +45,7 @@ if not exist "%~dp0dist" mkdir "%~dp0dist"
 %PY% build_lumie.py
 %PY% build_jo_stats.py
 %PY% build_jo_latest.py
+%PY% build_jo_cost.py
 %PY% build_purchase.py
 %PY% build_surgery.py
 %PY% build_cost_override.py

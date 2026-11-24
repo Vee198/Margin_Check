@@ -379,6 +379,7 @@ datalist{color:var(--ink)}
     <button class="tab active" data-v="sim">จำลองโปรโมชั่น</button>
     <button class="tab" data-v="staff">👥 ราคาพนักงาน</button>
     <button class="tab" data-v="stlog">📒 ประวัติราคาพนักงาน</button>
+    <button class="tab" data-v="jocost">🔎 JO Inventory Cost</button>
     <!-- tab สาขา × บริการ removed 2026-09-25 (owner: "ไม่น่าได้ใช้") — section #branch and renderBranch() kept, hidden; restore this button to bring it back -->
     <button class="tab" data-v="surgery">🏥 ศัลยกรรม / รพ.</button>
     <button class="tab" data-v="history">📚 ประวัติโปร</button>
@@ -710,6 +711,19 @@ datalist{color:var(--ink)}
     </div>
   </section>
 
+  <section class="view" id="jocost">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h2>🔎 JO Inventory Cost</h2><div class="hint">พิมพ์ <b>เลข JO</b> (เช่น JOHP026090401) หรือ <b>ชื่อ / รหัส Package</b> (Master Package) — ดูว่า JO นั้นเบิกวัสดุอะไรบ้าง ต้นทุนรวมเท่าไร ราคาขายเท่าไร และ Margin กี่ % · เลือก Package จะเห็น JO ที่คล้ายที่สุด (Similar score) ให้กดเปิดดูทีละ JO</div></div>
+        <div class="row" style="gap:8px"><button class="btn ghost mini" id="jcCsv" disabled>⬇ CSV JO นี้</button></div>
+      </div>
+      <div class="sugwrap" style="margin-top:10px;width:100%"><input type="text" id="jcQ" placeholder="🔎 เลข JO หรือ ชื่อ / รหัส Package เช่น JOHP026090401, จมูก Semi Open, PKCN0260…" autocomplete="off" style="width:100%;font-size:14px"><div class="suglist" id="jcSug" hidden style="max-height:460px"></div></div>
+      <div class="hint" id="jcMeta" style="margin-top:6px">กำลังรอเปิดแท็บ…</div>
+    </div>
+    <div id="jcPkg"></div>
+    <div id="jcBody"></div>
+  </section>
+
   <section class="view" id="history">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:flex-start">
@@ -962,7 +976,7 @@ async function boot(){
   else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=await q.json();}catch(e){SURG=null;}}
   const R1=x=>Math.round(x*1000)/10;
   document.getElementById('genfoot').textContent='ข้อมูล ณ '+ (DATA.generated_at||'') +' · '+DATA.n_services+' บริการ · DF/Fee ราย machine จาก fee_master.csv · Others ค่าเริ่มต้น '+R1(DATA.defaults.others_pct)+'% (รวม wastage แล้ว)';
-  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initBranch(); initSurgery(); initMasterPackage(); renderOvrPanel(); initHist(); initFees(); initTraffic();
+  loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initJoCost(); initBranch(); initSurgery(); initMasterPackage(); renderOvrPanel(); initHist(); initFees(); initTraffic();
   document.getElementById('savePromo').onclick=()=>savePromo(false);
   document.getElementById('newPromo').onclick=startNewPromo;
   document.getElementById('saveAsNew').onclick=savePromoAsNew;
@@ -1297,6 +1311,101 @@ function stLogCsv(){const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const h=['ID','บันทึกเมื่อ','โดย','ผู้ขอราคา','หัตถการ','Discount รวม%','Others%','ราคาปกติ','ราคาพนักงาน','ต้นทุนวัสดุ','DF รวม','Others','CM','CM%','สถานะ','ความเห็นล่าสุด'];
   const r=STLOG.map(p=>{const cs=p.comments||[],c=cs[cs.length-1];return [p.id,p.at,p.by,p.who,(p.items||[]).map(i=>i.name+' x'+i.qty).join(' | '),p.disc,p.oth,Math.round(p.full),Math.round(p.rev),Math.round(p.mat),Math.round(p.df),Math.round(p.oth_amt),Math.round(p.cm),(p.cmp*100).toFixed(1),p.status,c?c.text:''].map(q).join(',');});
   dl(new Blob(['﻿'+h.map(q).join(',')+'\n'+r.join('\n')],{type:'text/csv;charset=utf-8'}),'staff_price_history.csv');}
+/* ---------- 🔎 JO INVENTORY COST tab (2026-11-24, owner: "JO ที่ค้นหามี Inventory Cost อะไรบ้าง รวมราคาเท่าไร ราคาขายเท่าไร คิดเป็น
+   Margin กี่% … Text search ที่หา Similar Package และเลข JO ได้") ----------
+   Data: jo_cost.bin = gzip of build_jo_cost.py's JSON (120 k JOs since 2026-01-01; Revones revenue lines + every Odoo withdrawal with its WID
+   document and the field the JO was found in). Standalone: window.JOCOST_B64 (base64 of the same gzip). Loaded the first time the tab opens.
+   ONE search box (decision): text that looks like a JO number lists JOs, any text also lists Master Packages (name / id). A JO opens its
+   detail; a Package lists its most-similar JOs from pkg_jo.json (Similar score, cost scaled to the package's units) — click one to open it.
+   Margin หลังหักวัสดุ = (ราคาขาย − ต้นทุนวัสดุ) ÷ ราคาขาย. CM (ประมาณ) also takes off DF (feeDefaults of each service: DF % × รายได้ + ฿ × หน่วย)
+   and Others (the service's Others %, default 10 %) — an estimate, the fee table can differ from what Payroll paid. */
+let JOC=null,JOC_LOADING=null,JC_CUR=null;
+async function jcGunzip(u8){const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text();}
+function loadJoCost(){if(JOC)return Promise.resolve(JOC);if(JOC_LOADING)return JOC_LOADING;
+  JOC_LOADING=(async()=>{let txt;
+    if(window.JOCOST_B64){const b=atob(window.JOCOST_B64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);txt=await jcGunzip(u);}
+    else{const q=await fetch('./jo_cost.bin');if(!q.ok)throw new Error('HTTP '+q.status);const u=new Uint8Array(await q.arrayBuffer());
+      txt=(u[0]===0x1f&&u[1]===0x8b)?await jcGunzip(u):new TextDecoder().decode(u);}   // a CDN may already have un-gzipped it
+    const J=JSON.parse(txt);J._keys=Object.keys(J.jo).sort().reverse();JOC=J;return J;})().catch(e=>{JOC_LOADING=null;throw e;});
+  return JOC_LOADING;}
+const jcSvcOf=id=>{if(!jcSvcOf._m){jcSvcOf._m={};(SVC||[]).forEach(s=>jcSvcOf._m[s.service_id]=s);}return jcSvcOf._m[id]||null;};
+const jcPct=v=>v==null||!isFinite(v)?'—':(v*100).toFixed(1)+'%';
+function jcFind(q){q=(q||'').trim();if(!q||!JOC)return [];const out=[],Q=q.toUpperCase().replace(/\s+/g,'');
+  if(/\d{3,}/.test(Q)||/^JO/.test(Q)){let n=0;for(const k of JOC._keys){if(k.includes(Q)){out.push({kind:'jo',key:k});if(++n>=12)break;}}}
+  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+  if(MPK&&MPK.pk){const hit=[];for(const p of MPK.pk){const h=p._jh||(p._jh=(p.name+' '+p.id+' '+(p.type||'')+' '+(p.grp||'')).toLowerCase());
+      if(terms.every(t=>h.includes(t)))hit.push(p);}
+    hit.sort((a,b)=>((PKJ&&PKJ.pk&&PKJ.pk[b.id])?1:0)-((PKJ&&PKJ.pk&&PKJ.pk[a.id])?1:0)||a.name.length-b.name.length);
+    hit.slice(0,12).forEach(p=>out.push({kind:'pkg',key:p.id}));}
+  return out;}
+function jcSugHTML(it,i,cur){if(it.kind==='jo'){const r=JOC.jo[it.key];const inv=r[5].reduce((t,m)=>t+m[2],0);
+    return `<div class="sugitem${i===cur?' on':''}" data-i="${i}"><span class="nm">🧾 <b>${esc(it.key)}</b> <span class="hint" style="margin:0">${dmyD(r[0])}${r[1]>=0?' · '+esc(JOC.br[r[1]]):''} · ${r[4].length} บริการ</span></span><span class="hint" style="margin:0;white-space:nowrap">ขาย ฿${F0(r[3])} · วัสดุ ฿${F0(inv)}</span></div>`;}
+  const p=mpkById(it.key),m=PKJ&&PKJ.pk&&PKJ.pk[it.key];
+  return `<div class="sugitem${i===cur?' on':''}" data-i="${i}" style="flex-direction:column;align-items:flex-start;gap:2px"><span class="nm" style="white-space:normal">📦 ${esc(p.name)}</span><span class="hint" style="margin:0">${esc(p.id)} · ราคา ฿${F0(p.price)} · ${m?'JO คล้ายสุด '+esc(m.best.jo)+' ('+m.best.score+'%)':'ไม่มี JO ที่คล้าย'}</span></div>`;}
+function initJoCost(){const inp=document.getElementById('jcQ'),box=document.getElementById('jcSug');if(!inp)return;let items=[],cur=-1;
+  const draw=()=>{items=jcFind(inp.value);cur=items.length?0:-1;if(!inp.value.trim()){box.hidden=true;return;}
+    box.innerHTML=items.length?items.map((it,i)=>jcSugHTML(it,i,cur)).join(''):'<div class="hint" style="padding:8px 10px;margin:0">ไม่พบ JO / Package ที่ตรงกับคำค้น (JO มีตั้งแต่ '+dmyD(JOC&&JOC.meta.since)+')</div>';box.hidden=false;};
+  const pick=i=>{const it=items[i];if(!it)return;box.hidden=true;if(it.kind==='jo'){inp.value=it.key;document.getElementById('jcPkg').innerHTML='';renderJoCost(it.key);}else{inp.value=mpkById(it.key).name;renderJcPkg(it.key);}};
+  inp.addEventListener('input',()=>{if(!JOC){loadJoCost().then(draw).catch(()=>{});return;}draw();});
+  inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=Math.max(0,Math.min(items.length-1,cur+(e.key==='ArrowDown'?1:-1)));box.querySelectorAll('.sugitem').forEach((x,i)=>x.classList.toggle('on',i===cur));}
+    else if(e.key==='Enter'){e.preventDefault();const Q=inp.value.trim().toUpperCase();if(JOC&&JOC.jo[Q]){box.hidden=true;document.getElementById('jcPkg').innerHTML='';renderJoCost(Q);}else pick(cur);}else if(e.key==='Escape')box.hidden=true;});
+  box.addEventListener('mousedown',e=>{const el=e.target.closest('.sugitem');if(el){e.preventDefault();pick(+el.dataset.i);}});
+  inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
+  document.getElementById('jcCsv').onclick=jcCsv;
+  document.querySelector('.tab[data-v="jocost"]').addEventListener('click',()=>{if(JOC)return;const mt=document.getElementById('jcMeta');mt.textContent='⏳ กำลังโหลดข้อมูล JO …';
+    loadJoCost().then(J=>{const M=J.meta;mt.innerHTML=`${F0(M.n_jo)} JO ตั้งแต่ ${dmyD(M.since)} · ราคาขายจาก Revones ถึง ${dmyD(M.rev_last)} · ต้นทุนวัสดุจาก ${esc(M.inv_src)} (ใบเบิก Withdraw + Stock Valuation) ถึง ${dmyD(M.inv_last)} · ${F0(M.n_inv)} JO มีใบเบิกวัสดุ`;if(inp.value.trim())draw();})
+      .catch(e=>{mt.innerHTML='<span style="color:var(--crit)">โหลดข้อมูล JO ไม่ได้ ('+esc(e.message||e)+') — รัน <code>.\\RUN.bat</code> เพื่อสร้าง public\\jo_cost.bin</span>';});});}
+function renderJcPkg(pid){const p=mpkById(pid),host=document.getElementById('jcPkg');document.getElementById('jcBody').innerHTML='';if(!p){host.innerHTML='';return;}
+  const o=pkgJoOpts(p),r=PKJ&&PKJ.pk&&PKJ.pk[p.id];const pr=+p.price||0;
+  let h=`<div class="card"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">📦 ${esc(p.name)}</h3><div class="hint" style="margin:2px 0 0">${esc(p.id)} · ${esc(p.type||'')} · ราคา Package Master <b>฿${F0(pr)}</b>${p.mpl&&p.mpl!==p.price?' (ราคาเต็ม ฿'+F0(p.mpl)+')':''}</div></div></div>
+    <details style="margin-top:6px"><summary class="hint" style="cursor:pointer;margin:0">ส่วนประกอบ Package (${(p.lines||[]).length} รายการ)</summary><table class="tbl" style="font-size:12px;margin-top:4px"><tbody>${(p.lines||[]).map(l=>`<tr><td class="l">${l[2]==='SV'?'':'🛍 '}${esc(l[1])} <span class="hint" style="margin:0">${esc(l[0])}</span></td><td class="tabnum">${F2(+l[3]||0)}</td><td class="tabnum">฿${F0(+l[4]||0)}</td></tr>`).join('')}</tbody></table></details>`;
+  if(!o.length)h+='<p class="hint" style="color:var(--crit)">ไม่พบ JO ที่มีบริการตรงกับ Package นี้และมีใบเบิกวัสดุ</p>';
+  else{h+=`<div class="hint" style="margin:8px 0 4px">JO ที่คล้ายที่สุด (Similar score = บริการที่ตรงกัน ÷ บริการรวมทั้งสองฝั่ง) · กดแถวเพื่อดูรายการวัสดุ${r?' · คะแนนเท่ากัน '+r.same+' JO, ค่ากลาง ฿'+C2(r.med):''}</div>
+    <div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px"><thead><tr><th class="l">JO</th><th class="l">วันที่ · สาขา</th><th>Similar</th><th>ต้นทุน INV ทั้ง JO</th><th title="ต้นทุนทั้ง JO × k (ปรับตามจำนวนหน่วยใน Package)">ต้นทุนตามหน่วย Package</th><th>ราคาขาย JO (Revones)</th><th title="(ราคา Package − ต้นทุนตามหน่วย Package) ÷ ราคา Package">Margin เทียบราคา Package</th></tr></thead><tbody>
+    ${o.map(x=>{const j=JOC&&JOC.jo[x.jo];const m=pr>0?(pr-(+x.cost||0))/pr:null;return `<tr data-jcjo="${esc(x.jo)}" style="cursor:pointer"><td class="l"><b>${esc(x.jo)}</b>${x.best?' ★':''}</td><td class="l">${dmyD(x.d)}${x.br?' · '+esc(x.br):''}</td><td class="tabnum">${x.score}%</td><td class="tabnum">฿${C2(x.jo_cost!=null?x.jo_cost:x.cost)}</td><td class="tabnum">฿${C2(x.cost)}</td><td class="tabnum">${j?'฿'+F0(j[3]):'—'}</td><td class="tabnum b" style="color:${m!=null&&m<0?'var(--crit)':'#0d7a5a'}">${jcPct(m)}</td></tr>`;}).join('')}</tbody></table></div>`;}
+  host.innerHTML=h+'</div>';
+  host.querySelectorAll('[data-jcjo]').forEach(tr=>tr.onclick=()=>{host.querySelectorAll('[data-jcjo]').forEach(x=>x.style.background='');tr.style.background='var(--teal-wash)';
+    const x=o.find(y=>y.jo===tr.dataset.jcjo);renderJoCost(tr.dataset.jcjo,{pkg:p,opt:x});document.getElementById('jcBody').scrollIntoView({behavior:'smooth',block:'start'});});
+  if(o.length&&JOC)host.querySelector('[data-jcjo]').click();}
+function renderJoCost(jo,ctx){const box=document.getElementById('jcBody');const r=JOC&&JOC.jo[jo];JC_CUR=null;document.getElementById('jcCsv').disabled=true;
+  if(!r){box.innerHTML=`<div class="card"><b>ไม่พบ ${esc(jo)}</b><div class="hint">ไม่มีในข้อมูล (Revones ตั้งแต่ ${dmyD(JOC&&JOC.meta.since)} หรือใบเบิก Odoo) — ตรวจเลข JO อีกครั้ง</div></div>`;return;}
+  const [d,bi,co,rev,svs,mats]=r,br=bi>=0?JOC.br[bi]:'';
+  const inv=mats.reduce((t,m)=>t+m[2],0);let df=0,oth=0;
+  const sv=svs.map(([si,u,rv])=>{const [sid,nm]=JOC.svc[si],s=jcSvcOf(sid);let dfp=null,dfx=0,op=10;
+    if(s){const fd=stDefaults(s);dfp=fd.dfPct;dfx=(fd.dfPct||0)/100*rv+(fd.dfBaht||0)*u;if(s.fee_others_pct!=null)op=+s.fee_others_pct;}
+    const ot=op/100*rv;df+=dfx;oth+=ot;return {sid,nm,u,rv,dfp,dfx,ot,known:!!s};});
+  const gm=rev-inv,gmp=rev>0?gm/rev:null,cm=rev-inv-df-oth,cmp=rev>0?cm/rev:null;
+  const docs={};mats.forEach(m=>{(docs[m[3]]=docs[m[3]]||[]).push(m);});
+  const col=v=>v==null?'':v<0?'color:var(--crit)':'color:#0d7a5a';
+  const tile=(lbl,val,sub,st)=>`<div style="flex:1 1 170px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surface-2)"><div class="hint" style="margin:0">${lbl}</div><div style="font-size:20px;font-weight:700;${st||''}">${val}</div>${sub?`<div class="hint" style="margin:0">${sub}</div>`:''}</div>`;
+  let h=`<div class="card"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">🧾 ${esc(jo)}</h3><div class="hint" style="margin:2px 0 0">วันที่ ${dmyD(d)||'—'}${br?' · สาขา '+esc(br):''}${co===1?' · บริษัท Lumie':co===0?' · บริษัท SLC':''} · ${svs.length} บริการ · ${mats.length} รายการวัสดุ จาก ${Object.keys(docs).length} ใบเบิก</div></div></div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">
+      ${tile('💰 ราคาขาย (รายได้ JO ใน Revones)','฿'+C2(rev),rev>0?'':'ไม่มีรายได้ใน Revones (ยังไม่ตัดบริการ / ฟรี / Void)')}
+      ${tile('📦 ต้นทุนวัสดุ (Inventory Cost)','฿'+C2(inv),rev>0?jcPct(inv/rev)+' ของราคาขาย':'',inv>0?'':'')}
+      ${tile('✅ Margin หลังหักวัสดุ',rev>0?jcPct(gmp):'—','฿'+C2(gm)+' = ราคาขาย − ต้นทุนวัสดุ',col(gmp))}
+      ${tile('📊 CM โดยประมาณ',rev>0?jcPct(cmp):'—','฿'+C2(cm)+' หลังหัก DF ฿'+F0(df)+' + Others ฿'+F0(oth),col(cmp))}
+    </div>`;
+  if(ctx&&ctx.pkg){const p=ctx.pkg,pr=+p.price||0,x=ctx.opt||{},c=+x.cost||0;
+    h+=`<div style="margin-top:8px;padding:8px 12px;border:1px dashed var(--hair);border-radius:10px;font-size:13px">📦 เทียบกับ Package <b>${esc(p.name)}</b> ราคา ฿${F0(pr)} · Similar ${x.score}% · ต้นทุนตามหน่วย Package ฿${C2(c)}${x.k&&x.k!==1?' (= ฿'+C2(x.jo_cost)+' × '+(+x.k).toFixed(4)+')':''} → <b style="${col(pr>0?(pr-c)/pr:null)}">Margin หลังหักวัสดุ ${pr>0?jcPct((pr-c)/pr):'—'}</b>${(x.miss||[]).length?' · <span style="color:var(--crit)">JO นี้ไม่มีบริการ: '+x.miss.map(esc).join(', ')+'</span>':''}</div>`;}
+  h+=`<h4 style="margin:14px 0 4px">บริการใน JO (ราคาขาย)</h4><div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px"><thead><tr><th class="l">บริการ</th><th>หน่วย</th><th>รายได้ ฿</th><th title="DF % ค่าเริ่มต้นของบริการ (ตาราง DF ในแอป)">DF %</th><th>DF ฿ (ประมาณ)</th><th>Others ฿</th></tr></thead><tbody>
+    ${sv.length?sv.map(x=>`<tr><td class="l">${esc(x.nm)} <span class="hint" style="margin:0">${esc(x.sid)}</span>${x.known?'':' <span class="tag" title="ไม่มีบริการนี้ในแคตตาล็อกของแอป — ไม่มี DF">ไม่มีในแคตตาล็อก</span>'}</td><td class="tabnum">${F2(x.u)}</td><td class="tabnum">${C2(x.rv)}</td><td class="tabnum">${x.dfp==null?'—':F2(x.dfp)+'%'}</td><td class="tabnum">${C2(x.dfx)}</td><td class="tabnum">${C2(x.ot)}</td></tr>`).join(''):'<tr><td class="l hint" colspan="6">ไม่มีรายการรายได้ใน Revones</td></tr>'}
+    <tr><td class="l"><b>รวม</b></td><td></td><td class="tabnum b">${C2(rev)}</td><td></td><td class="tabnum b">${C2(df)}</td><td class="tabnum b">${C2(oth)}</td></tr></tbody></table></div>`;
+  h+=`<h4 style="margin:14px 0 4px">วัสดุที่เบิก (Inventory Cost) — ทุกรายการ แยกตามใบเบิกใน Odoo</h4>`;
+  if(!mats.length)h+='<p class="hint">ไม่พบใบเบิกวัสดุที่อ้างเลข JO นี้ใน Odoo (External Doc / Source Document / Note)</p>';
+  Object.keys(docs).sort((a,b)=>docs[b].reduce((t,m)=>t+m[2],0)-docs[a].reduce((t,m)=>t+m[2],0)).forEach(k=>{const [ref,where]=JOC.doc[+k],L=docs[k],tot=L.reduce((t,m)=>t+m[2],0);
+    const fld=/Source/.test(where)?'Source Document':/Note/.test(where)?'Note':'External Doc';
+    h+=`<div style="margin:6px 0 10px;border:1px solid var(--hair);border-radius:12px;overflow:hidden"><div style="padding:6px 10px;background:var(--surface-2);font-size:12.5px">📄 <b>${esc(ref)}</b> · ${L.length} รายการ · <b>฿${C2(tot)}</b> <span class="hint" style="margin:0">— เลข JO อยู่ในช่อง <b>${esc(where||'—')}</b> · ค้นใน Odoo: Inventory → Transfers → Filters → Add Custom Filter → <i>${fld} contains ${esc(jo)}</i></span></div>
+      <div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px;margin:0"><thead><tr><th class="l">วัสดุ</th><th>จำนวน</th><th class="l">หน่วย</th><th>ราคา/หน่วย ฿</th><th>มูลค่า ฿</th></tr></thead><tbody>
+      ${L.map(m=>{const [code,nm,uom]=JOC.mat[m[0]];return `<tr><td class="l">${esc(nm)} <span class="hint" style="margin:0">${esc(code)}</span></td><td class="tabnum">${F2(m[1])}</td><td class="l">${esc(uom)}</td><td class="tabnum">${m[1]?C2(m[2]/m[1]):'—'}</td><td class="tabnum">${C2(m[2])}</td></tr>`;}).join('')}</tbody></table></div></div>`;});
+  if(mats.length)h+=`<div class="row" style="justify-content:flex-end;font-size:14px"><b>รวมต้นทุนวัสดุ ${mats.length} รายการ ฿${C2(inv)}</b></div>`;
+  h+=`<div class="hint" style="margin-top:8px">ที่มา: ราคาขาย = Σ รายได้ (rc_amount_plan_a) ของบรรทัดบัญชีรายได้ 4xxx ของ JO นี้ใน Revones · ต้นทุนวัสดุ = มูลค่า Stock Valuation ของใบเบิก (Withdraw) ทุกใบที่อ้างเลข JO นี้ใน Odoo (จำนวนสุทธิหลังรับคืน) · Margin หลังหักวัสดุ = (ราคาขาย − ต้นทุนวัสดุ) ÷ ราคาขาย · CM ประมาณ หัก DF ตามตาราง DF ของแต่ละบริการ (DF % × รายได้ + ฿ × หน่วย) และ Others % (ค่าเริ่มต้น 10%) — DF จริงที่จ่ายอาจต่างจากตาราง</div></div>`;
+  box.innerHTML=h;JC_CUR={jo,d,br,rev,inv,gm,gmp,df,oth,cm,cmp,sv,mats};document.getElementById('jcCsv').disabled=false;}
+function jcCsv(){const c=JC_CUR;if(!c)return;const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const rows=[];
+  rows.push(['JO',c.jo,'วันที่',c.d,'สาขา',c.br]);rows.push(['ราคาขาย',c.rev.toFixed(2),'ต้นทุนวัสดุ',c.inv.toFixed(2),'Margin หลังหักวัสดุ %',c.gmp==null?'':(c.gmp*100).toFixed(2),'CM ประมาณ %',c.cmp==null?'':(c.cmp*100).toFixed(2)]);rows.push([]);
+  rows.push(['ประเภท','รหัส','ชื่อ','จำนวน','หน่วย','ราคา/หน่วย','มูลค่า','ใบเบิก Odoo','พบเลข JO ในช่อง']);
+  c.sv.forEach(x=>rows.push(['บริการ (รายได้)',x.sid,x.nm,x.u,'','',x.rv.toFixed(2),'','']));
+  c.mats.forEach(m=>{const [code,nm,uom]=JOC.mat[m[0]],[ref,wh]=JOC.doc[m[3]];rows.push(['วัสดุ',code,nm,m[1],uom,m[1]?(m[2]/m[1]).toFixed(4):'',m[2].toFixed(2),ref,wh]);});
+  dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'jo_cost_'+c.jo+'.csv');}
 function initStLog(){document.getElementById('stSaveBtn').onclick=stSaveHist;document.getElementById('slSearch').oninput=renderStLog;document.getElementById('slCsv').onclick=stLogCsv;document.getElementById('slCfo').onclick=stMailCfo;
   document.querySelector('.tab[data-v="stlog"]').addEventListener('click',renderStLog);stCurLabel();renderStLog();}
 

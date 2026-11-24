@@ -41,13 +41,18 @@ jolatest = open(_jl, encoding="utf-8").read() if os.path.exists(_jl) else "null"
 _pj = f"{BASE}/public/pkg_jo.json"
 pkgjo = open(_pj, encoding="utf-8").read() if os.path.exists(_pj) else "null"
 
+# JO Inventory Cost tab (build_jo_cost.py → public/jo_cost.bin, gzip) — inlined as base64, un-gzipped in the browser — optional
+import base64
+_jc = f"{BASE}/public/jo_cost.bin"
+jocost_b64 = base64.b64encode(open(_jc, "rb").read()).decode("ascii") if os.path.exists(_jc) else ""
+
 # vendored PDF libraries (html2canvas + jsPDF) inlined so the double-click file works offline
 libs = ""
 for fn in ("html2canvas.min.js", "jspdf.umd.min.js"):
     fp = f"{BASE}/public/vendor/{fn}"
     if os.path.exists(fp):
         libs += "<script>" + open(fp, encoding="utf-8").read().replace("</script>", "<\\/script>") + "</script>\n"
-inject = libs + "<script>window.MARGIN_DATA=" + data + ";window.MARKET_DATA=" + market + ";window.LUMIE_DATA=" + lumie + ";window.PURCHASE_DATA=" + purchase + ";window.SURGERY_DATA=" + surgery + ";window.JOSTAT_DATA=" + jostat + ";window.COSTOVR_DATA=" + costovr + ";window.MASTERPKG_DATA=" + masterpkg + ";window.JOLATEST_DATA=" + jolatest + ";window.PKGJO_DATA=" + pkgjo + ";</script>\n<script>"
+inject = libs + "<script>window.MARGIN_DATA=" + data + ";window.MARKET_DATA=" + market + ";window.LUMIE_DATA=" + lumie + ";window.PURCHASE_DATA=" + purchase + ";window.SURGERY_DATA=" + surgery + ";window.JOSTAT_DATA=" + jostat + ";window.COSTOVR_DATA=" + costovr + ";window.MASTERPKG_DATA=" + masterpkg + ";window.JOLATEST_DATA=" + jolatest + ";window.PKGJO_DATA=" + pkgjo + ";window.JOCOST_B64=\"" + jocost_b64 + "\";</script>\n<script>"
 standalone = html.replace("<script>", inject, 1)  # before the FIRST (main) script
 with open(f"{BASE}/dist/SLC_Margin_Studio.html", "w", encoding="utf-8") as f:
     f.write(standalone)
@@ -57,7 +62,7 @@ title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
 style = re.search(r"<style>.*?</style>", html, re.S).group(0)
 body = re.search(r"<body>(.*?)</body>", html, re.S).group(1)
 content = (f"<title>{title}</title>\n{style}\n"
-           f"<script>window.MARGIN_DATA={data};window.MARKET_DATA={market};window.LUMIE_DATA={lumie};window.PURCHASE_DATA={purchase};window.SURGERY_DATA={surgery};window.JOSTAT_DATA={jostat};window.COSTOVR_DATA={costovr};window.MASTERPKG_DATA={masterpkg};window.JOLATEST_DATA={jolatest};window.PKGJO_DATA={pkgjo};</script>\n{body}")
+           f"<script>window.MARGIN_DATA={data};window.MARKET_DATA={market};window.LUMIE_DATA={lumie};window.PURCHASE_DATA={purchase};window.SURGERY_DATA={surgery};window.JOSTAT_DATA={jostat};window.COSTOVR_DATA={costovr};window.MASTERPKG_DATA={masterpkg};window.JOLATEST_DATA={jolatest};window.PKGJO_DATA={pkgjo};window.JOCOST_B64='{jocost_b64}';</script>\n{body}")
 with open(f"{BASE}/dist/artifact_page.html", "w", encoding="utf-8") as f:
     f.write(content)
 
