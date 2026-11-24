@@ -2171,3 +2171,13 @@ Owner answers: (1) DF ใหม่ = Lumie only · (2) IV = DF ฿150 + ค่�
 ### Open questions (2026-11-24)
 - NPLHIJ001201001: Skin Bright or Therafill 1 Syringe?
 - Provisional costs to confirm: ENN-Face Lift tip, SylFirmX tip per session, Liporase per point, ATB IV drug + DF.
+
+## 📦 2026-11-25 — JO Inventory Cost: price source switch "🧾 JO | 📦 Master Package (24HOS)"
+Owner: "ขอเพิ่มอีก Tab … ดึงราคามาจาก Master Package ในระบบ 24Hos เนื่องจากมี Comment ว่าราคาใน JO ที่เจออาจเป็นราคาไม่ล่าสุด".
+- **UI**: under the search box `#jcSrc` (localStorage `slc_jc_src`): **🧾 JO (ขายจริงใน Revones)** = old behaviour · **📦 Master Package (24HOS)** = the same JO priced with the ACTIVE Master Package (`MPK`, master_package.json, isvoid = 0). Materials (Odoo) unchanged; Margin, DF estimate and Others are taken on the chosen price. Tile 1 shows the Master Package price and "JO ขายจริง ฿x · Master Package สูง/ต่ำกว่า y %".
+- **Pricing rule (`renderJoCost`, `jcMpIndex`, `jcPickPkg`, `jcNewestSame`)**:
+  1. Packages whose service set equals the JO's (`JC_MPSET`, PD lines ignored) → select `[data-jcex]`; default = the one whose price is closest to what the JO billed (same channel/doctor variant, e.g. (LA) อาจารย์แพทย์ ฿89,000 vs ทีมแพทย์ ฿49,000 vs หมอปลาวาฬ ฿39,000 for JOHP026090401), then the NEWEST package with the same normalised name (re-issued at a new price). The package price is split to services by its own line prices (`line_price`). "— ไม่ใช้ —" switches to per service.
+  2. Otherwise per service: single-service packages (one SV line, no products) → closest quantity to the JO's units, then unit price closest to the JO's, then newest same-name → ฿/unit = package price ÷ qty; select `[data-jcsv]` lists every package + "ราคาปกติ MPL" (mpl_per_unit; one value per service in the data); not in Master Package → JO price (red note).
+  - Choices are kept per JO for the session (`JC_PICK`). CSV gains the price source and the JO billed amount.
+- **Data freshness**: master_package.json is from **2026-10-21** (3,289 active packages). For current prices re-run `tools/revones_master_package_export.js` in Chrome on the MasterPackage page (≈ 1–2 h, after hours), put `master_package_raw.json` in `data\revones\`, then `.\RUN.bat`.
+- Checked (Chromium): JOHP026090401 → 7 exact-match packages, default ฿89,000 (= JO), Margin 97.2 %; JOR2026110003 (Botox Nabota 50 u + Wego 0.25 mg) → per service from Voucher Lumie packages ฿3,998 = JO; switching back to JO restores the old view; no page errors.

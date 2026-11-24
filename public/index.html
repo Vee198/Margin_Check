@@ -719,6 +719,7 @@ datalist{color:var(--ink)}
       </div>
       <div class="sugwrap" style="margin-top:10px;width:100%"><input type="text" id="jcQ" placeholder="🔎 เลข JO หรือ ชื่อ / รหัส Package เช่น JOHP026090401, จมูก Semi Open, PKCN0260…" autocomplete="off" style="width:100%;font-size:14px"><div class="suglist" id="jcSug" hidden style="max-height:460px"></div></div>
       <div class="hint" id="jcMeta" style="margin-top:6px">กำลังรอเปิดแท็บ…</div>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><span class="chip">💰 ราคาขายจาก:</span><div class="seg" id="jcSrc"><button data-src="jo" class="on">🧾 JO (ขายจริงใน Revones)</button><button data-src="mp">📦 Master Package (24HOS)</button></div><span class="hint" id="jcSrcNote" style="margin:0"></span></div>
     </div>
     <div id="jcPkg"></div>
     <div id="jcBody"></div>
@@ -1352,6 +1353,7 @@ function initJoCost(){const inp=document.getElementById('jcQ'),box=document.getE
   box.addEventListener('mousedown',e=>{const el=e.target.closest('.sugitem');if(el){e.preventDefault();pick(+el.dataset.i);}});
   inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150));
   document.getElementById('jcCsv').onclick=jcCsv;
+  document.querySelectorAll('#jcSrc button').forEach(b=>b.onclick=()=>jcSetSrc(b.dataset.src));jcSetSrc(JC_SRC);
   document.querySelector('.tab[data-v="jocost"]').addEventListener('click',()=>{if(JOC)return;const mt=document.getElementById('jcMeta');mt.textContent='⏳ กำลังโหลดข้อมูล JO …';
     loadJoCost().then(J=>{const M=J.meta;mt.innerHTML=`${F0(M.n_jo)} JO ตั้งแต่ ${dmyD(M.since)} · ราคาขายจาก Revones ถึง ${dmyD(M.rev_last)} · ต้นทุนวัสดุจาก ${esc(M.inv_src)} (ใบเบิก Withdraw + Stock Valuation) ถึง ${dmyD(M.inv_last)} · ${F0(M.n_inv)} JO มีใบเบิกวัสดุ`;if(inp.value.trim())draw();})
       .catch(e=>{mt.innerHTML='<span style="color:var(--crit)">โหลดข้อมูล JO ไม่ได้ ('+esc(e.message||e)+') — รัน <code>.\\RUN.bat</code> เพื่อสร้าง public\\jo_cost.bin</span>';});});}
@@ -1367,29 +1369,73 @@ function renderJcPkg(pid){const p=mpkById(pid),host=document.getElementById('jcP
   host.querySelectorAll('[data-jcjo]').forEach(tr=>tr.onclick=()=>{host.querySelectorAll('[data-jcjo]').forEach(x=>x.style.background='');tr.style.background='var(--teal-wash)';
     const x=o.find(y=>y.jo===tr.dataset.jcjo);renderJoCost(tr.dataset.jcjo,{pkg:p,opt:x});document.getElementById('jcBody').scrollIntoView({behavior:'smooth',block:'start'});});
   if(o.length&&JOC)host.querySelector('[data-jcjo]').click();}
-function renderJoCost(jo,ctx){const box=document.getElementById('jcBody');const r=JOC&&JOC.jo[jo];JC_CUR=null;document.getElementById('jcCsv').disabled=true;
+/* 2026-11-25 owner: "ขอเพิ่มอีก Tab … ดึงราคามาจาก Master Package ในระบบ 24Hos เนื่องจากมี Comment ว่าราคาใน JO อาจเป็นราคาไม่ล่าสุด".
+   Price source switch #jcSrc (localStorage slc_jc_src): 'jo' = what the JO really billed (Revones revenue) · 'mp' = today's Master Package price
+   for the same services and units. Per service on the JO: the ACTIVE single-service package (one SV line, no products) whose quantity is
+   closest to the JO's units (latest start date / "แพคใหม่ dd/mm/yyyy" / id on a tie) → ฿ per unit = package price ÷ its qty; no such package
+   → the Master Package normal price per unit (MPL, mpl_per_unit — one value per service); not in Master Package at all → the JO price.
+   Also shows the package(s) whose services match the JO exactly. Margin, DF and Others are then taken on that price. */
+let JC_SRC='jo',JC_MPIX=null,JC_MPSET=null,JC_LAST=null;try{if(localStorage.getItem('slc_jc_src')==='mp')JC_SRC='mp';}catch(e){}
+const jcRemarkDate=t=>{const m=String(t||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'';};
+const jcPkDate=p=>p.start||jcRemarkDate(p.remark)||'';
+function jcMpIndex(){if(JC_MPIX)return JC_MPIX;const ix={},set={};
+  ((MPK&&MPK.pk)||[]).forEach(p=>{const L=p.lines||[],sv=L.filter(l=>l[2]==='SV');if(!sv.length)return;const d=jcPkDate(p);
+    sv.forEach(l=>{const o=ix[l[0]]||(ix[l[0]]={mpl:0,unit:l[6]||'',pk:[]});if(+l[5]>0)o.mpl=+l[5];
+      if(sv.length===1&&L.length===1&&+l[3]>0&&+p.price>0)o.pk.push({id:p.id,name:p.name,price:+p.price,q:+l[3],u:+p.price/(+l[3]),d});});
+    const k=[...new Set(sv.map(l=>l[0]))].sort().join('|');(set[k]=set[k]||[]).push(p);});
+  const byNew=(a,b)=>(jcPkDate(b)||'').localeCompare(jcPkDate(a)||'')||String(b.id).localeCompare(String(a.id));
+  Object.values(ix).forEach(o=>o.pk.sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id.localeCompare(a.id)));Object.values(set).forEach(a=>a.sort(byNew));
+  JC_MPIX=ix;JC_MPSET=set;return ix;}
+/* default package for one service: closest quantity to the JO's units, then the unit price closest to what the JO billed (a service is
+   sold in several variants — channel (PR)/(RV), voucher, doctor tier — so "closest to the JO" picks the same variant; the select shows all) */
+function jcPickPkg(o,u,joU,pick){if(!o||!o.pk.length)return null;if(pick==='mpl')return null;if(pick){const x=o.pk.find(k=>k.id===pick);if(x)return x;}
+  let best=null,bq=Infinity,bp=Infinity;o.pk.forEach(k=>{const dq=Math.abs(k.q-u),dp=joU>0?Math.abs(k.u-joU):0;if(dq<bq-1e-9||(Math.abs(dq-bq)<1e-9&&dp<bp-1e-9)){bq=dq;bp=dp;best=k;}});
+  return jcNewestSame(o.pk.filter(k=>Math.abs(k.q-best.q)<1e-9),best,k=>k.d);}
+/* same package re-issued at a new price = same name, newer date → after choosing the variant closest to the JO, jump to the NEWEST
+   package that has the same normalised name (spaces/punctuation dropped; numbers kept, so 5 mg ≠ 15 mg) */
+const jcNorm=n=>String(n||'').toLowerCase().replace(/\(promotion price\)|promotion price/g,'').replace(/[^0-9a-z\u0e00-\u0e7f]+/g,'');
+function jcNewestSame(list,p,dOf){if(!p)return p;const k=jcNorm(p.name);let b=p;list.forEach(x=>{if(jcNorm(x.name)===k&&(dOf(x)||'')>(dOf(b)||''))b=x;});return b;}
+const JC_PICK={};   // per JO: {ex: package id | 'none', sv: {ServiceID: package id | 'mpl'}} — the owner's choices in the selects (session only)
+function jcSetSrc(v){JC_SRC=v==='mp'?'mp':'jo';try{localStorage.setItem('slc_jc_src',JC_SRC);}catch(e){}
+  document.querySelectorAll('#jcSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===JC_SRC));
+  document.getElementById('jcSrcNote').innerHTML=JC_SRC==='mp'?`Master Package ข้อมูล ณ ${esc((MPK&&MPK.generated)||'—')} · เฉพาะแพ็กเกจสถานะ "ใช้งาน" ${F0(MPK&&MPK.n)} รายการ · มี Package ที่บริการตรงทุกตัว → ใช้ราคาแพ็กเกจนั้น · ไม่มี → ทีละบริการ: แพ็กเกจบริการเดียวที่จำนวนใกล้ JO ที่สุด หรือราคาปกติ MPL/หน่วย · เลือกเปลี่ยนได้`:'ราคาที่ JO นี้เรียกเก็บจริง (รายได้ใน Revones)';
+  if(JC_LAST&&JOC)renderJoCost(JC_LAST.jo,JC_LAST.ctx);}
+function renderJoCost(jo,ctx){const box=document.getElementById('jcBody');const r=JOC&&JOC.jo[jo];JC_CUR=null;JC_LAST={jo,ctx};document.getElementById('jcCsv').disabled=true;
   if(!r){box.innerHTML=`<div class="card"><b>ไม่พบ ${esc(jo)}</b><div class="hint">ไม่มีในข้อมูล (Revones ตั้งแต่ ${dmyD(JOC&&JOC.meta.since)} หรือใบเบิก Odoo) — ตรวจเลข JO อีกครั้ง</div></div>`;return;}
-  const [d,bi,co,rev,svs,mats]=r,br=bi>=0?JOC.br[bi]:'';
+  const [d,bi,co,revJO,svs,mats]=r,br=bi>=0?JOC.br[bi]:'';const MP=JC_SRC==='mp';
+  const ix=MP?jcMpIndex():null;let exact=[],ex=null;const PK=JC_PICK[jo]||(JC_PICK[jo]={ex:null,sv:{}});
+  if(MP&&svs.length){const k=[...new Set(svs.map(x=>JOC.svc[x[0]][0]))].sort().join('|');exact=JC_MPSET[k]||[];
+    if(exact.length&&PK.ex!=='none'){ex=(PK.ex&&exact.find(p=>p.id===PK.ex))||jcNewestSame(exact,exact.reduce((a,p)=>Math.abs((+p.price||0)-revJO)<Math.abs((+a.price||0)-revJO)?p:a,exact[0]),jcPkDate);}}
+  const mpr=MP?svs.map(([si,u,rv])=>{const sid=JOC.svc[si][0],o=ix[sid];
+      if(ex){const ls=(ex.lines||[]).filter(l=>l[2]==='SV'&&l[0]===sid);const amt=ls.reduce((t,l)=>t+(+l[4]||0),0);   // whole package price, split by its own line prices
+        return {pk:null,ex,mpl:o?o.mpl:0,unit:u>0?amt/u:null,rvJO:rv,mp:amt,src:'ex',o};}
+      const pk=jcPickPkg(o,u,u>0?rv/u:0,PK.sv[sid]);const unit=pk?pk.u:(o&&o.mpl>0?o.mpl:null);
+      return {pk,mpl:o?o.mpl:0,unit,rvJO:rv,mp:unit!=null?unit*u:rv,src:pk?'pkg':(o&&o.mpl>0?'mpl':'jo'),o};}):null;
+  const rev=MP?mpr.reduce((t,x)=>t+x.mp,0):revJO;
   const inv=mats.reduce((t,m)=>t+m[2],0);let df=0,oth=0;
-  const sv=svs.map(([si,u,rv])=>{const [sid,nm]=JOC.svc[si],s=jcSvcOf(sid);let dfp=null,dfx=0,op=10;
+  const sv=svs.map(([si,u,rv0],k)=>{const rv=MP?mpr[k].mp:rv0;const [sid,nm]=JOC.svc[si],s=jcSvcOf(sid);let dfp=null,dfx=0,op=10;
     if(s){const fd=stDefaults(s);dfp=fd.dfPct;dfx=(fd.dfPct||0)/100*rv+(fd.dfBaht||0)*u;if(s.fee_others_pct!=null)op=+s.fee_others_pct;}
-    const ot=op/100*rv;df+=dfx;oth+=ot;return {sid,nm,u,rv,dfp,dfx,ot,known:!!s};});
+    const ot=op/100*rv;df+=dfx;oth+=ot;return {sid,nm,u,rv,dfp,dfx,ot,known:!!s,mp:MP?mpr[k]:null};});
   const gm=rev-inv,gmp=rev>0?gm/rev:null,cm=rev-inv-df-oth,cmp=rev>0?cm/rev:null;
   const docs={};mats.forEach(m=>{(docs[m[3]]=docs[m[3]]||[]).push(m);});
   const col=v=>v==null?'':v<0?'color:var(--crit)':'color:#0d7a5a';
   const tile=(lbl,val,sub,st)=>`<div style="flex:1 1 170px;padding:10px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--surface-2)"><div class="hint" style="margin:0">${lbl}</div><div style="font-size:20px;font-weight:700;${st||''}">${val}</div>${sub?`<div class="hint" style="margin:0">${sub}</div>`:''}</div>`;
   let h=`<div class="card"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">🧾 ${esc(jo)}</h3><div class="hint" style="margin:2px 0 0">วันที่ ${dmyD(d)||'—'}${br?' · สาขา '+esc(br):''}${co===1?' · บริษัท Lumie':co===0?' · บริษัท SLC':''} · ${svs.length} บริการ · ${mats.length} รายการวัสดุ จาก ${Object.keys(docs).length} ใบเบิก</div></div></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px">
-      ${tile('💰 ราคาขาย (รายได้ JO ใน Revones)','฿'+C2(rev),rev>0?'':'ไม่มีรายได้ใน Revones (ยังไม่ตัดบริการ / ฟรี / Void)')}
+      ${MP?tile('💰 ราคาขายตาม Master Package (ล่าสุด)','฿'+C2(rev),'JO ขายจริง ฿'+C2(revJO)+(revJO>0?(Math.abs(rev/revJO-1)<0.0005?' · เท่ากับราคาใน JO':' · Master Package '+(rev>revJO?'สูงกว่า ':'ต่ำกว่า ')+jcPct(Math.abs(rev/revJO-1))):'')):tile('💰 ราคาขาย (รายได้ JO ใน Revones)','฿'+C2(rev),rev>0?'':'ไม่มีรายได้ใน Revones (ยังไม่ตัดบริการ / ฟรี / Void)')}
       ${tile('📦 ต้นทุนวัสดุ (Inventory Cost)','฿'+C2(inv),rev>0?jcPct(inv/rev)+' ของราคาขาย':'',inv>0?'':'')}
       ${tile('✅ Margin หลังหักวัสดุ',rev>0?jcPct(gmp):'—','฿'+C2(gm)+' = ราคาขาย − ต้นทุนวัสดุ',col(gmp))}
       ${tile('📊 CM โดยประมาณ',rev>0?jcPct(cmp):'—','฿'+C2(cm)+' หลังหัก DF ฿'+F0(df)+' + Others ฿'+F0(oth),col(cmp))}
     </div>`;
   if(ctx&&ctx.pkg){const p=ctx.pkg,pr=+p.price||0,x=ctx.opt||{},c=+x.cost||0;
     h+=`<div style="margin-top:8px;padding:8px 12px;border:1px dashed var(--hair);border-radius:10px;font-size:13px">📦 เทียบกับ Package <b>${esc(p.name)}</b> ราคา ฿${F0(pr)} · Similar ${x.score}% · ต้นทุนตามหน่วย Package ฿${C2(c)}${x.k&&x.k!==1?' (= ฿'+C2(x.jo_cost)+' × '+(+x.k).toFixed(4)+')':''} → <b style="${col(pr>0?(pr-c)/pr:null)}">Margin หลังหักวัสดุ ${pr>0?jcPct((pr-c)/pr):'—'}</b>${(x.miss||[]).length?' · <span style="color:var(--crit)">JO นี้ไม่มีบริการ: '+x.miss.map(esc).join(', ')+'</span>':''}</div>`;}
-  h+=`<h4 style="margin:14px 0 4px">บริการใน JO (ราคาขาย)</h4><div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px"><thead><tr><th class="l">บริการ</th><th>หน่วย</th><th>รายได้ ฿</th><th title="DF % ค่าเริ่มต้นของบริการ (ตาราง DF ในแอป)">DF %</th><th>DF ฿ (ประมาณ)</th><th>Others ฿</th></tr></thead><tbody>
-    ${sv.length?sv.map(x=>`<tr><td class="l">${esc(x.nm)} <span class="hint" style="margin:0">${esc(x.sid)}</span>${x.known?'':' <span class="tag" title="ไม่มีบริการนี้ในแคตตาล็อกของแอป — ไม่มี DF">ไม่มีในแคตตาล็อก</span>'}</td><td class="tabnum">${F2(x.u)}</td><td class="tabnum">${C2(x.rv)}</td><td class="tabnum">${x.dfp==null?'—':F2(x.dfp)+'%'}</td><td class="tabnum">${C2(x.dfx)}</td><td class="tabnum">${C2(x.ot)}</td></tr>`).join(''):'<tr><td class="l hint" colspan="6">ไม่มีรายการรายได้ใน Revones</td></tr>'}
-    <tr><td class="l"><b>รวม</b></td><td></td><td class="tabnum b">${C2(rev)}</td><td></td><td class="tabnum b">${C2(df)}</td><td class="tabnum b">${C2(oth)}</td></tr></tbody></table></div>`;
+  if(MP&&exact.length)h+=`<div style="margin-top:8px;padding:8px 12px;border:1px dashed var(--hair);border-radius:10px;font-size:12.5px">📦 <b>Package ที่บริการตรงกับ JO นี้ทุกตัว</b> (${exact.length} แพ็กเกจที่ใช้งานอยู่ — ชื่อ/ช่องทาง/แพทย์ต่างกัน) ใช้ราคา:
+      <select data-jcex style="max-width:100%;font-size:12px;padding:2px 6px;margin-top:4px"><option value="none"${!ex?' selected':''}>— ไม่ใช้ คิดทีละบริการ —</option>${exact.map(p=>{const pr=+p.price||0,m=pr>0?(pr-inv)/pr:null;return `<option value="${esc(p.id)}"${ex&&ex.id===p.id?' selected':''}>฿${F0(pr)} · Margin ${jcPct(m)} · ${esc(cut(p.name,70))} · ${esc(p.id)}${jcPkDate(p)?' · '+dmyD(jcPkDate(p)):''}</option>`;}).join('')}</select>
+      <div class="hint" style="margin:2px 0 0">ค่าเริ่มต้น = แพ็กเกจแบบเดียวกับที่ JO ขาย (ราคาใกล้ที่สุด = ช่องทาง/แพทย์เดียวกัน) แล้วเลื่อนไปตัว<b>ล่าสุดที่ชื่อเดียวกัน</b> ถ้ามีการออกแพ็กเกจใหม่ · เลือกแพ็กเกจอื่นได้</div></div>`;
+  else if(MP)h+=`<div class="hint" style="margin-top:8px">ไม่มี Package ที่บริการตรงกับ JO นี้ทุกตัว — คิดราคาทีละบริการ (เลือกแพ็กเกจของแต่ละบริการได้ในตาราง)</div>`;
+  h+=`<h4 style="margin:14px 0 4px">บริการใน JO (ราคาขาย${MP?' ตาม Master Package':''})</h4><div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px"><thead><tr><th class="l">บริการ</th><th>หน่วย</th>${MP?'<th title="฿ ต่อหน่วยจาก Master Package">฿/หน่วย (MP)</th><th class="l">ที่มาราคา</th><th title="ที่ JO เรียกเก็บจริงใน Revones">ขายจริงใน JO ฿</th>':''}<th>รายได้ ฿</th><th title="DF % ค่าเริ่มต้นของบริการ (ตาราง DF ในแอป)">DF %</th><th>DF ฿ (ประมาณ)</th><th>Others ฿</th></tr></thead><tbody>
+    ${sv.length?sv.map(x=>`<tr><td class="l">${esc(x.nm)} <span class="hint" style="margin:0">${esc(x.sid)}</span>${x.known?'':' <span class="tag" title="ไม่มีบริการนี้ในแคตตาล็อกของแอป — ไม่มี DF">ไม่มีในแคตตาล็อก</span>'}</td><td class="tabnum">${F2(x.u)}</td>${x.mp?`<td class="tabnum">${x.mp.unit==null?'—':C2(x.mp.unit)}</td><td class="l" style="font-size:11.5px">${x.mp.src==='ex'?'📦 ส่วนของ '+esc(cut(x.mp.ex.name,40))+' (ราคาบรรทัดในแพ็กเกจ)':x.mp.o&&(x.mp.o.pk.length||x.mp.o.mpl>0)?`<select data-jcsv="${esc(x.sid)}" style="max-width:340px;font-size:11.5px;padding:1px 4px">${x.mp.o.pk.map(k=>`<option value="${esc(k.id)}"${x.mp.pk&&x.mp.pk.id===k.id?' selected':''}>฿${F2(k.u)}/หน่วย · ${esc(cut(k.name,46))} (฿${F0(k.price)} ÷ ${F2(k.q)}${k.d?' · '+dmyD(k.d):''})</option>`).join('')}${x.mp.o.mpl>0?`<option value="mpl"${x.mp.src==='mpl'?' selected':''}>฿${F2(x.mp.o.mpl)}/หน่วย · ราคาปกติ MPL</option>`:''}</select>`:'<span style="color:var(--crit)">ไม่มีใน Master Package — ใช้ราคา JO</span>'}</td><td class="tabnum">${C2(x.mp.rvJO)}</td>`:''}<td class="tabnum">${C2(x.rv)}</td><td class="tabnum">${x.dfp==null?'—':F2(x.dfp)+'%'}</td><td class="tabnum">${C2(x.dfx)}</td><td class="tabnum">${C2(x.ot)}</td></tr>`).join(''):'<tr><td class="l hint" colspan="9">ไม่มีรายการรายได้ใน Revones</td></tr>'}
+    <tr><td class="l"><b>รวม</b></td><td></td>${MP?`<td></td><td></td><td class="tabnum b">${C2(revJO)}</td>`:''}<td class="tabnum b">${C2(rev)}</td><td></td><td class="tabnum b">${C2(df)}</td><td class="tabnum b">${C2(oth)}</td></tr></tbody></table></div>`;
   h+=`<h4 style="margin:14px 0 4px">วัสดุที่เบิก (Inventory Cost) — ทุกรายการ แยกตามใบเบิกใน Odoo</h4>`;
   if(!mats.length)h+='<p class="hint">ไม่พบใบเบิกวัสดุที่อ้างเลข JO นี้ใน Odoo (External Doc / Source Document / Note)</p>';
   Object.keys(docs).sort((a,b)=>docs[b].reduce((t,m)=>t+m[2],0)-docs[a].reduce((t,m)=>t+m[2],0)).forEach(k=>{const [ref,where]=JOC.doc[+k],L=docs[k],tot=L.reduce((t,m)=>t+m[2],0);
@@ -1398,12 +1444,16 @@ function renderJoCost(jo,ctx){const box=document.getElementById('jcBody');const 
       <div style="overflow-x:auto"><table class="tbl" style="font-size:12.5px;margin:0"><thead><tr><th class="l">วัสดุ</th><th>จำนวน</th><th class="l">หน่วย</th><th>ราคา/หน่วย ฿</th><th>มูลค่า ฿</th></tr></thead><tbody>
       ${L.map(m=>{const [code,nm,uom]=JOC.mat[m[0]];return `<tr><td class="l">${esc(nm)} <span class="hint" style="margin:0">${esc(code)}</span></td><td class="tabnum">${F2(m[1])}</td><td class="l">${esc(uom)}</td><td class="tabnum">${m[1]?C2(m[2]/m[1]):'—'}</td><td class="tabnum">${C2(m[2])}</td></tr>`;}).join('')}</tbody></table></div></div>`;});
   if(mats.length)h+=`<div class="row" style="justify-content:flex-end;font-size:14px"><b>รวมต้นทุนวัสดุ ${mats.length} รายการ ฿${C2(inv)}</b></div>`;
-  h+=`<div class="hint" style="margin-top:8px">ที่มา: ราคาขาย = Σ รายได้ (rc_amount_plan_a) ของบรรทัดบัญชีรายได้ 4xxx ของ JO นี้ใน Revones · ต้นทุนวัสดุ = มูลค่า Stock Valuation ของใบเบิก (Withdraw) ทุกใบที่อ้างเลข JO นี้ใน Odoo (จำนวนสุทธิหลังรับคืน) · Margin หลังหักวัสดุ = (ราคาขาย − ต้นทุนวัสดุ) ÷ ราคาขาย · CM ประมาณ หัก DF ตามตาราง DF ของแต่ละบริการ (DF % × รายได้ + ฿ × หน่วย) และ Others % (ค่าเริ่มต้น 10%) — DF จริงที่จ่ายอาจต่างจากตาราง</div></div>`;
-  box.innerHTML=h;JC_CUR={jo,d,br,rev,inv,gm,gmp,df,oth,cm,cmp,sv,mats};document.getElementById('jcCsv').disabled=false;}
+  h+=`<div class="hint" style="margin-top:8px">${MP?'ราคาขายในมุมมองนี้ = ราคา Master Package (24HOS) ที่ใช้งานอยู่ ข้อมูล ณ '+esc((MPK&&MPK.generated)||'—')+' แทนรายได้ของ JO · ':''}ที่มา: ราคาขาย = Σ รายได้ (rc_amount_plan_a) ของบรรทัดบัญชีรายได้ 4xxx ของ JO นี้ใน Revones · ต้นทุนวัสดุ = มูลค่า Stock Valuation ของใบเบิก (Withdraw) ทุกใบที่อ้างเลข JO นี้ใน Odoo (จำนวนสุทธิหลังรับคืน) · Margin หลังหักวัสดุ = (ราคาขาย − ต้นทุนวัสดุ) ÷ ราคาขาย · CM ประมาณ หัก DF ตามตาราง DF ของแต่ละบริการ (DF % × รายได้ + ฿ × หน่วย) และ Others % (ค่าเริ่มต้น 10%) — DF จริงที่จ่ายอาจต่างจากตาราง</div></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-jcex]').forEach(el=>el.onchange=()=>{PK.ex=el.value;renderJoCost(jo,ctx);});
+  box.querySelectorAll('[data-jcsv]').forEach(el=>el.onchange=()=>{PK.sv[el.dataset.jcsv]=el.value;renderJoCost(jo,ctx);});
+  JC_CUR={jo,d,br,rev,revJO,src:JC_SRC,inv,gm,gmp,df,oth,cm,cmp,sv,mats};document.getElementById('jcCsv').disabled=false;}
 function jcCsv(){const c=JC_CUR;if(!c)return;const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';const rows=[];
   rows.push(['JO',c.jo,'วันที่',c.d,'สาขา',c.br]);rows.push(['ราคาขาย',c.rev.toFixed(2),'ต้นทุนวัสดุ',c.inv.toFixed(2),'Margin หลังหักวัสดุ %',c.gmp==null?'':(c.gmp*100).toFixed(2),'CM ประมาณ %',c.cmp==null?'':(c.cmp*100).toFixed(2)]);rows.push([]);
   rows.push(['ประเภท','รหัส','ชื่อ','จำนวน','หน่วย','ราคา/หน่วย','มูลค่า','ใบเบิก Odoo','พบเลข JO ในช่อง']);
-  c.sv.forEach(x=>rows.push(['บริการ (รายได้)',x.sid,x.nm,x.u,'','',x.rv.toFixed(2),'','']));
+  if(c.src==='mp')rows.splice(1,0,['ราคาขายจาก','Master Package (24HOS)','JO ขายจริง',c.revJO.toFixed(2)]);
+  c.sv.forEach(x=>rows.push(['บริการ (รายได้)',x.sid,x.nm,x.u,'',x.mp&&x.mp.unit!=null?x.mp.unit.toFixed(4):'',x.rv.toFixed(2),x.mp?(x.mp.src==='ex'?x.mp.ex.id+' '+x.mp.ex.name:x.mp.src==='pkg'?x.mp.pk.id+' '+x.mp.pk.name:x.mp.src==='mpl'?'MPL':'JO'):'','']));
   c.mats.forEach(m=>{const [code,nm,uom]=JOC.mat[m[0]],[ref,wh]=JOC.doc[m[3]];rows.push(['วัสดุ',code,nm,m[1],uom,m[1]?(m[2]/m[1]).toFixed(4):'',m[2].toFixed(2),ref,wh]);});
   dl(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'jo_cost_'+c.jo+'.csv');}
 function initStLog(){document.getElementById('stSaveBtn').onclick=stSaveHist;document.getElementById('slSearch').oninput=renderStLog;document.getElementById('slCsv').onclick=stLogCsv;document.getElementById('slCfo').onclick=stMailCfo;
