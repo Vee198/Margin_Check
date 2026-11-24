@@ -2146,8 +2146,14 @@ const COMPANIES=['SLC','Lumie'];
    build_lumie.py reads lumie_catalog.csv + lumie_packages.csv → lumie.json {services, promos}. Services are merged into SVC
    with company:'Lumie' (revenue 0, so no SLC aggregate moves); promos are imported into the history ONCE per browser. */
 const coOfSvc=s=>(s&&s.company)||'SLC';
-function mergeLumie(){if(!LUMIE||!Array.isArray(LUMIE.services))return;const have=new Set(SVC.map(s=>s.service_id));
-  LUMIE.services.forEach(s=>{if(!have.has(s.service_id)){SVC.push(s);have.add(s.service_id);}});DATA.lumie=LUMIE;}
+/* 2026-11-24: margin_data.json now also carries ~60 Lumie (NPLH…) services from Revones (company empty, no fees) — they used to SHADOW the
+   catalogue record, so the Lumie DF / ค่าแนะนำ / nurse / therapist and cost were ignored in the simulator. The catalogue record now wins;
+   the Revones activity fields (revenue, sessions, JO counts, yearly prices, price stats, top JOs) are kept from margin_data. */
+function mergeLumie(){if(!LUMIE||!Array.isArray(LUMIE.services))return;const idx=new Map(SVC.map((s,i)=>[s.service_id,i]));
+  const KEEP=['revenue','sessions','n_jo','n_branch','n_visits','n_cust','years','price_stats','top_jos','odoo_list_price','observed'];
+  LUMIE.services.forEach(L=>{const i=idx.get(L.service_id);if(i==null){SVC.push(L);idx.set(L.service_id,SVC.length-1);return;}
+    const M=SVC[i],keep={};KEEP.forEach(k=>{if(M[k]!=null&&!(Array.isArray(M[k])&&!M[k].length))keep[k]=M[k];});SVC[i]=Object.assign({},L,keep,{_rev:true});});
+  DATA.lumie=LUMIE;}
 function lumieProvHTML(s){const L=s.lumie||{};const srcLbl={slc_jo:'ราคาเบิก JO ของ SLC (วัสดุเดียวกัน)',lumie_file:'ตัวเลขในไฟล์ P&L ของ Lumie',override:'กำหนดเองใน lumie_catalog.csv',none:'ยังไม่มีต้นทุน'}[L.cost_src]||L.cost_src;
   return `<div style="margin:8px 0 2px;padding:10px 12px;background:var(--teal-wash);border:1px solid var(--hair);border-radius:12px">
     <div><b>🏢 บริการของ Lumie</b> · หน่วย: ${esc(L.unit||'—')} · ราคาตั้ง ฿${F0(s.price||0)}${L.provisional?' · <span class="tag" style="color:var(--crit);border-color:var(--crit)">รหัสชั่วคราว (ไม่มีในชีต TX)</span>':''}</div>
@@ -2280,7 +2286,7 @@ function snapshotPromo(){const L=lastSim;if(!L)return null;const name=(document.
     tt:{on:ttOn,plat:ttPlat,pct:(L.tt&&L.tt.pct)||0,baht:(L.tt&&L.tt.baht)||0,rows:JSON.parse(JSON.stringify(ttRows))},
     cm:L.cm,cmp:L.cmp,othp:L.othp,basis:L.basis,lumieCost:LUMIE_COST,target:passTarget(),pass:L.cmp>=passTarget(),
     finPrice:FIN.price||null,finManual:!!FIN.manual,
-    items:simItems.filter(it=>byId(it.id)).map(it=>{const s=byId(it.id);return {id:it.id,name:s.service_name,qty:it.qty,free:freeOf(it),visits:visitsOf(it),uc:effCost(it),premium:it.premium||0,feePct:it.feePct||0,comPct:it.comPct||0,feeBaht:it.feeBaht||0,nurse:it.nurse||0,therapist:it.therapist||0,dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null,dfPick:it.dfPick||null,price:svcPrice(s)};}),
+    items:simItems.filter(it=>byId(it.id)).map(it=>{const s=byId(it.id);return {id:it.id,name:s.service_name,qty:it.qty,free:freeOf(it),visits:visitsOf(it),uc:effCost(it),premium:it.premium||0,feePct:it.feePct||0,comPct:it.comPct||0,feeBaht:it.feeBaht||0,nurse:it.nurse||0,therapist:thrUnit(it),dfNet:!!it.dfNet,tfOpt:it.tfOpt||null,tfPick:it.tfPick||null,dfPick:it.dfPick||null,price:svcPrice(s)};}),
     prods:simProds.map(it=>{const p=prodOf(it.code)||{};return {custom:p.custom?{name:p.name,cost:p.latest}:undefined,code:it.code,name:p.name||it.code,qty:it.qty,pack:it.pack||1,uc:prodUnitCost(it),sell:prodSell(it),mkPct:it.mkPct||0,mkBaht:it.mkBaht||0,feePct:it.feePct||0,dfPct:it.dfPct||0,dfBaht:it.dfBaht||0};})};}
 function savePromo(silent){if(!lastSim||(!simItems.length&&!simProds.length)){if(!silent)alert('ยังไม่มีบริการในแพ็กเกจ');return null;}
   const snap=snapshotPromo(); if(!snap.name){snap.name=simItems.length?byId(simItems[0].id).service_name+(simItems.length>1?' +'+(simItems.length-1):''):'สินค้าพ่วง';document.getElementById('promoName').value=snap.name;}
@@ -3901,7 +3907,7 @@ function renderSimLines(){
         <div class="fld2" title="ขายใน JO กี่ครั้ง — ใช้ดูว่าบริการนี้ขายได้จริงไหมก่อนตัดสินใจให้โปร"><label>ขายใน JO (ครั้ง)</label><div class="cost">${F0(joCounts(s).cur.n)}<span class="hint" style="font-weight:400"> JO · ${F0(joCounts(s).cur.u)} หน่วย${yearMode!=='all'?' · ทุกปี '+F0(joCounts(s).all.n):''}</span></div></div>
         ${((+it.feeBaht||0)>0||(+fd.baht||0)>0)?`<div class="fld2"><label title="ค่าคงที่ ฿ ต่อหน่วยจาก fee master (ค่ามือ/TF) — บวกเพิ่มจาก DF % ถูกนับรวมใน Doctor Fee ฝั่งขวา · ${esc(fd.note)}"><span style="color:var(--crit)">⚠</span> DF คงที่ ฿/หน่วย <span class="hint" style="font-weight:400">รวม ฿${F0((+it.feeBaht||0)*it.qty)}</span></label><span class="suf" data-suf="฿"><input type="number" value="${it.feeBaht??0}" data-i="${i}" data-f="feeBaht" step="1" min="0"></span></div>`:''}
         <div class="fld2"><label title="ค่าพยาบาล ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 ใส่เองเมื่อแพ็กเกจนี้มีจริง${fd.hasNurse?' ⚠ master ใส่ค่าพยาบาลไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.nurseNote)+') ระวังคิดซ้ำ':''}">Nurse ฿/หน่วย${fd.hasNurse?' <span class="hint" style="color:var(--crit)" title="master รวมไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.nurse??0}" data-i="${i}" data-f="nurse" step="10" min="0"></span></div>
-        <div class="fld2"><label title="ค่ามือ therapist ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 (ชีต ค่ามือTX ในไฟล์ DF master แยกตามชื่อหัตถการ ยังไม่ได้ผูกกับรหัสบริการ จึงต้องใส่เอง)${fd.hasTx?' ⚠ master ใส่ Tx ไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.txNote)+') ระวังคิดซ้ำ':''}">Therapist ฿/หน่วย${fd.hasTx?' <span class="hint" style="color:var(--crit)" title="master รวม Tx ไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.therapist??0}" data-i="${i}" data-f="therapist" step="10" min="0"></span></div>
+        <div class="fld2"><label title="ค่ามือ therapist ฿ ต่อ 1 หน่วยที่ขาย — ค่าเริ่มต้น 0 (ชีต ค่ามือTX ในไฟล์ DF master แยกตามชื่อหัตถการ ยังไม่ได้ผูกกับรหัสบริการ จึงต้องใส่เอง)${fd.hasTx?' ⚠ master ใส่ Tx ไว้ใน Doctor Fee ฿ แล้ว ('+esc(fd.txNote)+') ระวังคิดซ้ำ':''}">Therapist ฿/หน่วย${fd.hasTx?' <span class="hint" style="color:var(--crit)" title="master รวม Tx ไว้ใน Doctor Fee ฿ แล้ว">⚠ มีใน master</span>':''}</label><span class="suf" data-suf="฿"><input type="number" value="${it.txManual||+it.therapist>0?(it.therapist??0):''}" placeholder="${thrAuto(it)>0?'อัตโนมัติ '+F2(thrAuto(it)):'0'}" title="${thrAuto(it)>0?'ค่ามือ Therapist ตามตาราง Lumie ('+esc(byId(it.id).lumie.tx_tiers)+') = ฿'+F2(thrAuto(it))+'/หน่วย — พิมพ์ตัวเลขเพื่อแทน, ลบให้ว่างเพื่อกลับเป็นอัตโนมัติ':''}" data-i="${i}" data-f="therapist" step="10" min="0"></span></div>
         ${dfOpts(s).length>1?dfCardSel(s,it,i):''}
         ${feeAltOf(s)?`<div class="fld2" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap"><label style="margin:0">ค่ามือ/TF แบบ</label><select data-i="${i}" data-f="tfOpt" style="padding:4px 8px"><option value="worst"${(it.tfOpt||'worst')==='worst'?' selected':''}>Worst case (สูงกว่าตามจำนวน${esc(feeAltOf(s).unit)})</option>${feeAltOf(s).options.map(o=>`<option value="${o.key}"${it.tfOpt===o.key?' selected':''}>${esc(o.label)}</option>`).join('')}</select><span class="hint">→ ใช้ ${esc((feeAltOf(s).options.find(o=>o.key===it.tfPick)||{}).label||'')} = ฿${F2(it.feeBaht||0)}/${esc(feeAltOf(s).unit)} ที่ ${F2(it.qty)} ${esc(feeAltOf(s).unit)}</span></div>`:''}
         <div class="fld2" style="grid-column:1/-1;flex-direction:row;align-items:center;gap:6px;margin-top:-2px"><input type="checkbox" id="dfn${i}" data-i="${i}" data-f="dfNet" ${it.dfNet?'checked':''} style="width:16px;height:16px;margin:0"><label for="dfn${i}" style="cursor:pointer;margin:0" title="ติ๊ก = Doctor Fee % คิดจาก (รายได้ปันส่วน − ต้นทุนวัสดุ) แทนรายได้เต็ม — ค่าเริ่มต้นตาม fee_master (df_net) ซึ่งจาก Q2 มีเฉพาะ Juvgen">หัก Inv ก่อนคิด DF%${it.dfNet?' <span class="hint">(DF = '+(it.feePct||0)+'% × (รายได้ปันส่วน − วัสดุ))</span>':''}</label></div>
@@ -3913,7 +3919,7 @@ function renderSimLines(){
     it.dfPick=o.key;it.feePct=+(o.pct||0);it.feeBaht=Math.round((extras+(+o.baht||0))*100)/100;renderSimLines();toast('DF '+s.service_name+' → '+o.lbl+' = '+dfVal(o));});
   box.querySelectorAll('select[data-f=tfOpt]').forEach(sel=>sel.onchange=()=>{const it=simItems[+sel.dataset.i];it.tfOpt=sel.value;applyAltFee(it);renderSimLines();});
   box.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{const it=simItems[+inp.dataset.i];const f=inp.dataset.f;
-    if(f==='nurse'||f==='therapist'||f==='comPct'){it[f]=+inp.value||0;renderSim();return;}
+    if(f==='nurse'||f==='therapist'||f==='comPct'){it[f]=+inp.value||0;if(f==='therapist')it.txManual=inp.value!=='';renderSim();return;}
     if(f==='dfNet'){it.dfNet=inp.checked;renderSimLines();return;}
     if(f==='tfOpt'){it.tfOpt=inp.value;applyAltFee(it);renderSimLines();return;}
     if(f==='visits'){it.visits=inp.value===''?null:+inp.value;}
@@ -4319,13 +4325,13 @@ function renderSim(){
     const linePure=sp.total;
     const alloc=price*wOf(it)/wTot;
     const dfBase=it.dfNet?Math.max(alloc-linePure,0):alloc;
-    const lineNT=((+it.nurse||0)+(+it.therapist||0))*it.qty;   // ค่าพยาบาล / ค่ามือ therapist — ฿ ต่อหน่วย, default 0
+    const lineNT=((+it.nurse||0)+thrUnit(it))*it.qty;   // ค่าพยาบาล / ค่ามือ therapist — ฿ ต่อหน่วย (Lumie: อัตโนมัติจากตารางค่ามือ ถ้าไม่ได้พิมพ์เอง)
     // DF sits on dfBase (which "หัก Inv" may shrink); ค่าแนะนำ/commission is always on the FULL allocated
     // revenue — a referral fee is a share of what the customer paid, not of the margin.
     const lineCom=(+it.comPct||0)/100*alloc;
     const lineDF=(+it.feePct||0)/100*dfBase + lineCom + (+it.feeBaht||0)*it.qty + lineNT;
     matPure+=linePure;df+=lineDF;
-    rows.push({kind:'svc',s,qty:it.qty,base,prem,uc,linePure,alloc,lineDF,lineNT,lineCom,comPct:+it.comPct||0,nurse:+it.nurse||0,therapist:+it.therapist||0,feePct:+it.feePct||0,feeBaht:+it.feeBaht||0,visits:visitsOf(it),unitC:sp.unitC,sess:sp.sess,free:freeOf(it),dfNet:!!it.dfNet,dfBase});});
+    rows.push({kind:'svc',s,qty:it.qty,base,prem,uc,linePure,alloc,lineDF,lineNT,lineCom,comPct:+it.comPct||0,nurse:+it.nurse||0,therapist:thrUnit(it),feePct:+it.feePct||0,feeBaht:+it.feeBaht||0,visits:visitsOf(it),unitC:sp.unitC,sess:sp.sess,free:freeOf(it),dfNet:!!it.dfNet,dfBase});});
   simProds.forEach(it=>{const p=prodOf(it.code);const uc=prodUnitCost(it);const sell=prodSell(it);
     const linePure=uc*it.qty; const alloc=price*(sell*it.qty)/wTot; const lineDF=((+it.feePct||0)+(+it.dfPct||0))/100*alloc+(+it.dfBaht||0)*it.qty;
     matPure+=linePure;df+=lineDF;
@@ -4525,6 +4531,15 @@ function openProv(id){
      <button class="btn ghost mini" onclick="document.getElementById('modal').classList.remove('on')">ปิด</button></div>`+provInner(s);
   document.getElementById('modal').classList.add('on');
 }
+/* 2026-11-24 owner ("ค่ามือ Therapist และพยาบาลในชีตใหม่ … นำเข้าเลย"): Lumie therapist fees from lumie_catalog.csv therapist_tiers
+   (sheet ค่ามือเริ่ม1พย26) are applied automatically in the simulator. Spec 'max:fee;…;inf:fee' = ฿ per CASE by the quantity done in
+   that visit (units per visit = qty ÷ ครั้ง; ครั้ง left blank = ONE case), 's:fee' = ฿ per unit/session. A typed value in "Therapist ฿/หน่วย" wins (it.txManual);
+   clearing the box goes back to automatic. Nurse ฿/case comes in through fee_extra_rates.nurse (DF ฿) as before. */
+function lumieTxCase(spec,q){spec=String(spec||'').trim();if(!spec)return 0;if(/^s:/.test(spec))return +spec.slice(2)||0;
+  for(const part of spec.split(';')){const [mx,fee]=part.split(':');if(mx.trim()==='inf'||q<=+mx)return +fee||0;}return 0;}
+function thrAuto(it){const s=byId(it.id),t=s&&s.lumie&&s.lumie.tx_tiers;if(!t||!(it.qty>0))return 0;
+  if(/^s:/.test(t))return +t.slice(2)||0;const v=(it.visits!=null&&+it.visits>0)?+it.visits:1;return lumieTxCase(t,it.qty/v)*v/it.qty;}   // ครั้ง ว่าง = 1 เคส
+function thrUnit(it){const v=+it.therapist||0;if(v>0||it.txManual)return v;return thrAuto(it);}
 // ---- scenario maths (shared by break-even & tornado) ----
 function simParams(){
   const othp=(+document.getElementById('othPct').value||0)/100;
@@ -4532,7 +4547,7 @@ function simParams(){
   const wTot=(simItems.reduce((a,it)=>a+wOf(it),0)+simProds.reduce((a,it)=>a+prodSell(it)*it.qty,0))||1;
   let Cmat=0,Cflat=0,f=0;
   simItems.forEach(it=>{const mat=effCost(it)*it.qty;const r=(+it.feePct||0)/100;Cmat+=mat;
-    Cflat+=((+it.feeBaht||0)+(+it.nurse||0)+(+it.therapist||0))*it.qty;
+    Cflat+=((+it.feeBaht||0)+(+it.nurse||0)+thrUnit(it))*it.qty;
     f+=(wOf(it)/wTot)*(r+(+it.comPct||0)/100);
     if(it.dfNet)Cmat-=r*mat;   // DF = r × (alloc − mat) → the −r×mat part is a constant, not price-linked
   });

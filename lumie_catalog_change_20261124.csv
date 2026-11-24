@@ -1,0 +1,150 @@
+﻿code,name,field,old,new,why
+NPLHIJ000201001,Botox: Nabota 100 Units 1 bottle,therapist_tiers,s:60,1:30;2.5:60;inf:80,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ000202001,Botox: Allergan 50 Units 1 bottle,therapist_tiers,s:30,2:30;5:60;inf:80,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ000202002,Botox: Allergan 100 Units 1 bottle,therapist_tiers,s:60,1:30;2.5:60;inf:80,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ000701001,Rejunran Classic (กล่องดำ) 1 Syringe (2C,therapist_tiers,10:60;20:100;inf:120,5:60;10:100;inf:120,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ000801002,PN Integration 1 Syringe (2 ml),therapist_tiers,s:30,5:60;10:100;inf:120,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ000901001,V-Fat 1 ขวด (10 ml),name,V-Fat 1 ขวด (10 ml),Lumie V-Fat 1 ขวด (10 ml),ชื่อตามชีต/Revones
+NPLHIJ000901001,Lumie V-Fat 1 ขวด (10 ml),therapist_tiers,,2:20;3:40;4:60;5:80;6:100;inf:120,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHIJ001001001,Glow Code 1 ml,name,Glow Code 1 ml,Lumie Glow 1 ml,ชื่อตามชีต/Revones
+NPLHIJ001101001,White Complex 1 ml,name,White Complex 1 ml,Lumie White 1 ml,ชื่อตามชีต/Revones
+NPLHIJ001301001,Quick Blink (Push injection) 1 time,name,Quick Blink (Push injection) 1 time,Lumie Push Blink (Push injection) 1 time,ชื่อตามชีต/Revones
+NPLHIJ001301001,Lumie Push Blink (Push injection) 1 time,nurse,0,100,ค่ามือพยาบาล (ชีต 1 พ.ย. 69)
+NPLHRJ000101001,Protenza บริเวณหน้าและคอ 1 time,name,Protenza บริเวณหน้าและคอ 1 time,Potenza บริเวณหน้าและคอ 1 time,ชื่อตามชีต/Revones
+NPLHHR000101001,Titanium Lift - Hair Removal รักแร้ 1 ar,name,Titanium Lift - Hair Removal รักแร้ 1 area,Diode - Hair Removal รักแร้ 1 area,ชื่อตามชีต/Revones
+NPLHHR000101001,Diode - Hair Removal รักแร้ 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000102001,Titanium Lift - Hair Removal หนวด 1 area,name,Titanium Lift - Hair Removal หนวด 1 area,Diode - Hair Removal หนวด 1 area,ชื่อตามชีต/Revones
+NPLHHR000102001,Diode - Hair Removal หนวด 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000103001,Titanium Lift - Hair Removal Brazilian S,name,Titanium Lift - Hair Removal Brazilian Style 1 area,Diode - Hair Removal Brazilian Style 1 area,ชื่อตามชีต/Revones
+NPLHHR000103001,Diode - Hair Removal Brazilian Style 1 a,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000104001,Titanium Lift - Hair Removal หน้าแข้ง 1 ,name,Titanium Lift - Hair Removal หน้าแข้ง 1 area,Diode - Hair Removal หน้าแข้ง 1 area,ชื่อตามชีต/Revones
+NPLHHR000104001,Diode - Hair Removal หน้าแข้ง 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000105001,Titanium Lift - Hair Removal น่อง 1 area,name,Titanium Lift - Hair Removal น่อง 1 area,Diode - Hair Removal น่อง 1 area,ชื่อตามชีต/Revones
+NPLHHR000105001,Diode - Hair Removal น่อง 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000106001,Titanium Lift - Hair Removal สะดือ 1 are,name,Titanium Lift - Hair Removal สะดือ 1 area,Diode - Hair Removal สะดือ 1 area,ชื่อตามชีต/Revones
+NPLHHR000106001,Diode - Hair Removal สะดือ 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000107001,Titanium Lift - Hair Removal จมูก 1 area,name,Titanium Lift - Hair Removal จมูก 1 area,Diode - Hair Removal จมูก 1 area,ชื่อตามชีต/Revones
+NPLHHR000107001,Diode - Hair Removal จมูก 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000108001,Titanium Lift - Hair Removal หว่างคิ้ว 1,name,Titanium Lift - Hair Removal หว่างคิ้ว 1 area,Diode - Hair Removal หว่างคิ้ว 1 area,ชื่อตามชีต/Revones
+NPLHHR000108001,Diode - Hair Removal หว่างคิ้ว 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000109001,Titanium Lift - Hair Removal หู 1 area,name,Titanium Lift - Hair Removal หู 1 area,Diode - Hair Removal หู 1 area,ชื่อตามชีต/Revones
+NPLHHR000109001,Diode - Hair Removal หู 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000110001,Titanium Lift - Hair Removal แขนบน 1 are,name,Titanium Lift - Hair Removal แขนบน 1 area,Diode - Hair Removal แขนบน 1 area,ชื่อตามชีต/Revones
+NPLHHR000110001,Diode - Hair Removal แขนบน 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000110002,Titanium Lift - Hair Removal แขนล่าง 1 a,name,Titanium Lift - Hair Removal แขนล่าง 1 area,Diode - Hair Removal แขนล่าง 1 area,ชื่อตามชีต/Revones
+NPLHHR000110002,Diode - Hair Removal แขนล่าง 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000111001,Titanium Lift - Hair Removal หลังมือและน,name,Titanium Lift - Hair Removal หลังมือและนิ้วมือ 1 area,Diode - Hair Removal หลังมือและนิ้วมือ 1 area,ชื่อตามชีต/Revones
+NPLHHR000111001,Diode - Hair Removal หลังมือและนิ้วมือ 1,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000112001,Titanium Lift - Hair Removal หลังเท้าและ,name,Titanium Lift - Hair Removal หลังเท้าและนิ้วเท้า 1 area,Diode - Hair Removal หลังเท้าและนิ้วเท้า 1 area,ชื่อตามชีต/Revones
+NPLHHR000112001,Diode - Hair Removal หลังเท้าและนิ้วเท้า,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000113001,Titanium Lift - Hair Removal ลานนม 1 are,name,Titanium Lift - Hair Removal ลานนม 1 area,Diode - Hair Removal ลานนม 1 area,ชื่อตามชีต/Revones
+NPLHHR000113001,Diode - Hair Removal ลานนม 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000114001,Titanium Lift - Hair Removal จอนผม 1 are,name,Titanium Lift - Hair Removal จอนผม 1 area,Diode - Hair Removal จอนผม 1 area,ชื่อตามชีต/Revones
+NPLHHR000114001,Diode - Hair Removal จอนผม 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000115001,Titanium Lift - Hair Removal เคราคาง 1 a,name,Titanium Lift - Hair Removal เคราคาง 1 area,Diode - Hair Removal เคราคาง 1 area,ชื่อตามชีต/Revones
+NPLHHR000115001,Diode - Hair Removal เคราคาง 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000116001,Titanium Lift - Hair Removal ไรผม 1 area,name,Titanium Lift - Hair Removal ไรผม 1 area,Diode - Hair Removal ไรผม 1 area,ชื่อตามชีต/Revones
+NPLHHR000116001,Diode - Hair Removal ไรผม 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000117001,Titanium Lift - Hair Removal ต้นขา ด้านห,name,Titanium Lift - Hair Removal ต้นขา ด้านหน้า 1 area,Diode - Hair Removal ต้นขา ด้านหน้า 1 area,ชื่อตามชีต/Revones
+NPLHHR000117001,Diode - Hair Removal ต้นขา ด้านหน้า 1 ar,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000117002,Titanium Lift - Hair Removal ต้นขา ด้านห,name,Titanium Lift - Hair Removal ต้นขา ด้านหลัง 1 area,Diode - Hair Removal ต้นขา ด้านหลัง 1 area,ชื่อตามชีต/Revones
+NPLHHR000117002,Diode - Hair Removal ต้นขา ด้านหลัง 1 ar,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000118001,Titanium Lift - Hair Removal หลังครึ่งบน,name,Titanium Lift - Hair Removal หลังครึ่งบน ซ้าย 1 area,Diode - Hair Removal หลังครึ่งบน ซ้าย 1 area,ชื่อตามชีต/Revones
+NPLHHR000118001,Diode - Hair Removal หลังครึ่งบน ซ้าย 1 ,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000118002,Titanium Lift - Hair Removal หลังครึ่งบน,name,Titanium Lift - Hair Removal หลังครึ่งบน ขวา 1 area,Diode - Hair Removal หลังครึ่งบน ขวา 1 area,ชื่อตามชีต/Revones
+NPLHHR000118002,Diode - Hair Removal หลังครึ่งบน ขวา 1 a,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000118003,Titanium Lift - Hair Removal หลังครึ่งล่,name,Titanium Lift - Hair Removal หลังครึ่งล่าง ซ้าย 1 area,Diode - Hair Removal หลังครึ่งล่าง ซ้าย 1 area,ชื่อตามชีต/Revones
+NPLHHR000118003,Diode - Hair Removal หลังครึ่งล่าง ซ้าย ,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000118004,Titanium Lift - Hair Removal หลังครึ่งล่,name,Titanium Lift - Hair Removal หลังครึ่งล่าง ขวา 1 area,Diode - Hair Removal หลังครึ่งล่าง ขวา 1 area,ชื่อตามชีต/Revones
+NPLHHR000118004,Diode - Hair Removal หลังครึ่งล่าง ขวา 1,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000119001,Titanium Lift - Hair Removal หน้าอก ซ้าย,name,Titanium Lift - Hair Removal หน้าอก ซ้าย 1 area,Diode - Hair Removal หน้าอก ซ้าย 1 area,ชื่อตามชีต/Revones
+NPLHHR000119001,Diode - Hair Removal หน้าอก ซ้าย 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000119002,Titanium Lift - Hair Removal หน้าอก ขวา ,name,Titanium Lift - Hair Removal หน้าอก ขวา 1 area,Diode - Hair Removal หน้าอก ขวา 1 area,ชื่อตามชีต/Revones
+NPLHHR000119002,Diode - Hair Removal หน้าอก ขวา 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000120001,Titanium Lift - Hair Removal ท้องครึ่งบน,name,Titanium Lift - Hair Removal ท้องครึ่งบน ซ้าย 1 area,Diode - Hair Removal ท้องครึ่งบน ซ้าย 1 area,ชื่อตามชีต/Revones
+NPLHHR000120001,Diode - Hair Removal ท้องครึ่งบน ซ้าย 1 ,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000120002,Titanium Lift - Hair Removal ท้องครึ่งบน,name,Titanium Lift - Hair Removal ท้องครึ่งบน ขวา 1 area,Diode - Hair Removal ท้องครึ่งบน ขวา 1 area,ชื่อตามชีต/Revones
+NPLHHR000120002,Diode - Hair Removal ท้องครึ่งบน ขวา 1 a,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000120003,Titanium Lift - Hair Removal ท้องครึ่งล่,name,Titanium Lift - Hair Removal ท้องครึ่งล่าง ซ้าย 1 area,Diode - Hair Removal ท้องครึ่งล่าง ซ้าย 1 area,ชื่อตามชีต/Revones
+NPLHHR000120003,Diode - Hair Removal ท้องครึ่งล่าง ซ้าย ,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000120004,Titanium Lift - Hair Removal ท้องครึ่งล่,name,Titanium Lift - Hair Removal ท้องครึ่งล่าง ขวา 1 area,Diode - Hair Removal ท้องครึ่งล่าง ขวา 1 area,ชื่อตามชีต/Revones
+NPLHHR000120004,Diode - Hair Removal ท้องครึ่งล่าง ขวา 1,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000121001,Titanium Lift - Hair Removal ผิวหน้า 1 a,name,Titanium Lift - Hair Removal ผิวหน้า 1 area,Diode - Hair Removal ผิวหน้า 1 area,ชื่อตามชีต/Revones
+NPLHHR000121001,Diode - Hair Removal ผิวหน้า 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000122001,Titanium Lift - Hair Removal Bikini Line,name,Titanium Lift - Hair Removal Bikini Line 1 area,Diode - Hair Removal Bikini Line 1 area,ชื่อตามชีต/Revones
+NPLHHR000122001,Diode - Hair Removal Bikini Line 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000123001,Titanium Lift - Hair Removal ต้นคอ (ท้าย,name,Titanium Lift - Hair Removal ต้นคอ (ท้ายทอย) 1 area,Diode - Hair Removal ต้นคอ (ท้ายทอย) 1 area,ชื่อตามชีต/Revones
+NPLHHR000123001,Diode - Hair Removal ต้นคอ (ท้ายทอย) 1 a,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000124001,Titanium Lift - Hair Removal เคราคาง ข้า,name,Titanium Lift - Hair Removal เคราคาง ข้างแก้ม 1 area,Diode - Hair Removal เคราคาง ข้างแก้ม 1 area,ชื่อตามชีต/Revones
+NPLHHR000124001,Diode - Hair Removal เคราคาง ข้างแก้ม 1 ,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000125001,Titanium Lift - Hair Removal ก้น 1 area,name,Titanium Lift - Hair Removal ก้น 1 area,Diode - Hair Removal ก้น 1 area,ชื่อตามชีต/Revones
+NPLHHR000125001,Diode - Hair Removal ก้น 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000125002,Titanium Lift - Hair Removal ร่องก้นและร,name,Titanium Lift - Hair Removal ร่องก้นและรูก้น 1 area,Diode - Hair Removal ร่องก้นและรูก้น 1 area,ชื่อตามชีต/Revones
+NPLHHR000125002,Diode - Hair Removal ร่องก้นและรูก้น 1 a,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000126001,Titanium Lift - Hair Removal ข้างแก้ม 1 ,name,Titanium Lift - Hair Removal ข้างแก้ม 1 area,Diode - Hair Removal ข้างแก้ม 1 area,ชื่อตามชีต/Revones
+NPLHHR000126001,Diode - Hair Removal ข้างแก้ม 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127001,Titanium Lift - Hair Removal zone 699 1 ,name,Titanium Lift - Hair Removal zone 699 1 area,Diode - Hair Removal zone 699 1 area,ชื่อตามชีต/Revones
+NPLHHR000127001,Diode - Hair Removal zone 699 1 area,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127002,Titanium Lift - Hair Removal zone 899 1 ,name,Titanium Lift - Hair Removal zone 899 1 area,Diode - Hair Removal zone 899 1 area,ชื่อตามชีต/Revones
+NPLHHR000127002,Diode - Hair Removal zone 899 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127003,Titanium Lift - Hair Removal zone 999 1 ,name,Titanium Lift - Hair Removal zone 999 1 area,Diode - Hair Removal zone 999 1 area,ชื่อตามชีต/Revones
+NPLHHR000127003,Diode - Hair Removal zone 999 1 area,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127004,"Titanium Lift - Hair Removal zone 1,199 ",name,"Titanium Lift - Hair Removal zone 1,199 1 area","Diode - Hair Removal zone 1,199 1 area",ชื่อตามชีต/Revones
+NPLHHR000127004,"Diode - Hair Removal zone 1,199 1 area",therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127005,"Titanium Lift - Hair Removal zone 1,499 ",name,"Titanium Lift - Hair Removal zone 1,499 1 area","Diode - Hair Removal zone 1,499 1 area",ชื่อตามชีต/Revones
+NPLHHR000127005,"Diode - Hair Removal zone 1,499 1 area",therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127006,"Titanium Lift - Hair Removal zone 1,799 ",name,"Titanium Lift - Hair Removal zone 1,799 1 area","Diode - Hair Removal zone 1,799 1 area",ชื่อตามชีต/Revones
+NPLHHR000127006,"Diode - Hair Removal zone 1,799 1 area",therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHHR000127007,Buffet Titanium Lift - Hair Removal เลือ,name,Buffet Titanium Lift - Hair Removal เลือกทำ 1 area,Buffet Diode - Hair Removal เลือกทำ 1 area,ชื่อตามชีต/Revones
+NPLHHR000127007,Buffet Diode - Hair Removal เลือกทำ 1 ar,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHTM000101001,Claire Skin Mask 1 time,name,Claire Skin Mask 1 time,Lumie Skin Mask 1 time,ชื่อตามชีต/Revones
+NPLHWN000101001,IV : Super Bright 1 time,name,IV : Super Bright 1 time,IV : Paper Glow Blink 1 time,ชื่อตามชีต/Revones
+NPLHWN000101001,IV : Paper Glow Blink 1 time,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHWN000101001,IV : Paper Glow Blink 1 time,nurse,200,150,ค่ามือพยาบาล (ชีต 1 พ.ย. 69)
+NPLHWN000101001,IV : Paper Glow Blink 1 time,df_pct,5.0,0,IV: DF ฿150 + ค่าแนะนำ 5%
+NPLHWN000101001,IV : Paper Glow Blink 1 time,df_flat,0,150,IV: DF ฿150
+NPLHWN000101001,IV : Paper Glow Blink 1 time,ref_pct,,5,IV: ค่าแนะนำ 5%
+NPLHWN000201001,IV : Detox Blink 1 time,name,IV : Detox Blink 1 time,IV : Reset Blink  1 time,ชื่อตามชีต/Revones
+NPLHWN000201001,IV : Reset Blink  1 time,therapist_tiers,,s:30,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHWN000201001,IV : Reset Blink  1 time,nurse,200,150,ค่ามือพยาบาล (ชีต 1 พ.ย. 69)
+NPLHWN000201001,IV : Reset Blink  1 time,df_pct,5.0,0,IV: DF ฿150 + ค่าแนะนำ 5%
+NPLHWN000201001,IV : Reset Blink  1 time,df_flat,0,150,IV: DF ฿150
+NPLHWN000201001,IV : Reset Blink  1 time,ref_pct,,5,IV: ค่าแนะนำ 5%
+NPLHWN000301001,IV : Brain Booster 1 time,name,IV : Brain Booster 1 time,IV : Focus Blink 1 time,ชื่อตามชีต/Revones
+NPLHWN000301001,IV : Focus Blink 1 time,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHWN000301001,IV : Focus Blink 1 time,nurse,200,150,ค่ามือพยาบาล (ชีต 1 พ.ย. 69)
+NPLHWN000301001,IV : Focus Blink 1 time,df_pct,5.0,0,IV: DF ฿150 + ค่าแนะนำ 5%
+NPLHWN000301001,IV : Focus Blink 1 time,df_flat,0,150,IV: DF ฿150
+NPLHWN000301001,IV : Focus Blink 1 time,ref_pct,,5,IV: ค่าแนะนำ 5%
+NPLHWN000401001,IV : Immune Booster 1 time,name,IV : Immune Booster 1 time,IV : Power Blink 1 time,ชื่อตามชีต/Revones
+NPLHWN000401001,IV : Power Blink 1 time,therapist_tiers,,s:50,ค่ามือ Therapist ช่วยแพทย์ (ชีต 1 พ.ย. 69)
+NPLHWN000401001,IV : Power Blink 1 time,nurse,200,150,ค่ามือพยาบาล (ชีต 1 พ.ย. 69)
+NPLHWN000401001,IV : Power Blink 1 time,df_pct,5.0,0,IV: DF ฿150 + ค่าแนะนำ 5%
+NPLHWN000401001,IV : Power Blink 1 time,df_flat,0,150,IV: DF ฿150
+NPLHWN000401001,IV : Power Blink 1 time,ref_pct,,5,IV: ค่าแนะนำ 5%
+NPLHIJ000108001,Filler : Yvoire (ไม่ระบุรุ่น) 1 CC,(ใหม่),,DF 14% ฿0 ref % · tiers 10:60;20:100;inf:120 · nurse 0 · cost ,เหมือน Yvoire Volume Plus 1 ml
+NPLHIJ001201002,Therafill ครึึ่ง Syringe (0.5ml),(ใหม่),,DF 12% ฿0 ref % · tiers s:30 · nurse 0 · cost S:NIJ310102 /2,Therafill 1 Syringe (NIJ310102) ÷ 2
+NPLHIJ001201003,Therafill 1/4 Syringe (0.25 ml),(ใหม่),,DF 12% ฿0 ref % · tiers s:15 · nurse 0 · cost S:NIJ310102 /4,Therafill 1 Syringe (NIJ310102) ÷ 4
+NPLHIJ001001002,Lumie Glow 1.5 ml 1 session,(ใหม่),,DF 12% ฿0 ref % · tiers s:20 · nurse 0 · cost S:NIJ040201 x1.5,Lumie Glow 1 ml × 1.5
+NPLHIJ001001003,Lumie Glow 0.5 ml,(ใหม่),,DF 12% ฿0 ref % · tiers s:10 · nurse 0 · cost S:NIJ040201 /2,Lumie Glow 1 ml ÷ 2
+NPLHRJ000102001,Potenza บริเวณหน้า 1 time,(ใหม่),,DF 10% ฿0 ref % · tiers s:40 · nurse 0 · cost ,เหมือน Potenza หน้า+คอ (ทิปเดียวกัน)
+NPLHWN000501001,IV : Body Burn Blink 1 time,(ใหม่),,DF 0% ฿150 ref 5% · tiers s:30 · nurse 150 · cost S:WLW0323001,เหมือน Lumie Fat Burn IV Set
+NPLHIJ001401001,Skin Glow 1 ml,(ใหม่),,DF 12% ฿0 ref % · tiers s:15 · nurse 0 · cost S:NIJ040201,ยังไม่มี JO — ใช้ต้นทุน Lumie Glow 1 ml ชั่วคราว
+NPLHBR000102001,WegoMie 1.00 mg แบบแท่ง 1 แท่​ง,(ใหม่),,DF 0% ฿50 ref 5% · tiers s:20 · nurse 50 · cost P:FGP-81-W04001-03,Wegovy 1 mg pen (Odoo)
+NPLHBR000102002,WegoMie 2.40 mg แบบแท่ง 1 แท่​ง,(ใหม่),,DF 0% ฿50 ref 5% · tiers s:20 · nurse 50 · cost P:FGP-81-W04001-05,Wegovy 2.4 mg pen (Odoo)
+NPLHBR000101001,WegoMie 0.25 mg (1/16) 1 time,(ใหม่),,DF 0% ฿50 ref 5% · tiers s:20 · nurse 50 · cost P:FGP-81-W04001-01 /15.93,Wegovy 0.25 mg shot (Odoo)
+NPLHRJ000401001,SylFirmX Plus (Microneeding RF) (Facial ,(ใหม่),,DF 12% ฿0 ref % · tiers s:80 · nurse 0 · cost P:FM2-79-S29001-04,"ทิป SYLFIRM XE-25 1 ชิ้น/ครั้ง (Odoo PO ฿1,200) — ยังไม่มี JO เดี่ยวยืนยัน"
+NPLHIJ001101002,Lumie White 2.5 ml 1 session,(ใหม่),,DF 12% ฿0 ref % · tiers s:20 · nurse 0 · cost S:NS008060101 x2.5,Lumie White 1 ml × 2.5
+NPLHIJ000902001,Lumie V-Fat ครึ่ง ขวด (5 ml),(ใหม่),,DF 12% ฿0 ref % · tiers s:20 · nurse 0 · cost 160.5,Lumie V-Fat 1 ขวด ÷ 2
+NPLHST000501001,ENN-FACE LIFT (Forehead) 1 time,(ใหม่),,DF 12% ฿0 ref % · tiers s:30 · nurse 0 · cost 0,ยังไม่พบวัสดุ/ทิปใน Odoo — ต้นทุน 0 ชั่วคราว
+NPLHST000502001,ENN-FACE LIFT (Eye tips) 1 time,(ใหม่),,DF 12% ฿0 ref % · tiers s:30 · nurse 0 · cost 0,ยังไม่พบวัสดุ/ทิปใน Odoo — ต้นทุน 0 ชั่วคราว
+NPLHST000503001,ENN-FACE LIFT (Cheek) 1 time,(ใหม่),,DF 12% ฿0 ref % · tiers s:30 · nurse 0 · cost 0,ยังไม่พบวัสดุ/ทิปใน Odoo — ต้นทุน 0 ชั่วคราว
+NPLHST000504001,ENN-FACE LIFT (Submentum) 1 time,(ใหม่),,DF 12% ฿0 ref % · tiers s:30 · nurse 0 · cost 0,ยังไม่พบวัสดุ/ทิปใน Odoo — ต้นทุน 0 ชั่วคราว
+NPLHST000601001,Ultraformer III 1 shot,(ใหม่),,DF 12% ฿0 ref % · tiers 1000:80;2000:150;inf:200 · nurse 0 · cost 1.48,"ค่ากลางใบเบิก Odoo ของ JO ที่ทำบริการนี้อย่างเดียว 21 JO (ตลับ 20,090 shots)"
+NPLHIJ000110001,Filler : Elasty D Plus 1 ml,(ใหม่),,DF 14% ฿0 ref % · tiers 10:60;20:100;inf:120 · nurse 0 · cost 1210.11,ELASTY D Plus 1 ml (FGP-83-A48002-01) ราคาซื้อ Odoo ล่าสุดรวม VAT
+NPLHIJ000201002,Botox : Nabota 1 Unit,(ใหม่),,DF 10% ฿0 ref % · tiers 100:30;250:60;inf:80 · nurse 0 · cost S:NIJ010901,Botox Nabota 1 Unit (NIJ010901)
+NPLHIJ000109001,ค่าฉีดสลายฟิลเลอร์ 1 จุด,(ใหม่),,DF 12% ฿0 ref % · tiers s:20 · nurse 0 · cost P:FGC-00-D04001-00,Liporase 1 ml/จุด (Odoo) — สมมติ 1 ขวดต่อจุด รอยืนยัน
+NPLHWN000601001,การให้ยาปฏิชีวนะทางหลอดเลือดดำ (ATB IV),(ใหม่),,DF 0% ฿0 (ชีตไม่ระบุ) · tiers  · nurse 100 · cost P:FGP-82-S28003-02,CefTRIaxone 2 g 1 ขวด (Odoo) — สมมติยาตัวนี้ รอยืนยัน
+NPLHST000701001,Oligio X 1 Shot,(ใหม่),,DF 12% ฿0 ref % · tiers 100:20;500:80;inf:100 · nurse 0 · cost 5.1774,"Oligio X tip PO2511-0122 ฿10,593,000.57 ÷ 2,046,000 shots (เจ้าของกำหนด 2026-10-14)"
+NPLHIJ001501001,BelleGen Rescue PN 1 ml,(ใหม่),,DF 12% ฿0 ref % · tiers 10:60;20:100;inf:120 · nurse 0 · cost 700,BelleGen RESCUE (FGP-83-B34001-01) PO2611-0060 ฿700/ml รวม VAT
+NPLHTM000201001,SUR - LED ลดบวม ลดอักเสบ 20 นาที,(ใหม่),,DF 0% ฿0 ref % · tiers s:40 · nurse 0 · cost 0,ไม่มีวัสดุสิ้นเปลือง (LED)

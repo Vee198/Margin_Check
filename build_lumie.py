@@ -83,26 +83,29 @@ def build_services(cat, D):
         cost, src, srcnote, slc_cost = resolve_cost(r, D)
         price = num(r.get('price'), 0) or 0
         df = num(r.get('df_pct'), 0) or 0; dff = num(r.get('df_flat'), 0) or 0; nurse = num(r.get('nurse'), 0) or 0
+        refp = num(r.get('ref_pct'), 0) or 0   # 2026-11-24: ค่าแนะนำ % (IV = DF ฿150 + ค่าแนะนำ 5 %) → the app's "ค่าแนะนำ+Comm %" bucket
         oth = 10.0
         dfb = df / 100 * price + dff
         ex = {}; exk = {}
         if nurse: ex['nurse'] = nurse; exk['nurse'] = 'flat'
-        cm = price - cost - dfb - sum(ex.values()) - oth / 100 * price
+        if refp: ex['ค่าแนะนำ'] = refp; exk['ค่าแนะนำ'] = 'pct'
+        ex_amt = sum(v for k, v in ex.items() if exk[k] == 'flat') + sum(v / 100 * price for k, v in ex.items() if exk[k] == 'pct')
+        cm = price - cost - dfb - ex_amt - oth / 100 * price
         fc = num(r.get('file_cost'))
         rec = dict(
             service_id=code, service_name=r['name'].strip(), category=r.get('group') or 'อื่นๆ', machine=r.get('machine') or 'Lumie',
             company='Lumie', lumie=dict(unit=r.get('unit') or '', slc_ref=r.get('slc_ref') or '', cost_src=src, cost_src_note=srcnote,
                                        slc_cost=slc_cost, file_cost=fc, cost_note=r.get('cost_note') or '', tx_tiers=r.get('therapist_tiers') or '',
-                                       nurse_case=nurse, provisional=(r.get('provisional') or 'N').upper() == 'Y', source=r.get('source') or ''),
+                                       nurse_case=nurse, ref_pct=refp, provisional=(r.get('provisional') or 'N').upper() == 'Y', source=r.get('source') or ''),
             cost_tier='lumie' if cost > 0 else 'no_consumable', has_bom=cost > 0, has_price=price > 0,
             std_material_cost=cost, act_material_cost=cost, avg_material_cost=cost, jo_actual_cost=None, cost_coverage=1.0 if cost > 0 else 0.0,
             n_materials_costed=1 if cost > 0 else 0, n_materials_total=1,
             price=price, revenue=0, sessions=0, n_jo=0, n_branch=0, n_visits=0, n_cust=0,
-            b_inventory=cost, b_df=round(dfb, 2), b_extra=round(sum(ex.values()), 2), b_extra_detail=ex, b_others=round(oth / 100 * price, 2),
+            b_inventory=cost, b_df=round(dfb, 2), b_extra=round(ex_amt, 2), b_extra_detail=ex, b_others=round(oth / 100 * price, 2),
             b_cm=round(cm, 2), b_cm_pct=(cm / price if price else None),
             fee_source='Lumie:TX sheet', fee_verified=False, fee_df_pct=df, fee_df_flat=(dff or None), fee_df_net=False, fee_df_ref_price=None,
-            fee_level='lumie', fee_note='DF ' + f'{df:g}%' + (f' + ฿{dff:g}/หน่วย' if dff else '') + (f' · พยาบาล ฿{nurse:g}/เคส' if nurse else '')
-                     + (' · ค่ามือ therapist ' + r['therapist_tiers'] + ' (ต่อเคส ใส่เองในการ์ด)' if r.get('therapist_tiers') else '') + ' — ชีต TX ไฟล์ Lumie',
+            fee_level='lumie', fee_note='DF ' + f'{df:g}%' + (f' + ฿{dff:g}/หน่วย' if dff else '') + (f' · ค่าแนะนำ {refp:g}%' if refp else '') + (f' · พยาบาล ฿{nurse:g}/เคส' if nurse else '')
+                     + (' · ค่ามือ therapist ' + r['therapist_tiers'] + ' (ตัวจำลองคิดให้อัตโนมัติ)' if r.get('therapist_tiers') else '') + ' — ชีต TX ไฟล์ Lumie',
             fee_others_pct=oth, fee_extra_rates=ex, fee_extra_kind=exk, fee_df_opts=[], fee_df_pick=None, fee_df_why=None,
             cost_ratio=(cost / price if price else None), data_flag='ok',
             bom_detail=[dict(type='fixed', cost=cost, cost_avg=cost, desc=r['name'].strip(), qty=1.0, cond='lumie', codes=[])] if cost > 0 else [],
@@ -140,7 +143,7 @@ def pure_cm(items, price, othp, tiktok):
     for it, wi in zip(items, w):
         alloc = price * wi / wt
         line = it['uc'] * it['qty']
-        ldf = it['feePct'] / 100 * alloc + (it['feeBaht'] + it['nurse'] + it['therapist']) * it['qty']
+        ldf = (it['feePct'] + it.get('comPct', 0)) / 100 * alloc + (it['feeBaht'] + it['nurse'] + it['therapist']) * it['qty']
         mat += line; df += ldf
     others = othp * price
     tfee, tlines = tt_fee(price) if tiktok else (0.0, [])
@@ -160,7 +163,7 @@ def build_promos(pkgs, svc, when):
             qty = qty_paid + free; L = s['lumie']
             tx_case = tiers_fee(L['tx_tiers'], qty)
             items.append(dict(id=code, name=s['service_name'], qty=qty, free=free, visits=qty, uc=s['act_material_cost'], premium=0,
-                              feePct=s['fee_df_pct'] or 0, comPct=0, feeBaht=s['fee_df_flat'] or 0,
+                              feePct=s['fee_df_pct'] or 0, comPct=L.get('ref_pct') or 0, feeBaht=s['fee_df_flat'] or 0,
                               nurse=round(L['nurse_case'] / qty, 4) if L['nurse_case'] else 0,
                               therapist=round(tx_case / qty, 4) if tx_case else 0,
                               dfNet=False, tfOpt=None, tfPick=None, dfPick=None, price=s['price']))
