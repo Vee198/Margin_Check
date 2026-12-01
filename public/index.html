@@ -5404,5 +5404,70 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const cut=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s;};
 boot();
 </script>
+<!-- 🔐 PIN login + roles (owner 2026-12-01: "ทำระบบ login ใช้ pin 6 หลัก … veerachai ทำได้ทุกอย่างแค่คนเดียว · คนอื่นดูได้แค่ tab จำลองโปร
+     ที่ดูราคาต้นทุนสินค้า/หัตถการ ไม่มีสิทธิ์ save ใดๆ"). Users + PIN hashes live in pins.js (SHA-256 of salt:PIN). Session = this browser tab
+     only (sessionStorage slc_user, 12 h). admin = name "Veerachai" only, whatever pins.js says; everyone else is a viewer:
+     only the 🧮 จำลองโปรโมชั่น tab, header KPIs hidden, no save / save-as / mail / PDF / CSV / new item / vendor-gift / product-name buttons,
+     and NOTHING is written to localStorage (Storage.setItem/removeItem ignored for localStorage). Screen gate only — the data files are public. -->
+<div id="authGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eaf7fb,#fdf2f6)">
+  <form id="authForm" autocomplete="off" style="background:#fff;border:1px solid #e3eef2;border-radius:18px;box-shadow:0 18px 50px rgba(20,60,80,.16);padding:28px 30px;width:min(360px,92vw);text-align:center;font-family:inherit">
+    <div style="font-size:30px">🔐</div>
+    <h2 style="margin:6px 0 2px">SLC Margin Studio</h2>
+    <div style="color:#6b7f88;font-size:13px;margin-bottom:14px">ใส่ PIN 6 หลักเพื่อเข้าใช้งาน</div>
+    <input id="authPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" style="width:100%;font-size:26px;letter-spacing:10px;text-align:center;padding:10px;border:1px solid #cfe3ea;border-radius:12px" autofocus>
+    <div id="authMsg" style="color:#c0392b;font-size:13px;min-height:18px;margin-top:8px"></div>
+    <button type="submit" class="btn" style="width:100%;margin-top:6px">เข้าสู่ระบบ</button>
+  </form>
+</div>
+<script src="pins.js"></script>
+<script>
+(function(){
+  /* small SHA-256 (fallback when crypto.subtle is unavailable, e.g. some file:// cases) */
+  function sha256js(s){const K=[1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298];
+    const b=new TextEncoder().encode(s),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);
+    let H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225];const W=new Array(64);const r=(x,k)=>(x>>>k)|(x<<(32-k));
+    for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),s1=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
+      let [a,b2,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&b2)^(a&c)^(b2&c),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b2;b2=a;a=(t1+t2)|0;}
+      H=H.map((x,i)=>(x+[a,b2,c,d,e,f,g,h][i])|0);}
+    return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');}
+  async function sha256(s){try{if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('');}}catch(e){}return sha256js(s);}
+  const KEY='slc_user',TTL=12*3600*1000;
+  const roleOf=u=>u&&u.name==='Veerachai'&&u.role==='admin'?'admin':'viewer';
+  window.SLC_ME=null;
+  function applyRole(){const me=window.SLC_ME;if(!me)return;document.body.classList.toggle('viewer',me.role!=='admin');
+    let bar=document.getElementById('authBar');if(!bar){bar=document.createElement('div');bar.id='authBar';bar.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9000;background:#fff;border:1px solid #d9e8ee;border-radius:999px;padding:6px 12px;font-size:12px;box-shadow:0 6px 18px rgba(20,60,80,.12)';document.body.appendChild(bar);}
+    bar.innerHTML='👤 <b>'+me.name+'</b> · '+(me.role==='admin'?'สิทธิ์เต็ม':'ดูอย่างเดียว (จำลองโปร)')+' · <a href="#" id="authOut">ออกจากระบบ</a>';
+    bar.querySelector('#authOut').onclick=e=>{e.preventDefault();try{sessionStorage.removeItem(KEY);}catch(x){}location.reload();};
+    if(me.role==='admin')return;
+    const P=Storage.prototype;if(!P._slcRO){P._slcRO=true;const si=P.setItem,ri=P.removeItem,cl=P.clear;
+      P.setItem=function(k,v){if(this===window.localStorage)return;return si.call(this,k,v);};
+      P.removeItem=function(k){if(this===window.localStorage)return;return ri.call(this,k);};
+      P.clear=function(){if(this===window.localStorage)return;return cl.call(this);};}
+    const deny=()=>{try{toast('🔒 สิทธิ์ดูอย่างเดียว — บันทึก / ส่งออก ไม่ได้');}catch(e){}};
+    ['savePromo','savePromoAsNew','sendMail','exportPDF','dl','stSaveHist','stSaveRemark','saveFeeLocal','saveLocalOvr'].forEach(f=>{if(typeof window[f]==='function')window[f]=deny;});
+    const sim=document.querySelector('.tab[data-v="sim"]');if(sim&&!sim.classList.contains('active'))sim.click();}
+  window.slcApplyRole=applyRole;
+  function start(me){window.SLC_ME=me;document.getElementById('authGate').style.display='none';applyRole();
+    // the app may still be loading its data — re-apply when it settles (tabs/buttons are rendered by then)
+    let n=0;const t=setInterval(()=>{applyRole();if(++n>20)clearInterval(t);},500);}
+  try{const s=JSON.parse(sessionStorage.getItem(KEY)||'null');if(s&&s.exp>Date.now()&&s.name){start({name:s.name,role:s.role});return;}}catch(e){}
+  const f=document.getElementById('authForm'),inp=document.getElementById('authPin'),msg=document.getElementById('authMsg');let fails=0;
+  inp.addEventListener('input',()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,6);if(inp.value.length===6)f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit'));});
+  f.addEventListener('submit',async e=>{e.preventDefault();const pin=inp.value;if(!/^\d{6}$/.test(pin)){msg.textContent='PIN ต้องเป็นตัวเลข 6 หลัก';return;}
+    if(fails>=5){msg.textContent='ใส่ผิดหลายครั้ง — รอ 30 วินาที';return;}
+    const h=await sha256((window.SLC_AUTH_SALT||'')+':'+pin);const u=(window.SLC_USERS||[]).find(x=>x.pinHash===h);
+    if(!u){fails++;msg.textContent='PIN ไม่ถูกต้อง';inp.value='';if(fails>=5)setTimeout(()=>{fails=0;msg.textContent='';},30000);return;}
+    const me={name:u.name,role:roleOf(u)};try{sessionStorage.setItem(KEY,JSON.stringify(Object.assign({exp:Date.now()+TTL},me)));}catch(x){}start(me);});
+})();
+</script>
+<style>
+/* viewer = จำลองโปรอย่างเดียว, ไม่มีปุ่มบันทึก/ส่งออก */
+body.viewer .tabs .tab:not([data-v="sim"]){display:none!important}
+body.viewer .view:not(#sim){display:none!important}
+body.viewer #kpis{display:none!important}
+body.viewer #savePromo,body.viewer #saveAsNew,body.viewer #newPromo,body.viewer #mailBtn,body.viewer #mailMenu,body.viewer #exportPdf,
+body.viewer #newSvcBtn,body.viewer #newProdBtn,body.viewer #vsubBtn,body.viewer #prodNames,body.viewer [data-ovrrm],body.viewer [data-ovroff],
+body.viewer [data-lb]{display:none!important}
+</style>
 </body>
 </html>

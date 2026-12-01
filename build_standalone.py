@@ -5,6 +5,10 @@ import json, re, io, sys, os
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 html = open(f"{BASE}/public/index.html", encoding="utf-8").read()
+# 2026-12-01: PIN login users (public/pins.js) — inlined so the double-click file and the artifact page work without the separate file
+_pins = f"{BASE}/public/pins.js"
+if os.path.exists(_pins):
+    html = html.replace('<script src="pins.js"></script>', "<script>" + open(_pins, encoding="utf-8").read() + "</script>")
 data = open(f"{BASE}/public/margin_data.json", encoding="utf-8").read()
 # re-serialise compactly (the pipeline writes ", " / ": " separators) — keeps the double-click file under ~20 MB
 def _compact(s):
