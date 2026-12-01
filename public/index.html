@@ -5451,13 +5451,13 @@ boot();
     ['savePromo','savePromoAsNew','sendMail','exportPDF','dl','stSaveHist','stSaveRemark','saveFeeLocal','saveLocalOvr'].forEach(f=>{if(typeof window[f]==='function')window[f]=deny;});
     const sim=document.querySelector('.tab[data-v="sim"]');if(sim&&!sim.classList.contains('active'))sim.click();
     // the hidden box-1 / channel settings must not stay on something chosen earlier (e.g. company Lumie → 45/55 split, TikTok fees):
-    // force SLC · single company · clinic once the simulator has its controls, then drop any add-on products
+    // force SLC · single company · clinic once the simulator has its controls
     if(!window._slcViewerInit){const co=document.getElementById('promoCo'),rm=document.getElementById('revModel'),cl=document.querySelector('#chanSeg [data-ch="clinic"]');
       if(co&&co.options.length&&rm&&cl&&typeof renderSim==='function'){window._slcViewerInit=true;
         if(co.value!=='SLC'){co.value='SLC';co.dispatchEvent(new Event('change'));}
         if(rm.value!=='single'){rm.value='single';rm.dispatchEvent(new Event('change'));}
         if(!cl.classList.contains('on'))cl.click();
-        try{if(typeof simProds!=='undefined'&&simProds.length){simProds.length=0;renderProdLines();}renderSim();}catch(e){}}}}
+        try{renderSim();}catch(e){}}}}
   window.slcApplyRole=applyRole;
   function start(me){window.SLC_ME=me;document.getElementById('authGate').style.display='none';applyRole();
     // the app may still be loading its data — re-apply when it settles (tabs/buttons are rendered by then)
@@ -5481,10 +5481,10 @@ body.viewer #savePromo,body.viewer #saveAsNew,body.viewer #newPromo,body.viewer 
 body.viewer #newSvcBtn,body.viewer #newProdBtn,body.viewer #vsubBtn,body.viewer #prodNames,body.viewer [data-ovrrm],body.viewer [data-ovroff],
 body.viewer [data-lb]{display:none!important}
 /* 2026-12-01 (4) owner: "User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ" — viewer's left panel = box 3 (บริการย่อย) + the item cards
-   + ราคาขาย / Others %; box 1 (Package/บริษัท/Model รายได้/ประเภท), box 2 (Service ใหญ่), 🤖 one-sentence command, sales channel,
-   add-on products, BOM เสริม panel, partner payback and the cost-basis / PO / Lumie-cost row are hidden. */
+   + 🛍 add-on products (search + cards; 🆕 สินค้าใหม่ / 🎁 Vendor แถม / 📇 ชื่อสินค้า stay hidden — 2026-12-01 (5)) + ราคาขาย / Others %; box 1 (Package/บริษัท/Model รายได้/ประเภท), box 2 (Service ใหญ่), 🤖 one-sentence command, sales channel,
+   BOM เสริม panel, partner payback and the cost-basis / PO / Lumie-cost row are hidden. */
 body.viewer .row:has(> #promoGrp),body.viewer .row:has(#promoName),body.viewer #pkgChips,body.viewer #aiWrap,body.viewer .chanrow,
-body.viewer #ttBox,body.viewer div:has(> .row > .sugwrap > #prodSearch),body.viewer #ovrPanel,body.viewer #partnerRow,body.viewer #partnerHint,
+body.viewer #ttBox,body.viewer #ovrPanel,body.viewer #partnerRow,body.viewer #partnerHint,
 body.viewer .row:has(> #fillList),body.viewer #ttChip{display:none!important}
 </style>
 </body>

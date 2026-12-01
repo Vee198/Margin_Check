@@ -2212,3 +2212,10 @@ Owner: "ในฝั่งของ User น้อง Atom เอาแค่ก
 - CSS under `body.viewer` (auth block before `</body>`): hides box 1 row (`#promoGrp` · บริษัท `#promoCo` · Model รายได้ `#revModel` · Lumie % · ประเภท · ➕ เพิ่ม Package), box 2 row (`#promoName` · ➕ เพิ่ม Service ใหญ่), `#pkgChips`, 🤖 `#aiWrap`, ช่องทางขาย `.chanrow` + `#ttBox`/`#ttChip`, the add-on product block (`#prodSearch`…), `#ovrPanel` (BOM เสริม), `#partnerRow`/`#partnerHint`, and the cost-basis / PO / Lumie-cost row (`.row:has(> #fillList)`). Left panel = กล่อง 3 (`#simSearch` + เพิ่ม) + item cards + ราคาขายแพ็กเกจ / Others %; the result panel on the right is unchanged. Uses `:has()` (Chrome/Edge/Safari, Firefox ≥ 121).
 - Because those settings are hidden, `applyRole` forces them once for a viewer (`window._slcViewerInit`): company **SLC**, Model **single**, channel **คลินิก**, add-on products cleared, then `renderSim()` (Atom had been left on Lumie 45/55 split with a BelleGen product).
 - Checked (Chromium): viewer → promoGrp/promoName/AI/channel/product/partner/cost-basis hidden, simSearch + pkgPrice + othPct visible, company forced SLC/single even after Lumie was pre-selected; adding Ulthera via box 3 works; admin (620921) sees everything; no page errors.
+
+
+## 🔐 2026-12-01 (5) — Viewer: กล่อง 3 + สินค้าพ่วง
+Owner: "ในฝั่งของ User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการ และเพิ่มสินค้าพ่วงพอ".
+- The add-on product block (`#prodSearch` + `+ สินค้า` + product cards) is visible again for viewers; `🆕 สินค้าใหม่`, `🎁 Vendor แถม`, `📇 ชื่อสินค้า` stay hidden (they create/save data). The forced reset no longer clears add-on products (only company SLC · Model single · channel คลินิก).
+- Viewer left panel now = กล่อง 3 + สินค้าพ่วง + item cards + ราคาขายแพ็กเกจ / Others %.
+- Checked (Chromium): viewer → simSearch + prodSearch + addProd visible, newProdBtn/vsubBtn/prodNames/box 1/box 2/channel hidden; adding BelleGen via สินค้าพ่วง works; no page errors.
