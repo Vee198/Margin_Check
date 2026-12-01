@@ -805,3 +805,11 @@ Owner: "ในฝั่งของ User น้อง Atom เอาแค่ก
 - The add-on product block (`#prodSearch` + `+ สินค้า` + product cards) is visible again for viewers; `🆕 สินค้าใหม่`, `🎁 Vendor แถม`, `📇 ชื่อสินค้า` stay hidden (they create/save data). The forced reset no longer clears add-on products (only company SLC · Model single · channel คลินิก).
 - Viewer left panel now = กล่อง 3 + สินค้าพ่วง + item cards + ราคาขายแพ็กเกจ / Others %.
 - Checked (Chromium): viewer → simSearch + prodSearch + addProd visible, newProdBtn/vsubBtn/prodNames/box 1/box 2/channel hidden; adding BelleGen via สินค้าพ่วง works; no page errors.
+
+
+## 🔀 2026-12-01 (6) — Simulator columns resizable (all users)
+Owner: "ในฝั่งของ User น้อง Atom เวลาเปิดมาจอมันแปลกๆ ทำให้มันยืดหดได้หน่อย ทุก User เลย" (builder squeezed to ~250 px, results took the rest).
+- **Cause**: `.grid2{grid-template-columns:1.15fr .85fr}` — an `fr` column cannot shrink below its content, so the wide result panel pushed the builder narrow.
+- **Fix**: `.grid2` → `minmax(0,1.15fr) minmax(0,.85fr)` (every tab); the simulator row is `#simGrid.simgrid` = `minmax(300px, var(--simL,54%)) 12px minmax(320px,1fr)` with a drag handle `#simSplit` (`.gsplit`) between `.simleft` and the result card (`.simright`). Drag = 22–75 % of the row, saved per browser (`localStorage`/`sessionStorage` `slc_sim_split`; a viewer cannot write localStorage, so it lasts for the tab); double-click = default 54 %; fires `resize` so charts redraw. ≤ 900 px: stacked, handle hidden.
+- Script block placed before `<script src="pins.js">` (runs after the main script).
+- Checked (Chromium, 1590 px): default builder 817 px / results 683 px for Atom and Veerachai; drag 300 px left → 516 / 984; 800 px → stacked; no page errors.

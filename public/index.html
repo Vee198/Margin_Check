@@ -89,7 +89,17 @@ header .wrap{padding-bottom:0;position:relative;z-index:1}
   background:linear-gradient(90deg,var(--teal-l),transparent 40%);opacity:.5}
 .card h2{font-size:15.5px;margin-bottom:2px}
 .card .hint{color:var(--muted);font-size:12.5px;margin-bottom:14px}
-.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}
+/* 2026-12-01 (6) owner: "เปิดมาจอมันแปลกๆ ทำให้มันยืดหดได้ ทุก User" — the columns were '1.15fr .85fr' (min = content), so a wide result panel
+   squeezed the builder to ~250 px. Now minmax(0,…) everywhere, and the simulator has a drag handle (#simSplit) between the two columns:
+   left width = --simL (% of the row, 22–75 %, default 54 %), remembered per browser (localStorage slc_sim_split; a viewer keeps it for the tab only).
+   Double-click the handle = default. Under 900 px the columns stack and the handle hides. */
+.simgrid{grid-template-columns:minmax(300px,var(--simL,54%)) 12px minmax(320px,1fr);gap:0}
+.simgrid>.simleft{margin-right:4px}.simgrid>.simright{margin-left:4px;min-width:0}
+.gsplit{cursor:col-resize;align-self:stretch;position:relative;border-radius:6px;transition:background .15s}
+.gsplit::after{content:'';position:absolute;left:50%;top:40px;bottom:40px;width:4px;margin-left:-2px;border-radius:4px;background:var(--hair)}
+.gsplit:hover::after,.gsplit.drag::after{background:var(--teal)}
+body.gsdrag{cursor:col-resize;user-select:none}
 .simleft{display:flex;flex-direction:column;gap:16px;min-width:0}
 .cv-formula{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f6fafc;border:1px dashed var(--hair);font-size:12.5px;line-height:1.7}
 .cv-formula code{background:#fff;border:1px solid var(--hair);border-radius:6px;padding:1px 6px;font-size:12px}
@@ -99,7 +109,7 @@ header .wrap{padding-bottom:0;position:relative;z-index:1}
 .capm-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
 .capm-out>div{background:#f6fafc;border:1px solid var(--hair);border-radius:12px;padding:8px 10px}
 .capm-out span{display:block;font-size:11px;color:var(--muted)}.capm-out b{font-size:18px}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid2,.simgrid{grid-template-columns:1fr}.gsplit{display:none}.simgrid>.simleft,.simgrid>.simright{margin:0}.kpis{grid-template-columns:repeat(2,1fr)}}
 
 /* controls */
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -494,7 +504,7 @@ datalist{color:var(--ink)}
 
   <!-- SIMULATOR -->
   <section class="view active" id="sim">
-    <div class="grid2">
+    <div class="grid2 simgrid" id="simGrid">
       <div class="simleft"><div class="card">
         <h2>สร้างโปรโมชั่น / แพ็กเกจ</h2>
         <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
@@ -604,7 +614,8 @@ datalist{color:var(--ink)}
       </div>
       <div class="card" id="curveCard" hidden><div id="curveBox"></div><div id="frontBox" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)"></div></div>
       </div>
-      <div class="card">
+      <div class="gsplit" id="simSplit" title="ลากซ้าย-ขวาเพื่อปรับความกว้าง · ดับเบิลคลิก = ค่าเริ่มต้น"></div>
+      <div class="card simright">
         <div><h2>ผลลัพธ์ Contribution Margin</h2><div class="hint" id="simMeta">—</div></div>
         <div class="row" style="align-items:baseline;gap:12px;margin-bottom:10px">
           <span class="big-cm" id="simCM">฿0</span>
@@ -5422,6 +5433,20 @@ boot();
     <button type="submit" class="btn" style="width:100%;margin-top:6px">เข้าสู่ระบบ</button>
   </form>
 </div>
+<script>
+/* 🔀 resizable simulator columns (2026-12-01 (6)) */
+(function(){const g=document.getElementById('simGrid'),h=document.getElementById('simSplit');if(!g||!h)return;const K='slc_sim_split';
+  const get=()=>{try{return +(localStorage.getItem(K)||sessionStorage.getItem(K))||0;}catch(e){return 0;}};
+  const set=v=>{g.style.setProperty('--simL',v+'%');try{localStorage.setItem(K,v);sessionStorage.setItem(K,v);}catch(e){}};
+  const v0=get();if(v0>=22&&v0<=75)g.style.setProperty('--simL',v0+'%');
+  let drag=false;const move=e=>{if(!drag)return;const r=g.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    set(Math.round(Math.max(22,Math.min(75,x/r.width*100))*10)/10);window.dispatchEvent(new Event('resize'));};
+  const up=()=>{if(!drag)return;drag=false;h.classList.remove('drag');document.body.classList.remove('gsdrag');};
+  h.addEventListener('mousedown',e=>{e.preventDefault();drag=true;h.classList.add('drag');document.body.classList.add('gsdrag');});
+  h.addEventListener('touchstart',()=>{drag=true;},{passive:true});
+  window.addEventListener('mousemove',move);window.addEventListener('touchmove',move,{passive:true});window.addEventListener('mouseup',up);window.addEventListener('touchend',up);
+  h.addEventListener('dblclick',()=>{g.style.removeProperty('--simL');try{localStorage.removeItem(K);sessionStorage.removeItem(K);}catch(e){}window.dispatchEvent(new Event('resize'));});})();
+</script>
 <script src="pins.js"></script>
 <script>
 (function(){
