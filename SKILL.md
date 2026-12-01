@@ -823,3 +823,10 @@ Owner: "เอา Feature นี้ออก [Break even point, CAPM — ต้�
 - ประวัติโปร: ⬇ CSV / ⬇ JSON allowed (report); hidden ⬆ นำเข้า JSON, 📥 Lumie, bulk "✉ ส่งเมลหัวหน้า" (`#hbMail`); status select `[data-st]` and comment cell `[data-cmtcell]` read-only (approval = admins).
 - ⚠ Promo history is **per browser** (localStorage): what Atom saves is only in Atom's browser, Veerachai/Nick do not see it, and Atom sees only his own saves (+ the Lumie seed promos). Sharing needs a server store (e.g. Cloudflare KV/D1) or JSON export/import — asked the owner.
 - Checked (Chromium, viewer): tabs sim/surgery/history; save → promoLog 157 → 158; history stays open (no bounce); CSV downloads promo_history.csv; import/mail hidden; surgery tab opens; Break-even/CAPM/Frontier hidden; no page errors.
+
+
+## 🔐 2026-12-01 (8) — Viewer: no "คุ้มทุนเมื่อยอมเข้าเนื้อ", year = 2026 only
+Owner: "ในฝั่งของ User น้อง Atom เอา Feature นี้ออก [คุ้มทุนเมื่อยอมเข้าเนื้อ — ต้องขายกี่ชุด?] · ตอนเลือกปีเอาแค่ 26".
+- `body.viewer #sacBox` hidden (Promo Sacrifice Break-even, `renderSacrifice`).
+- Year switch: `body.viewer #yearBtns button:not([data-y="2026"])` hidden; the one-time viewer init calls `setYearMode(\x272026\x27)` when the mode is not 2026 (so prices/units/JO costs follow 2026 only). Admins keep รวม 25+26 / 2025 / 2026. Note: setYearMode stores `slc_year`, so an admin logging in later on the same browser starts on 2026 (one click to change).
+- Checked (Chromium): viewer → year buttons [2026], yearMode 2026, sacBox hidden; admin → [all, 2025, 2026], sacBox visible; no page errors.

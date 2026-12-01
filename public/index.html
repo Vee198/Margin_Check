@@ -5481,6 +5481,7 @@ boot();
         if(co.value!=='SLC'){co.value='SLC';co.dispatchEvent(new Event('change'));}
         if(rm.value!=='single'){rm.value='single';rm.dispatchEvent(new Event('change'));}
         if(!cl.classList.contains('on'))cl.click();
+        if(typeof setYearMode==='function'&&typeof yearMode!=='undefined'&&yearMode!=='2026'&&document.querySelector('#yearBtns [data-y="2026"]'))setYearMode('2026');
         try{renderSim();}catch(e){}}}}
   window.slcApplyRole=applyRole;
   function start(me){window.SLC_ME=me;document.getElementById('authGate').style.display='none';applyRole();
@@ -5502,10 +5503,12 @@ boot();
 body.viewer .tabs .tab:not([data-v="sim"]):not([data-v="surgery"]):not([data-v="history"]){display:none!important}
 body.viewer .view:not(#sim):not(#surgery):not(#history){display:none!important}
 body.viewer #kpis{display:none!important}
-body.viewer #beBox,body.viewer #capmBox,body.viewer #frontBox,body.viewer #hbMail,body.viewer label:has(> #histImport),body.viewer #histLumie,
+body.viewer #beBox,body.viewer #capmBox,body.viewer #frontBox,body.viewer #sacBox,body.viewer #hbMail,body.viewer label:has(> #histImport),body.viewer #histLumie,
 body.viewer #mailBtn,body.viewer #mailMenu,body.viewer #exportPdf,
 body.viewer #newSvcBtn,body.viewer #newProdBtn,body.viewer #vsubBtn,body.viewer #prodNames,body.viewer [data-ovrrm],body.viewer [data-ovroff],
 body.viewer [data-lb]{display:none!important}
+/* 2026-12-01 (8) owner: viewer's year switch = 2026 only (no 'รวม 25+26' / 2025) */
+body.viewer #yearBtns button:not([data-y="2026"]){display:none!important}
 /* approval status + comments in 📚 ประวัติโปร stay the admins' call */
 body.viewer select[data-st],body.viewer [data-cmtcell]{pointer-events:none;opacity:.75}
 /* 2026-12-01 (4) owner: "User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ" — viewer's left panel = box 3 (บริการย่อย) + the item cards
