@@ -846,6 +846,9 @@ function moveTT(e){const p=12;let x=e.clientX+p,y=e.clientY+p;
   if(y+tt.offsetHeight>innerHeight)y=e.clientY-tt.offsetHeight-p;tt.style.left=x+'px';tt.style.top=y+'px';}
 function hideTT(){tt.style.opacity=0;}
 
+/* 2026-12-01: pandas writes NaN / Infinity into margin_data.json (e.g. top_jos rows) — valid for Python, invalid JSON, so
+   fetch().json() threw on Cloudflare ("โหลดข้อมูลไม่ได้"). Read as text and turn bare NaN/Infinity tokens into null first. */
+function jsonSafe(t){try{return JSON.parse(t);}catch(e){return JSON.parse(String(t).replace(/([:\[,]\s*)-?(?:NaN|Infinity)(?=\s*[,\]\}])/g,'$1null'));}}
 let DATA=null, SVC=[], MARKET=null, LUMIE=null;
 // ---- COGS scope filter (owner 2026-09-08: "รายการที่ไม่มี COGS ทำให้ CM สูงผิดปกติ ขอตัวกรอง เฉพาะมี COGS / รวมทั้งหมด") ----
 // cogsOnly=true → every aggregate (KPI, overview chart/table, product groups, services table, branch heatmap, drill panels)
@@ -936,7 +939,7 @@ function initCogsToggle(){document.getElementById('cogsAll').onclick=()=>setCogs
   const z=zeroCogsStats();document.getElementById('cogsNote').textContent=cogsOnly?`ตัด ${z.n} บริการต้นทุน 0 (฿${F0(z.rev/1e6)}M) ออก`:`มี ${z.n} บริการต้นทุน 0 (฿${F0(z.rev/1e6)}M) รวมอยู่`;}
 async function boot(){
   try{
-    const r=await fetch('./margin_data.json'); DATA=await r.json();
+    const r=await fetch('./margin_data.json'); DATA=jsonSafe(await r.text());
   }catch(err){
     if(window.MARGIN_DATA){DATA=window.MARGIN_DATA;}
     else{document.body.innerHTML='<div class="wrap"><div class="card"><h2>โหลดข้อมูลไม่ได้</h2><p>ต้องเปิดผ่านเว็บเซิร์ฟเวอร์ (เช่น <code>python -m http.server</code>) หรือหลัง deploy — ไฟล์ margin_data.json ต้องอยู่โฟลเดอร์เดียวกัน</p></div></div>';return;}
@@ -944,10 +947,10 @@ async function boot(){
   SVC=DATA.services;
   // competitor price reference (build_market.py → market_prices.json). Optional: the app works without it.
   if(window.MARKET_DATA)MARKET=window.MARKET_DATA;
-  else{try{const m=await fetch('./market_prices.json');if(m.ok)MARKET=await m.json();}catch(e){MARKET=null;}}
+  else{try{const m=await fetch('./market_prices.json');if(m.ok)MARKET=jsonSafe(await m.text());}catch(e){MARKET=null;}}
   // Lumie catalogue + packages (build_lumie.py → lumie.json). Optional: the app works without it.
   if(window.LUMIE_DATA)LUMIE=window.LUMIE_DATA;
-  else{try{const l=await fetch('./lumie.json');if(l.ok)LUMIE=await l.json();}catch(e){LUMIE=null;}}
+  else{try{const l=await fetch('./lumie.json');if(l.ok)LUMIE=jsonSafe(await l.text());}catch(e){LUMIE=null;}}
   mergeLumie();
   loadCustomSvc();loadCustomProd();
   /* 2026-10-14 owner-pinned cost (also pinned in build_purchase.py PINNED): Oligio X tip FM2-79-W03005-04 = PO2511-0122 only —
@@ -955,7 +958,7 @@ async function boot(){
   const PIN_PO={'FM2-79-W03005-04':{po:'PO2511-0122',ex:9900000.50/2046000,incl:10593000.57/2046000}};
   // purchase prices (build_purchase.py → purchase_price.json): Odoo purchase.order.line, or Finance's Cost per unit list
   if(window.PURCHASE_DATA)PURCH=window.PURCHASE_DATA;
-  else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=await q.json();}catch(e){PURCH=null;}}
+  else{try{const q=await fetch('./purchase_price.json');if(q.ok)PURCH=jsonSafe(await q.text());}catch(e){PURCH=null;}}
   Object.entries(DATA.products||{}).forEach(([c,p])=>{p._code=c;});
   try{loadManCost();}catch(e){}
   /* 2026-10-09 owner: default cost basis = ราคาซื้อ Odoo (Q2 + JO_Inventory xlsx are out of date; JO inventory ends 2026-07-31).
@@ -966,15 +969,15 @@ async function boot(){
   try{const hasPO=!!(PURCH&&PURCH.n),ok=['act','avg','avgp','mode','max','min','std','po'],sv=localStorage.getItem('slc_basis');
     basis=(sv&&ok.includes(sv)&&(sv!=='po'||hasPO))?sv:(hasPO?'po':'act');}catch(e){}
   if(window.PKGJO_DATA)PKJ=window.PKGJO_DATA;
-  else{try{const q=await fetch('./pkg_jo.json');if(q.ok)PKJ=await q.json();}catch(e){PKJ=null;}}
+  else{try{const q=await fetch('./pkg_jo.json');if(q.ok)PKJ=jsonSafe(await q.text());}catch(e){PKJ=null;}}
   if(window.JOLATEST_DATA)JOLAT=window.JOLATEST_DATA;
-  else{try{const q=await fetch('./jo_latest.json');if(q.ok)JOLAT=await q.json();}catch(e){JOLAT=null;}}
+  else{try{const q=await fetch('./jo_latest.json');if(q.ok)JOLAT=jsonSafe(await q.text());}catch(e){JOLAT=null;}}
   if(window.JOSTAT_DATA)JOSTAT=window.JOSTAT_DATA;
-  else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=await q.json();}catch(e){JOSTAT=null;}}
+  else{try{const q=await fetch('./jo_price_stats.json');if(q.ok)JOSTAT=jsonSafe(await q.text());}catch(e){JOSTAT=null;}}
   if(window.MASTERPKG_DATA)MPK=window.MASTERPKG_DATA;
-  else{try{const q=await fetch('./master_package.json');if(q.ok)MPK=await q.json();}catch(e){MPK=null;}}
+  else{try{const q=await fetch('./master_package.json');if(q.ok)MPK=jsonSafe(await q.text());}catch(e){MPK=null;}}
   if(window.SURGERY_DATA)SURG=window.SURGERY_DATA;
-  else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=await q.json();}catch(e){SURG=null;}}
+  else{try{const q=await fetch('./surgery.json');if(q.ok)SURG=jsonSafe(await q.text());}catch(e){SURG=null;}}
   const R1=x=>Math.round(x*1000)/10;
   document.getElementById('genfoot').textContent='ข้อมูล ณ '+ (DATA.generated_at||'') +' · '+DATA.n_services+' บริการ · DF/Fee ราย machine จาก fee_master.csv · Others ค่าเริ่มต้น '+R1(DATA.defaults.others_pct)+'% (รวม wastage แล้ว)';
   loadFeeLocal(); loadLocalOvr(); loadProdAlias(); initYearToggle(); initOutlierToggle(); buildKPIs(); initCogsToggle(); initTabs(); initOverview(); initGroups(); initServices(); initSim(); initStaff(); initStLog(); initJoCost(); initBranch(); initSurgery(); initMasterPackage(); renderOvrPanel(); initHist(); initFees(); initTraffic();

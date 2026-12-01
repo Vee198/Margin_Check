@@ -1085,7 +1085,18 @@ def main(bom_dir=".", parquet=None, outdir="public"):
         "fee_alt": FEE_ALT,
     }
     with open(f"{outdir}/margin_data.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
+        # 2026-12-01: NaN/Infinity are not valid JSON (browser fetch().json() fails on Cloudflare) → write null
+        import math
+        def _clean(o):
+            if isinstance(o, float): return None if (math.isnan(o) or math.isinf(o)) else o
+            if isinstance(o, dict): return {k: _clean(v) for k, v in o.items()}
+            if isinstance(o, (list, tuple)): return [_clean(v) for v in o]
+            try:
+                import numpy as _np
+                if isinstance(o, _np.floating): return None if not _np.isfinite(o) else float(o)
+            except Exception: pass
+            return o
+        json.dump(_clean(payload), f, ensure_ascii=False, allow_nan=False)
     # console summary
     priced = rec[rec["b_cm_pct"].notna()]
     print(f"\nservices: {len(rec)} | with BOM: {rec['has_bom'].sum()} | "

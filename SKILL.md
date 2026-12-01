@@ -784,3 +784,10 @@ Owner: "ขอเพิ่มอีก User นึง ชื่อ [Nick:123457]
 - `index.html`: the hard admin rule is now an allowlist `SLC_ADMINS = [\x27Veerachai\x27, \x27Nick\x27]` (`roleOf`: admin only when the name is in SLC_ADMINS AND pins.js says admin; anyone else = viewer). To add another admin later: add the user in pins.js with role admin AND add the name to SLC_ADMINS.
 - Users now: Veerachai (admin) · Nick (admin) · Atom (viewer — จำลองโปร only, no save).
 - Checked (Chromium, standalone): 123457 → Nick/admin, all 9 tabs, save buttons + KPIs visible; Atom still viewer; Veerachai admin; no page errors.
+
+
+## 🌐 2026-12-01 (3) — Cloudflare showed "โหลดข้อมูลไม่ได้": NaN in margin_data.json
+- **Cause**: `build_margin_data.py` wrote pandas NaN as bare `NaN` (e.g. `top_jos` rows) — valid for Python, invalid JSON → `fetch().json()` threw on slc-margin-studio.pages.dev (the double-click dist was fine because it inlines the data as JS). Known since 2026-10-30, now hit on the live site.
+- **Fix 1 (app)**: `jsonSafe(text)` — JSON.parse, and on failure replace bare `NaN`/`Infinity` tokens with `null`; all 9 data fetches use `jsonSafe(await r.text())`.
+- **Fix 2 (pipeline)**: `build_margin_data.py` cleans NaN/inf → None (recursive `_clean`, numpy floats too) and dumps with `allow_nan=False`.
+- Checked: served over http with the current (NaN) margin_data.json + admin PIN → 4,460 services loaded, no error.
