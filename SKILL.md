@@ -813,3 +813,13 @@ Owner: "ในฝั่งของ User น้อง Atom เวลาเปิ
 - **Fix**: `.grid2` → `minmax(0,1.15fr) minmax(0,.85fr)` (every tab); the simulator row is `#simGrid.simgrid` = `minmax(300px, var(--simL,54%)) 12px minmax(320px,1fr)` with a drag handle `#simSplit` (`.gsplit`) between `.simleft` and the result card (`.simright`). Drag = 22–75 % of the row, saved per browser (`localStorage`/`sessionStorage` `slc_sim_split`; a viewer cannot write localStorage, so it lasts for the tab); double-click = default 54 %; fires `resize` so charts redraw. ≤ 900 px: stacked, handle hidden.
 - Script block placed before `<script src="pins.js">` (runs after the main script).
 - Checked (Chromium, 1590 px): default builder 817 px / results 683 px for Atom and Veerachai; drag 300 px left → 516 / 984; 800 px → stacked; no page errors.
+
+
+## 🔐 2026-12-01 (7) — Viewer (Atom): + ศัลยกรรม / รพ. + ประวัติโปร, can save promos; Break-even / CAPM / Efficient Frontier hidden
+Owner: "เอา Feature นี้ออก [Break even point, CAPM — ต้นทุนส่วนของผู้ถือหุ้น & WACC, Efficient Frontier ของราคา] · เพิ่ม Tab ศัลยกรรม / รพ. · tab จำลองโปรให้มีปุ่มกด save, addnew แบบ Veerachai · เพิ่ม tab ประวัติโปรให้น้องดึง Report".
+- Tabs for a viewer: **จำลองโปรโมชั่น · 🏥 ศัลยกรรม / รพ. · 📚 ประวัติโปร** (CSS `:not([data-v=sim]):not([data-v=surgery]):not([data-v=history])`). `applyRole` only jumps to จำลองโปร when the active tab is not one of these (it used to force sim every 0.5 s for 10 s).
+- จำลองโปร: **💾 บันทึกโปร, ➕ โปรใหม่, 💾 เป็นโปรใหม่ visible**; hidden `#beBox` (Break-even), `#capmBox` (CAPM/WACC), `#frontBox` (Efficient Frontier); ✉ ส่งเมล and 📄 Export PDF still hidden.
+- **localStorage is no longer blocked for viewers** (promo history `promoLog` lives there). Still blocked (function → toast "🔒 สิทธิ์ของผู้ใช้นี้ทำรายการนี้ไม่ได้"): `sendMail, exportPDF, stSaveHist, stSaveRemark, saveFeeLocal, saveLocalOvr`; `savePromo / savePromoAsNew / dl` are allowed again.
+- ประวัติโปร: ⬇ CSV / ⬇ JSON allowed (report); hidden ⬆ นำเข้า JSON, 📥 Lumie, bulk "✉ ส่งเมลหัวหน้า" (`#hbMail`); status select `[data-st]` and comment cell `[data-cmtcell]` read-only (approval = admins).
+- ⚠ Promo history is **per browser** (localStorage): what Atom saves is only in Atom's browser, Veerachai/Nick do not see it, and Atom sees only his own saves (+ the Lumie seed promos). Sharing needs a server store (e.g. Cloudflare KV/D1) or JSON export/import — asked the owner.
+- Checked (Chromium, viewer): tabs sim/surgery/history; save → promoLog 157 → 158; history stays open (no bounce); CSV downloads promo_history.csv; import/mail hidden; surgery tab opens; Break-even/CAPM/Frontier hidden; no page errors.

@@ -5465,16 +5465,15 @@ boot();
   window.SLC_ME=null;
   function applyRole(){const me=window.SLC_ME;if(!me)return;document.body.classList.toggle('viewer',me.role!=='admin');
     let bar=document.getElementById('authBar');if(!bar){bar=document.createElement('div');bar.id='authBar';bar.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9000;background:#fff;border:1px solid #d9e8ee;border-radius:999px;padding:6px 12px;font-size:12px;box-shadow:0 6px 18px rgba(20,60,80,.12)';document.body.appendChild(bar);}
-    bar.innerHTML='👤 <b>'+me.name+'</b> · '+(me.role==='admin'?'สิทธิ์เต็ม':'ดูอย่างเดียว (จำลองโปร)')+' · <a href="#" id="authOut">ออกจากระบบ</a>';
+    bar.innerHTML='👤 <b>'+me.name+'</b> · '+(me.role==='admin'?'สิทธิ์เต็ม':'จำลองโปร · ศัลยกรรม · ประวัติโปร')+' · <a href="#" id="authOut">ออกจากระบบ</a>';
     bar.querySelector('#authOut').onclick=e=>{e.preventDefault();try{sessionStorage.removeItem(KEY);}catch(x){}location.reload();};
     if(me.role==='admin')return;
-    const P=Storage.prototype;if(!P._slcRO){P._slcRO=true;const si=P.setItem,ri=P.removeItem,cl=P.clear;
-      P.setItem=function(k,v){if(this===window.localStorage)return;return si.call(this,k,v);};
-      P.removeItem=function(k){if(this===window.localStorage)return;return ri.call(this,k);};
-      P.clear=function(){if(this===window.localStorage)return;return cl.call(this);};}
-    const deny=()=>{try{toast('🔒 สิทธิ์ดูอย่างเดียว — บันทึก / ส่งออก ไม่ได้');}catch(e){}};
-    ['savePromo','savePromoAsNew','sendMail','exportPDF','dl','stSaveHist','stSaveRemark','saveFeeLocal','saveLocalOvr'].forEach(f=>{if(typeof window[f]==='function')window[f]=deny;});
-    const sim=document.querySelector('.tab[data-v="sim"]');if(sim&&!sim.classList.contains('active'))sim.click();
+    // 2026-12-01 (7): viewers may now 💾 บันทึกโปร / ➕ โปรใหม่ (promo history is in localStorage) → localStorage is no longer blocked;
+    // the admin-only saves (fee table, BOM overrides, staff price, mail, PDF) stay blocked below and their buttons are hidden.
+    const deny=()=>{try{toast('🔒 สิทธิ์ของผู้ใช้นี้ทำรายการนี้ไม่ได้');}catch(e){}};
+    ['sendMail','exportPDF','stSaveHist','stSaveRemark','saveFeeLocal','saveLocalOvr'].forEach(f=>{if(typeof window[f]==='function')window[f]=deny;});
+    const sim=document.querySelector('.tab[data-v="sim"]'),act=document.querySelector('.tab.active');
+    if(sim&&(!act||!['sim','surgery','history'].includes(act.dataset.v)))sim.click();
     // the hidden box-1 / channel settings must not stay on something chosen earlier (e.g. company Lumie → 45/55 split, TikTok fees):
     // force SLC · single company · clinic once the simulator has its controls
     if(!window._slcViewerInit){const co=document.getElementById('promoCo'),rm=document.getElementById('revModel'),cl=document.querySelector('#chanSeg [data-ch="clinic"]');
@@ -5499,12 +5498,16 @@ boot();
 </script>
 <style>
 /* viewer = จำลองโปรอย่างเดียว, ไม่มีปุ่มบันทึก/ส่งออก */
-body.viewer .tabs .tab:not([data-v="sim"]){display:none!important}
-body.viewer .view:not(#sim){display:none!important}
+/* 2026-12-01 (7) owner: viewer gets 🏥 ศัลยกรรม / รพ. and 📚 ประวัติโปร (pull reports) besides จำลองโปร */
+body.viewer .tabs .tab:not([data-v="sim"]):not([data-v="surgery"]):not([data-v="history"]){display:none!important}
+body.viewer .view:not(#sim):not(#surgery):not(#history){display:none!important}
 body.viewer #kpis{display:none!important}
-body.viewer #savePromo,body.viewer #saveAsNew,body.viewer #newPromo,body.viewer #mailBtn,body.viewer #mailMenu,body.viewer #exportPdf,
+body.viewer #beBox,body.viewer #capmBox,body.viewer #frontBox,body.viewer #hbMail,body.viewer label:has(> #histImport),body.viewer #histLumie,
+body.viewer #mailBtn,body.viewer #mailMenu,body.viewer #exportPdf,
 body.viewer #newSvcBtn,body.viewer #newProdBtn,body.viewer #vsubBtn,body.viewer #prodNames,body.viewer [data-ovrrm],body.viewer [data-ovroff],
 body.viewer [data-lb]{display:none!important}
+/* approval status + comments in 📚 ประวัติโปร stay the admins' call */
+body.viewer select[data-st],body.viewer [data-cmtcell]{pointer-events:none;opacity:.75}
 /* 2026-12-01 (4) owner: "User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ" — viewer's left panel = box 3 (บริการย่อย) + the item cards
    + 🛍 add-on products (search + cards; 🆕 สินค้าใหม่ / 🎁 Vendor แถม / 📇 ชื่อสินค้า stay hidden — 2026-12-01 (5)) + ราคาขาย / Others %; box 1 (Package/บริษัท/Model รายได้/ประเภท), box 2 (Service ใหญ่), 🤖 one-sentence command, sales channel,
    BOM เสริม panel, partner payback and the cost-basis / PO / Lumie-cost row are hidden. */
