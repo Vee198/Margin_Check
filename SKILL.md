@@ -776,3 +776,11 @@ Owner: "ทำ Pins.js เพิ่ม User … login ใช้ pin 6 หลั�
 - **Security limit (told the owner)**: this is a screen gate in a static site — anyone with the URL can download `margin_data.json`, `pins.js` etc. directly, and a 6-digit PIN hash can be brute-forced in seconds. Real protection = **Cloudflare Zero Trust → Access** (free ≤ 50 users, e-mail one-time PIN) on the pages.dev domain.
 - **`deploy_cloudflare.ps1`** (new): checks npx, public\index.html, pins.js and the 25 MB/file Pages limit; `wrangler whoami` → `wrangler login` if needed (`-Relogin` logs out first); `wrangler pages deploy public --project-name slc-margin-studio --branch main`.
 - Checked (Chromium, standalone): wrong PIN → stays on gate; 123456 → Atom/viewer, 1 tab, no save/KPI, localStorage unchanged after setItem + savePromo; 620921 → Veerachai/admin, all 9 tabs; no page errors.
+
+
+## 👥 2026-12-01 (2) — เพิ่มผู้ใช้ Nick (full access)
+Owner: "ขอเพิ่มอีก User นึง ชื่อ [Nick:123457] ให้ full access ทุกอย่างเหมือนฉัน veerachai" · repo = https://github.com/veerachai17449/Margin_Check.git
+- `public/pins.js`: + `{ name: "Nick", role: "admin", pinHash: sha256("slc-margin-studio-2026:123457") }`.
+- `index.html`: the hard admin rule is now an allowlist `SLC_ADMINS = [\x27Veerachai\x27, \x27Nick\x27]` (`roleOf`: admin only when the name is in SLC_ADMINS AND pins.js says admin; anyone else = viewer). To add another admin later: add the user in pins.js with role admin AND add the name to SLC_ADMINS.
+- Users now: Veerachai (admin) · Nick (admin) · Atom (viewer — จำลองโปร only, no save).
+- Checked (Chromium, standalone): 123457 → Nick/admin, all 9 tabs, save buttons + KPIs visible; Atom still viewer; Veerachai admin; no page errors.

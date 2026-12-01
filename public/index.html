@@ -5406,7 +5406,7 @@ boot();
 </script>
 <!-- 🔐 PIN login + roles (owner 2026-12-01: "ทำระบบ login ใช้ pin 6 หลัก … veerachai ทำได้ทุกอย่างแค่คนเดียว · คนอื่นดูได้แค่ tab จำลองโปร
      ที่ดูราคาต้นทุนสินค้า/หัตถการ ไม่มีสิทธิ์ save ใดๆ"). Users + PIN hashes live in pins.js (SHA-256 of salt:PIN). Session = this browser tab
-     only (sessionStorage slc_user, 12 h). admin = name "Veerachai" only, whatever pins.js says; everyone else is a viewer:
+     only (sessionStorage slc_user, 12 h). admin = names in SLC_ADMINS (Veerachai, Nick) only, whatever pins.js says; everyone else is a viewer:
      only the 🧮 จำลองโปรโมชั่น tab, header KPIs hidden, no save / save-as / mail / PDF / CSV / new item / vendor-gift / product-name buttons,
      and NOTHING is written to localStorage (Storage.setItem/removeItem ignored for localStorage). Screen gate only — the data files are public. -->
 <div id="authGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eaf7fb,#fdf2f6)">
@@ -5432,7 +5432,8 @@ boot();
     return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');}
   async function sha256(s){try{if(window.crypto&&crypto.subtle){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('');}}catch(e){}return sha256js(s);}
   const KEY='slc_user',TTL=12*3600*1000;
-  const roleOf=u=>u&&u.name==='Veerachai'&&u.role==='admin'?'admin':'viewer';
+  const SLC_ADMINS=['Veerachai','Nick'];   // 2026-12-01 owner: Nick = full access เหมือน Veerachai
+  const roleOf=u=>u&&SLC_ADMINS.includes(u.name)&&u.role==='admin'?'admin':'viewer';
   window.SLC_ME=null;
   function applyRole(){const me=window.SLC_ME;if(!me)return;document.body.classList.toggle('viewer',me.role!=='admin');
     let bar=document.getElementById('authBar');if(!bar){bar=document.createElement('div');bar.id='authBar';bar.style.cssText='position:fixed;right:12px;bottom:12px;z-index:9000;background:#fff;border:1px solid #d9e8ee;border-radius:999px;padding:6px 12px;font-size:12px;box-shadow:0 6px 18px rgba(20,60,80,.12)';document.body.appendChild(bar);}
