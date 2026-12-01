@@ -791,3 +791,10 @@ Owner: "ขอเพิ่มอีก User นึง ชื่อ [Nick:123457]
 - **Fix 1 (app)**: `jsonSafe(text)` — JSON.parse, and on failure replace bare `NaN`/`Infinity` tokens with `null`; all 9 data fetches use `jsonSafe(await r.text())`.
 - **Fix 2 (pipeline)**: `build_margin_data.py` cleans NaN/inf → None (recursive `_clean`, numpy floats too) and dumps with `allow_nan=False`.
 - Checked: served over http with the current (NaN) margin_data.json + admin PIN → 4,460 services loaded, no error.
+
+
+## 🔐 2026-12-01 (4) — Viewer (Atom) sees only กล่อง 3
+Owner: "ในฝั่งของ User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ".
+- CSS under `body.viewer` (auth block before `</body>`): hides box 1 row (`#promoGrp` · บริษัท `#promoCo` · Model รายได้ `#revModel` · Lumie % · ประเภท · ➕ เพิ่ม Package), box 2 row (`#promoName` · ➕ เพิ่ม Service ใหญ่), `#pkgChips`, 🤖 `#aiWrap`, ช่องทางขาย `.chanrow` + `#ttBox`/`#ttChip`, the add-on product block (`#prodSearch`…), `#ovrPanel` (BOM เสริม), `#partnerRow`/`#partnerHint`, and the cost-basis / PO / Lumie-cost row (`.row:has(> #fillList)`). Left panel = กล่อง 3 (`#simSearch` + เพิ่ม) + item cards + ราคาขายแพ็กเกจ / Others %; the result panel on the right is unchanged. Uses `:has()` (Chrome/Edge/Safari, Firefox ≥ 121).
+- Because those settings are hidden, `applyRole` forces them once for a viewer (`window._slcViewerInit`): company **SLC**, Model **single**, channel **คลินิก**, add-on products cleared, then `renderSim()` (Atom had been left on Lumie 45/55 split with a BelleGen product).
+- Checked (Chromium): viewer → promoGrp/promoName/AI/channel/product/partner/cost-basis hidden, simSearch + pkgPrice + othPct visible, company forced SLC/single even after Lumie was pre-selected; adding Ulthera via box 3 works; admin (620921) sees everything; no page errors.

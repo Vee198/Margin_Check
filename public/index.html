@@ -5410,7 +5410,7 @@ boot();
 <!-- 🔐 PIN login + roles (owner 2026-12-01: "ทำระบบ login ใช้ pin 6 หลัก … veerachai ทำได้ทุกอย่างแค่คนเดียว · คนอื่นดูได้แค่ tab จำลองโปร
      ที่ดูราคาต้นทุนสินค้า/หัตถการ ไม่มีสิทธิ์ save ใดๆ"). Users + PIN hashes live in pins.js (SHA-256 of salt:PIN). Session = this browser tab
      only (sessionStorage slc_user, 12 h). admin = names in SLC_ADMINS (Veerachai, Nick) only, whatever pins.js says; everyone else is a viewer:
-     only the 🧮 จำลองโปรโมชั่น tab, header KPIs hidden, no save / save-as / mail / PDF / CSV / new item / vendor-gift / product-name buttons,
+     only the 🧮 จำลองโปรโมชั่น tab (left panel = box 3 only), header KPIs hidden, no save / save-as / mail / PDF / CSV / new item / vendor-gift / product-name buttons,
      and NOTHING is written to localStorage (Storage.setItem/removeItem ignored for localStorage). Screen gate only — the data files are public. -->
 <div id="authGate" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#eaf7fb,#fdf2f6)">
   <form id="authForm" autocomplete="off" style="background:#fff;border:1px solid #e3eef2;border-radius:18px;box-shadow:0 18px 50px rgba(20,60,80,.16);padding:28px 30px;width:min(360px,92vw);text-align:center;font-family:inherit">
@@ -5449,7 +5449,15 @@ boot();
       P.clear=function(){if(this===window.localStorage)return;return cl.call(this);};}
     const deny=()=>{try{toast('🔒 สิทธิ์ดูอย่างเดียว — บันทึก / ส่งออก ไม่ได้');}catch(e){}};
     ['savePromo','savePromoAsNew','sendMail','exportPDF','dl','stSaveHist','stSaveRemark','saveFeeLocal','saveLocalOvr'].forEach(f=>{if(typeof window[f]==='function')window[f]=deny;});
-    const sim=document.querySelector('.tab[data-v="sim"]');if(sim&&!sim.classList.contains('active'))sim.click();}
+    const sim=document.querySelector('.tab[data-v="sim"]');if(sim&&!sim.classList.contains('active'))sim.click();
+    // the hidden box-1 / channel settings must not stay on something chosen earlier (e.g. company Lumie → 45/55 split, TikTok fees):
+    // force SLC · single company · clinic once the simulator has its controls, then drop any add-on products
+    if(!window._slcViewerInit){const co=document.getElementById('promoCo'),rm=document.getElementById('revModel'),cl=document.querySelector('#chanSeg [data-ch="clinic"]');
+      if(co&&co.options.length&&rm&&cl&&typeof renderSim==='function'){window._slcViewerInit=true;
+        if(co.value!=='SLC'){co.value='SLC';co.dispatchEvent(new Event('change'));}
+        if(rm.value!=='single'){rm.value='single';rm.dispatchEvent(new Event('change'));}
+        if(!cl.classList.contains('on'))cl.click();
+        try{if(typeof simProds!=='undefined'&&simProds.length){simProds.length=0;renderProdLines();}renderSim();}catch(e){}}}}
   window.slcApplyRole=applyRole;
   function start(me){window.SLC_ME=me;document.getElementById('authGate').style.display='none';applyRole();
     // the app may still be loading its data — re-apply when it settles (tabs/buttons are rendered by then)
@@ -5472,6 +5480,12 @@ body.viewer #kpis{display:none!important}
 body.viewer #savePromo,body.viewer #saveAsNew,body.viewer #newPromo,body.viewer #mailBtn,body.viewer #mailMenu,body.viewer #exportPdf,
 body.viewer #newSvcBtn,body.viewer #newProdBtn,body.viewer #vsubBtn,body.viewer #prodNames,body.viewer [data-ovrrm],body.viewer [data-ovroff],
 body.viewer [data-lb]{display:none!important}
+/* 2026-12-01 (4) owner: "User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ" — viewer's left panel = box 3 (บริการย่อย) + the item cards
+   + ราคาขาย / Others %; box 1 (Package/บริษัท/Model รายได้/ประเภท), box 2 (Service ใหญ่), 🤖 one-sentence command, sales channel,
+   add-on products, BOM เสริม panel, partner payback and the cost-basis / PO / Lumie-cost row are hidden. */
+body.viewer .row:has(> #promoGrp),body.viewer .row:has(#promoName),body.viewer #pkgChips,body.viewer #aiWrap,body.viewer .chanrow,
+body.viewer #ttBox,body.viewer div:has(> .row > .sugwrap > #prodSearch),body.viewer #ovrPanel,body.viewer #partnerRow,body.viewer #partnerHint,
+body.viewer .row:has(> #fillList),body.viewer #ttChip{display:none!important}
 </style>
 </body>
 </html>
