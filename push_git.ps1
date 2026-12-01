@@ -6,7 +6,7 @@
 param([switch]$Relogin)
 $ErrorActionPreference = "Continue"
 Set-Location $PSScriptRoot
-$remote = "https://github.com/veerachai17449/Margin_Check.git"
+$remote = "https://github.com/Vee198/Margin_Check.git"
 
 if (-not (Test-Path ".git")) { git init -b main | Out-Null; Write-Host "git init (main)" }
 git remote remove origin 2>$null
