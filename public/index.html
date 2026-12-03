@@ -5478,9 +5478,8 @@ boot();
     // force SLC · single company · clinic once the simulator has its controls
     if(!window._slcViewerInit){const co=document.getElementById('promoCo'),rm=document.getElementById('revModel'),cl=document.querySelector('#chanSeg [data-ch="clinic"]');
       if(co&&co.options.length&&rm&&cl&&typeof renderSim==='function'){window._slcViewerInit=true;
-        if(co.value!=='SLC'){co.value='SLC';co.dispatchEvent(new Event('change'));}
-        if(rm.value!=='single'){rm.value='single';rm.dispatchEvent(new Event('change'));}
-        if(!cl.classList.contains('on'))cl.click();
+        /* 2026-12-03: company / Model / channel are visible and selectable again → no longer forced (kept: year 2026 only). A saved Shopee/Lazada choice from another login falls back to clinic. */
+        {const on=document.querySelector('#chanSeg button.on');if(on&&['shopee','lazada'].includes(on.dataset.ch))cl.click();}
         if(typeof setYearMode==='function'&&typeof yearMode!=='undefined'&&yearMode!=='2026'&&document.querySelector('#yearBtns [data-y="2026"]'))setYearMode('2026');
         try{renderSim();}catch(e){}}}}
   window.slcApplyRole=applyRole;
@@ -5514,9 +5513,13 @@ body.viewer select[data-st],body.viewer [data-cmtcell]{pointer-events:none;opaci
 /* 2026-12-01 (4) owner: "User น้อง Atom เอาแค่กล่องที่ 3 ที่ใส่รายการหัตถการพอ" — viewer's left panel = box 3 (บริการย่อย) + the item cards
    + 🛍 add-on products (search + cards; 🆕 สินค้าใหม่ / 🎁 Vendor แถม / 📇 ชื่อสินค้า stay hidden — 2026-12-01 (5)) + ราคาขาย / Others %; box 1 (Package/บริษัท/Model รายได้/ประเภท), box 2 (Service ใหญ่), 🤖 one-sentence command, sales channel,
    BOM เสริม panel, partner payback and the cost-basis / PO / Lumie-cost row are hidden. */
-body.viewer .row:has(> #promoGrp),body.viewer .row:has(#promoName),body.viewer #pkgChips,body.viewer #aiWrap,body.viewer .chanrow,
-body.viewer #ttBox,body.viewer #ovrPanel,body.viewer #partnerRow,body.viewer #partnerHint,
-body.viewer .row:has(> #fillList),body.viewer #ttChip{display:none!important}
+body.viewer #promoGrp,body.viewer #promoCat,body.viewer #addPkg,body.viewer .row:has(#promoName),body.viewer #pkgChips,body.viewer #aiWrap,
+body.viewer #ovrPanel,body.viewer #partnerRow,body.viewer #partnerHint,
+body.viewer .row:has(> #fillList){display:none!important}
+/* 2026-12-03 owner: Atom may pick the company (Lumie → Model ใหม่ แบ่ง Lab 45% / House 55%) and the sales channel (🏥 คลินิก / 🛒 TikTok Shop) like Veerachai.
+   Shown again for viewers: บริษัท #promoCo, Model รายได้ #revModel (+ Lumie % #lumieWrap), ช่องทางขาย #chanSeg, ตารางค่าธรรมเนียม #ttBox, chip #ttChip.
+   Still hidden: ชื่อ Package (#promoGrp), ประเภท, ➕ เพิ่ม Package, Shopee / Lazada. */
+body.viewer #chanSeg button[data-ch="shopee"],body.viewer #chanSeg button[data-ch="lazada"]{display:none!important}
 </style>
 </body>
 </html>

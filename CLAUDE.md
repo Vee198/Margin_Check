@@ -2244,3 +2244,12 @@ Owner: "ในฝั่งของ User น้อง Atom เอา Feature น
 - `body.viewer #sacBox` hidden (Promo Sacrifice Break-even, `renderSacrifice`).
 - Year switch: `body.viewer #yearBtns button:not([data-y="2026"])` hidden; the one-time viewer init calls `setYearMode(\x272026\x27)` when the mode is not 2026 (so prices/units/JO costs follow 2026 only). Admins keep รวม 25+26 / 2025 / 2026. Note: setYearMode stores `slc_year`, so an admin logging in later on the same browser starts on 2026 (one click to change).
 - Checked (Chromium): viewer → year buttons [2026], yearMode 2026, sacBox hidden; admin → [all, 2025, 2026], sacBox visible; no page errors.
+
+
+## 🔐 2026-12-03 (9) — Viewer (Atom): choose company / Model Lumie Lab 45 · House 55 and channel TikTok Shop
+Owner: "ในรหัสของ atom เพิ่ม Feature ให้เลือกเป็น tiktok ได้ และแยก Model Lumie Lab 45% Lumie 55% แบบที่ veerachai ทำได้".
+- `body.viewer` rules changed (auth block before `</body>`): the old `.row:has(> #promoGrp)`, `.chanrow`, `#ttBox`, `#ttChip` hides were removed. Now visible to viewers: บริษัท `#promoCo`, Model รายได้ `#revModel` (+ `#lumieWrap` Lab % / House %), ช่องทางขาย `#chanSeg`, ตารางค่าธรรมเนียม `#ttBox`, chip `#ttChip`. Still hidden: ชื่อ Package `#promoGrp`, ประเภท `#promoCat`, ➕ `#addPkg`, Shopee / Lazada buttons (owner asked for TikTok only), partner row, BOM เสริม, 🤖.
+- Picking company Lumie still auto-switches to split 45/55 and Others 10 (`autoLumieModel`).
+- The one-time viewer init no longer forces SLC / single / clinic (the controls are visible now); it only forces year 2026, and if a Shopee/Lazada channel was left selected it falls back to clinic.
+- TikTok fee edits are stored in the viewer's own localStorage (`slc_tiktok_fee`), like all viewer saves. The fee-table 💾 / ↺ buttons are local too (`slc_tiktok_fee_saved`) and are not blocked for viewers.
+- Checked (Chromium, Atom 123456): promoCo/revModel/chanSeg/ttBox visible; Lumie → revModel=split, Lab 45 / House 55, Others 10; TikTok → fee box + chip, CM −22.6% on Ulthera Shot ฿22,110 test; no page errors.
